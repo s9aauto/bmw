@@ -694,3 +694,25 @@
     #s9-bmw-5-series-page .s9-hero .s9-fuel-grid.s9-odd .s9-fuel-btn:first-child{grid-column:1 / -1}
     @media(max-width:960px){ #s9-bmw-5-series-page .s9-layout{min-height:0} #s9-bmw-5-series-page .s9-sidebar{min-height:0} }
   
+/* ── [등급 2026-12-15] 무료 / 33,000원 잠금 카드 — 5series.css 맨 끝에 붙여 넣기 (기존 초록·금색 디자인 그대로) ── */
+.s9-lock{display:flex;gap:14px;align-items:flex-start;margin:18px 22px;padding:18px 20px;border:1px solid #e5e7eb;border-top:3px solid #c7a54b;border-radius:8px;background:#fff8e8}
+.s9-ki-panel .s9-lock{margin:0 0 6px}
+.s9-vpanel .s9-lock{margin:18px 0}
+.s9-lock-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #e9dcb6;display:flex;align-items:center;justify-content:center;font-size:17px}
+.s9-lock-tx{flex:1;min-width:0}
+.s9-lock-tx b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-family:'GmarketSansBold','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;color:#073f2a;word-break:keep-all}
+.s9-lock-tx p{margin:7px 0 0;font-size:13.5px;line-height:1.6;color:#374151;word-break:keep-all}
+.s9-lock-n{display:inline-block;padding:1px 9px;border-radius:999px;background:#0b5d3b;color:#fff;font-size:11.5px;line-height:18px}
+.s9-lock-tier{display:inline-block;padding:1px 9px;border-radius:999px;background:#c7a54b;color:#111827;font-size:11.5px;line-height:18px}
+.s9-lock-use{display:block;margin-top:4px;font-size:12.5px;color:#a8862d}
+.s9-lock-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.s9-lock-pay,.s9-lock-open{display:inline-flex;align-items:center;padding:7px 16px;border-radius:5px;background:#c7a54b;border:1px solid #c7a54b;color:#111827 !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
+.s9-lock-pay:hover,.s9-lock-open:hover{background:#a8862d;border-color:#a8862d;color:#fff !important}
+.s9-lock-ask{display:inline-flex;align-items:center;padding:7px 14px;border-radius:5px;background:#fff;border:1px solid #0b5d3b;color:#073f2a !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;white-space:nowrap}
+.s9-lock-ask:hover{background:#0b5d3b;color:#fff !important}
+.s9-lock-dd{color:#a8862d;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.s9-lock-line{margin:12px 22px;padding:10px 14px;border:1px dashed #e9dcb6;border-radius:8px;background:#fff8e8;color:#a8862d;font-size:13px}
+.s9-lock-mini{cursor:default}
+.s9-tab-lock{margin-left:4px;font-size:11px;opacity:.75}
+.s9-ai-m.err .s9-lock-btns{margin-top:8px}
+@media (max-width:640px){.s9-lock{margin:14px 12px;padding:14px}.s9-lock-ic{display:none}}
