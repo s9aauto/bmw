@@ -6,10 +6,21 @@
 | 폴더 | 내용 |
 |---|---|
 | `pages/<key>.css` · `pages/<key>.js` | 시리즈별 번들 (1series … 8series, x1 … x7, xm, z4, i3, i8, ix) — 빌드 261207_v6 |
+| `pages/loader.js` | 한 페이지 로더 — `?series=` 로 시리즈 번들 선택, 없으면 차종 선택 화면 |
 | `tools/split_loader.py` | 빌더가 만든 단일 HTML → `pages/` 분리 스크립트 |
 | `bmw_*_data.js` | (구) 2026-06 작업시간 외부 데이터 — 지금 페이지는 Supabase 에서 읽으므로 사용하지 않음 |
 
-## 아임웹 로더 (시리즈마다 `<key>` 와 루트 id 만 다름)
+## 권장: 한 페이지 로더 (아임웹 페이지 1개 · 주소의 ?series= 로 시리즈 선택)
+```html
+<section id="s9-bmw-page" data-token="(회원 토큰)"></section>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js"></script>
+```
+- `s9a.co.kr/bmw_data?series=7series` → 7시리즈, `?series=x5` → X5 (`?s=7` · `?series=bmw_7` · `#x5` 도 인식)
+- `?series=` 가 없으면 같은 자리에 **BMW 차종 선택** 화면(20개 카드)을 띄움 → 카드를 누르면 `?series=` 가 붙어 열림. 차종 선택 페이지(/bmw_select)도 이 로더로 바꾸면 페이지 2개가 1개 코드가 됨
+- 차종 선택 페이지의 기존 카드 링크를 유지하려면 `/<key>_series_data` → `/bmw_data?series=<key>` 로 주소만 바꾸면 됨
+- `loader.js` 가 `pages/<key>.css|js` 를 불러오므로 시리즈 번들을 바꿔도 아임웹은 그대로. 시리즈를 추가할 때만 `loader.js` 의 SERIES 목록에 한 줄 추가
+
+## (대안) 시리즈별 페이지 로더 (아임웹 페이지 20개 · 시리즈마다 `<key>` 와 루트 id 만 다름)
 ```html
 <section id="s9-bmw-7-series-page" data-token="(회원 토큰)"></section>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.css">
@@ -31,7 +42,7 @@
 4. 퍼지(캐시 비우기) — 브라우저에서 한 번씩 열기. 안 열면 최대 12시간 뒤 반영
    - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.js`
    - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.css`
-   - (바꾼 시리즈마다 .js/.css 둘 다)
+   - (바꾼 시리즈마다 .js/.css 둘 다 · `loader.js` 를 고쳤으면 `…/pages/loader.js` 도)
 5. 되돌리기: GitHub 에서 이전 커밋으로 revert 후 다시 퍼지
 
 ## 데이터·서버
