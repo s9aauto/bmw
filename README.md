@@ -7,6 +7,7 @@
 |---|---|
 | `pages/<key>.css` · `pages/<key>.js` | 시리즈별 번들 (1series … 8series, x1 … x7, xm, z4, i3, i8, ix) — 빌드 261207_v6 |
 | `pages/loader.js` | 한 페이지 로더 — `?series=` 로 시리즈 번들 선택, 없으면 차종 선택 화면 |
+| `pages/select.css` · `pages/select.js` | BMW 차종 선택 화면 (기존 bmw_select 위젯 디자인·검색·탭·이미지 그대로, 링크만 `?series=`) |
 | `tools/split_loader.py` | 빌더가 만든 단일 HTML → `pages/` 분리 스크립트 |
 | `bmw_*_data.js` | (구) 2026-06 작업시간 외부 데이터 — 지금 페이지는 Supabase 에서 읽으므로 사용하지 않음 |
 
@@ -16,8 +17,9 @@
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js"></script>
 ```
 - `s9a.co.kr/bmw_data?series=7series` → 7시리즈, `?series=x5` → X5 (`?s=7` · `?series=bmw_7` · `#x5` 도 인식)
-- `?series=` 가 없으면 같은 자리에 **BMW 차종 선택** 화면(20개 카드)을 띄움 → 카드를 누르면 `?series=` 가 붙어 열림. 차종 선택 페이지(/bmw_select)도 이 로더로 바꾸면 페이지 2개가 1개 코드가 됨
-- 차종 선택 페이지의 기존 카드 링크를 유지하려면 `/<key>_series_data` → `/bmw_data?series=<key>` 로 주소만 바꾸면 됨
+- `?series=` 가 없으면 같은 자리에 **BMW 차종 선택** 화면(기존 bmw_select 위젯 그대로 · `select.css/js`)을 띄움 → 카드를 누르면 `?series=` 가 붙어 열림
+- 그래서 **`s9a.co.kr/bmw_select` 페이지의 코드 위젯을 이 2줄로 바꾸면 끝** — 선택 화면과 20개 시리즈 제원이 한 페이지(`/bmw_select?series=7series` …)에서 동작. 제원 화면의 "BMW 차종 선택" 버튼은 `/bmw_select`(선택 화면)로 돌아옴
+- 차종 카드의 이미지·연식 문구는 `select.js` 의 `bmwModels` 에서 고침
 - `loader.js` 가 `pages/<key>.css|js` 를 불러오므로 시리즈 번들을 바꿔도 아임웹은 그대로. 시리즈를 추가할 때만 `loader.js` 의 SERIES 목록에 한 줄 추가
 
 ## (대안) 시리즈별 페이지 로더 (아임웹 페이지 20개 · 시리즈마다 `<key>` 와 루트 id 만 다름)
