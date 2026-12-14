@@ -716,3 +716,24 @@
 .s9-tab-lock{margin-left:4px;font-size:11px;opacity:.75}
 .s9-ai-m.err .s9-lock-btns{margin-top:8px}
 @media (max-width:640px){.s9-lock{margin:14px 12px;padding:14px}.s9-lock-ic{display:none}}
+/* ── [회원 로그인 2026-12-15] 상태 줄 · 로그인 창 ── */
+.s9-mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:8px 22px;border-bottom:1px solid #e5e7eb;background:#fafaf7;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;color:#374151}
+.s9-mbar-tx b{color:#073f2a}
+.s9-mbar-btn,.s9-lock-login{display:inline-flex;align-items:center;padding:6px 12px;border-radius:5px;border:1px solid #0b5d3b;background:#0b5d3b;color:#fff !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
+.s9-mbar-btn:hover,.s9-lock-login:hover{background:#073f2a;border-color:#073f2a}
+.s9-mbar-out{padding:6px 10px;border-radius:5px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:12px;cursor:pointer}
+.s9-mlogin{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.45);padding:16px}
+.s9-mlogin[hidden]{display:none}
+.s9-mlogin-box{width:100%;max-width:380px;background:#fff;border-radius:10px;border-top:4px solid #c7a54b;padding:22px 22px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1f2937}
+.s9-mlogin-h{display:block;font-family:'GmarketSansMedium','Pretendard',sans-serif;font-size:17px;color:#073f2a;margin-bottom:6px}
+.s9-mlogin-p,.s9-mlogin-help{font-size:12.5px;line-height:1.6;color:#4b5563;margin:0 0 12px}
+.s9-mlogin-help{margin:12px 0 0}
+.s9-mlogin-help a{color:#0b5d3b}
+.s9-mlogin label{display:block;font-size:13px;margin-bottom:10px;color:#374151}
+.s9-mlogin input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+.s9-mlogin input:focus{outline:none;border-color:#0b5d3b;box-shadow:0 0 0 2px rgba(11,93,59,.15)}
+.s9-mlogin-err{min-height:18px;font-size:12.5px;color:#b91c1c}
+.s9-mlogin .s9-lock-pay{border:0;cursor:pointer}
+.s9-mlogin .s9-lock-pay[disabled]{opacity:.6;cursor:default}
+.s9-mlogin .s9-lock-ask{cursor:pointer}
+@media (max-width:640px){.s9-mbar{padding:8px 12px;justify-content:space-between}}

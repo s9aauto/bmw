@@ -10,6 +10,48 @@
   window.__s9Token=function(){ return (root.getAttribute('data-token')||window.S9_MEMBER_TOKEN||'').trim(); };
   if(!window.__s9Token()) console.warn('[S9] 회원 토큰이 없습니다 — <section id="'+ID+'" data-token="…"> 에 넣어 주세요');
 })();
+
+  // ── [회원 로그인 2026-12-15] S9 회원 계정(아임웹과 같은 이메일, 비밀번호는 따로) ──
+  // 로그인하면 이 브라우저가 기억하고, 서버 함수 호출에 session 을 붙여 회원 이용권으로 등급을 받음. 이용권은 관리자 페이지에서 담당자가 줌.
+  (function(){
+    if(window.S9Member) return;
+    var SB='https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY='sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS='s9_member_session_v1';
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ return null; } }
+    function save(x){ try{ if(x) localStorage.setItem(LS, JSON.stringify(x)); else localStorage.removeItem(LS); }catch(e){} }
+    function keep(j){ if(!j||!j.access_token) return null; var x={a:j.access_token, r:j.refresh_token, e:Math.floor(Date.now()/1000)+(j.expires_in||3600), m:(j.user&&j.user.email)||''}; save(x); return x; }
+    async function auth(path, body){
+      var res=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(body)});
+      var j={}; try{ j=await res.json(); }catch(e){}
+      return {ok:res.ok, j:j};
+    }
+    var busy=null;
+    async function token(){
+      var x=load(); if(!x||!x.a) return '';
+      if(x.e-60 > Date.now()/1000) return x.a;
+      if(!busy) busy=(async function(){ var r=await auth('token?grant_type=refresh_token',{refresh_token:x.r}); busy=null; if(r.ok){ var y=keep(r.j); if(y&&!y.m) { y.m=x.m; save(y); } return y?y.a:''; } save(null); return ''; })();
+      return busy;
+    }
+    window.S9Member={
+      token: token,
+      email: function(){ var x=load(); return x&&x.m||''; },
+      signedIn: function(){ var x=load(); return !!(x&&x.a); },
+      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      logout: async function(){ var x=load(); save(null); if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
+    };
+    // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
+    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|ai-search)(\?|$)/;
+    var of=window.fetch;
+    window.fetch=async function(u,o){
+      try{
+        var url=typeof u==='string'?u:((u&&u.url)||'');
+        if(FN.test(url) && o && typeof o.body==='string' && window.S9Member.signedIn()){
+          var t=await token();
+          if(t){ var b=JSON.parse(o.body); if(b && typeof b==='object' && !b.session){ b.session=t; o=Object.assign({},o,{body:JSON.stringify(b)}); } }
+        }
+      }catch(e){}
+      return of.apply(this, [u,o]);
+    };
+  })();
   (function(){
     // [v2] 데이터는 Supabase에서 로드 (내장 DATA/EMBED 제거)
     let DATA = { generations: [], variants: {} };
@@ -37,6 +79,7 @@
     var S9_LABOR_SEARCH_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-search"; // 고장수리 서버 검색
     var S9_LABOR_OK=false;
     // ── [등급 2026-12-15] 무료 / 33,000원 잠금 — 잠금은 서버(catalog·method-docs·known-issues·ai-search)가 하고, 화면은 잠긴 자리에 안내 카드만 보여 줌 ──
+    var S9_MEMBER=null;          // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
     var S9_TIER=null;            // 서버가 알려 준 등급 (free · basic · full). 지금 쓰는 공용 토큰은 basic
     var S9_VIEW_MODE=null;       // 'per_variant' = 33,000원 회원 토큰: 차종을 하나씩 열 때 열람 한도(하루 10대·한 달 30대)를 셈
     var S9_VIEW={};              // variant_key → {state:'loading'|'ok'|'over'|'err', msg}
@@ -912,10 +955,44 @@
     function s9Opened(vk){ return s9Limited() && !!(S9_VIEW[vk] && S9_VIEW[vk].state==='ok'); }
     function s9AskHref(){ return S9_ASK_URL || ('mailto:'+S9_FIX_EMAIL+'?subject='+encodeURIComponent('[회원 문의] BMW 5시리즈 정비제원')); }
     function s9LockBtns(){
-      return '<div class="s9-lock-btns">'+(S9_PAY_URL?'<a class="s9-lock-pay" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">결제하기</a>':'<span class="s9-soon">결제 안내 준비중</span>')
+      return '<div class="s9-lock-btns">'+(window.S9Member&&!window.S9Member.signedIn()?'<button type="button" class="s9-lock-login" data-s9-login>33,000원 회원 로그인</button>':'')+(S9_PAY_URL?'<a class="s9-lock-pay" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">결제하기</a>':'<span class="s9-soon">결제 안내 준비중</span>')
         +'<a class="s9-lock-ask" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">관리자에게 문의하기</a></div>';
     }
-    window.s9LockBtnsHTML=s9LockBtns;   // AI 어시스턴트 한도 안내에서도 같은 버튼 사용
+    window.s9LockBtnsHTML=s9LockBtns;
+    function s9MemberBar(){   // 화면 맨 위: 지금 어떤 상태로 보고 있는지
+      var M=window.S9Member; if(!M) return;
+      var bar=root.querySelector('.s9-mbar');
+      if(!M.signedIn() && S9_TIER!=='free'){ if(bar) bar.remove(); return; }   // 지금처럼 공용 토큰으로 다 보이는 페이지에는 줄을 띄우지 않음
+      if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
+      var h;
+      if(!M.signedIn()) h='<span class="s9-mbar-tx">무료로 보는 중이에요</span><button type="button" class="s9-mbar-btn" data-s9-login>33,000원 회원 로그인</button>';
+      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>33,000원 회원</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+'</span><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
+      else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 이용권이 없어요</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">결제하기</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
+      bar.innerHTML=h;
+    }
+    function s9LoginOpen(){
+      var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
+      w=document.createElement('div'); w.className='s9-mlogin';
+      w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">33,000원 회원 로그인</b>'
+        +'<p class="s9-mlogin-p">사이트 로그인과 같은 아이디(이메일)로 들어와요. 비밀번호는 S9 회원용으로 따로 정한 것을 넣어 주세요.</p>'
+        +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
+        +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
+        +'<div class="s9-mlogin-err" role="alert"></div>'
+        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">로그인</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'
+        +'<p class="s9-mlogin-help">비밀번호를 아직 정하지 않았거나 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">관리자에게 문의</a>해 주세요.</p></form>';
+      root.appendChild(w);
+      var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
+      f.addEventListener('submit', async function(e){
+        e.preventDefault(); er.textContent='';
+        var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
+        var r=await window.S9Member.login(f.e.value, f.p.value);
+        if(r.ok){ location.reload(); return; }
+        er.textContent=r.msg; b.disabled=false; b.textContent='로그인';
+      });
+      w.addEventListener('click', function(e){ if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      f.e.focus();
+    }
+   // AI 어시스턴트 한도 안내에서도 같은 버튼 사용
     function s9LockCard(v,what,n){
       var vk=v&&v.variant_key, st=S9_VIEW[vk]||{}, L=S9_VIEW_LAST||{}, head, sub, act='';
       var dl=L.day_limit||10, ml=L.month_limit||30;
@@ -933,6 +1010,7 @@
       } else {
         head=esc(what)+cnt+'<span class="s9-lock-tier">33,000원 회원 전용</span>';
         sub='작업시간과 가격표, 작업 매뉴얼, 작업영상, 클리닝, 트러블노트의 원인과 해결은 33,000원 회원에게 열려 있어요.';
+        if(S9_MEMBER&&S9_MEMBER.status==='no_pass') sub=esc(window.S9Member.email())+' 계정으로 로그인했지만 이용권이 없거나 끝났어요. 결제를 확인하면 담당자가 이용권을 열어 드려요.';
         act=s9LockBtns();
       }
       return '<div class="s9-lock"><div class="s9-lock-ic">🔒</div><div class="s9-lock-tx"><b>'+head+'</b><p>'+sub+'</p>'+act+'</div></div>';
@@ -1199,6 +1277,7 @@
           throw new Error(payload.error || ('HTTP '+res.status));
         }
         DATA = payload.data || { generations:[], variants:{} };
+        S9_MEMBER = payload.member || null; s9MemberBar();
         S9_TIER = payload.tier || null; S9_VIEW_MODE = payload.view_mode || null; if(payload.view) S9_VIEW_LAST = payload.view;
         await s9PricesReady(pricesP);
         if(!DATA.generations.length || !Object.keys(DATA.variants||{}).length){
@@ -1216,6 +1295,7 @@
     }
     // ── [AI] 현재 화면 컨텍스트를 AI 모듈에 제공 (선택 차량의 오일/소모품/작업시간 원본 포함) ──
     root.addEventListener('input',function(e){ if(e.target&&e.target.id==='s9VideoQ') s9VideoFilter(e.target.value); });
+    root.addEventListener('click',function(e){ var lb=e.target&&e.target.closest&&e.target.closest('[data-s9-login]'); if(lb){ e.preventDefault(); s9LoginOpen(); return; } var lo=e.target&&e.target.closest&&e.target.closest('[data-s9-logout]'); if(lo){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
     root.addEventListener('click',function(e){ var ob=e.target&&e.target.closest&&e.target.closest('[data-open-vk]'); if(ob){ e.preventDefault(); e.stopPropagation(); s9OpenVariant(ob.getAttribute('data-open-vk')); } });
     root.addEventListener('click',function(e){ var vt=e.target&&e.target.closest&&e.target.closest('[data-vtab]'); if(vt){ e.preventDefault(); e.stopPropagation(); var tb=root.querySelector('.s9-tab[data-t="'+vt.getAttribute('data-vtab')+'"]'); if(tb) tb.click(); return; }
       var vb=e.target&&e.target.closest&&e.target.closest('[data-video]'); if(vb){ e.preventDefault(); e.stopPropagation(); s9OpenVideo(vb.getAttribute('data-video')); return; } var pp=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-parts]'); if(pp){ e.preventDefault(); e.stopPropagation(); s9OpenParts(pp.getAttribute('data-parts')); return; } var x=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-extras]'); if(x){ e.preventDefault(); e.stopPropagation(); s9OpenExtras(x.getAttribute('data-extras')); return; } var a=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-doc]'); if(a){ e.preventDefault(); e.stopPropagation(); s9OpenDoc(a.getAttribute('data-doc'), a.getAttribute('data-doc-ttl')||''); } }, true);   // 캡처 단계: 행 클릭 처리보다 먼저
