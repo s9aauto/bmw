@@ -35,9 +35,10 @@
       token: token,
       email: function(){ var x=load(); return x&&x.m||''; },
       signedIn: function(){ var x=load(); return !!(x&&x.a); },
-      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
-      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok) return {ok:true}; return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
-      logout: async function(){ var x=load(); save(null); if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
+      mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
+      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)){ try{ if(String(pw)==='1234') localStorage.setItem('s9_member_mustpw','1'); else localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
     };
     // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
     var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|ai-search)(\?|$)/;
@@ -980,51 +981,54 @@
       if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
       var h;
       if(!M.signedIn()) h='<span class="s9-mbar-tx">공개 자료를 보고 계십니다</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
+      else if(M.mustChange&&M.mustChange()) h='<span class="s9-mbar-tx">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다</span><button type="button" class="s9-mbar-btn" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
       else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 구독 전입니다</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       bar.innerHTML=h;
     }
-    function s9PwOpen(){   // 회원이 임시 비밀번호를 자기 비밀번호로 바꾸기
+    function s9PwOpen(){   // 회원이 임시 비밀번호(1234)를 사이트와 같은 비밀번호로 바꾸기
+      var must=!!(window.S9Member.mustChange&&window.S9Member.mustChange());
       var w=root.querySelector('.s9-mpw'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin s9-mpw';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">비밀번호 바꾸기</b>'
-        +'<p class="s9-mlogin-p">받으신 임시 비밀번호 대신 쓸 새 비밀번호를 정해 주세요. 영문과 숫자를 섞어 8자 이상이에요.</p>'
+        +'<p class="s9-mlogin-p">'+(must?'처음 오셨네요. 사이트 로그인과 같은 비밀번호로 바꾸시면 구독 자료가 열립니다.':'사이트 로그인과 같은 비밀번호로 맞춰 두시면 편합니다.')+'</p>'
         +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
         +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
-        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">바꾸기</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div></form>';
+        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">비밀번호 바꾸기</button>'+(must?'':'<button type="button" class="s9-lock-ask" data-s9-close>닫기</button>')+'</div></form>';
       root.appendChild(w);
       var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
       f.addEventListener('submit', async function(e){
         e.preventDefault(); er.textContent='';
         var p=f.p.value;
-        if(p.length<8||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)){ er.textContent='영문과 숫자를 섞어 8자 이상으로 정해 주세요.'; return; }
+        if(p.length<6){ er.textContent='6자 이상으로 정해 주세요.'; return; }
+        if(p==='1234'){ er.textContent='임시 비밀번호와 다른 비밀번호로 정해 주세요.'; return; }
         if(p!==f.q.value){ er.textContent='두 번 넣은 비밀번호가 달라요.'; return; }
         var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='바꾸는 중...';
         var r=await window.S9Member.setPassword(p);
-        if(r.ok){ f.innerHTML='<b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">다음 로그인부터 새 비밀번호를 쓰시면 돼요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'; return; }
-        er.textContent=r.msg; b.disabled=false; b.textContent='바꾸기';
+        if(r.ok){ f.innerHTML='<b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">이제 구독 자료를 보실 수 있습니다. 다음부터는 새 비밀번호로 로그인해 주세요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-pay" data-s9-reload>확인</button></div>'; return; }
+        er.textContent=r.msg; b.disabled=false; b.textContent='비밀번호 바꾸기';
       });
-      w.addEventListener('click', function(e){ if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
       f.p.focus();
     }
     function s9LoginOpen(){
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
-        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일로 들어오실 수 있습니다.<br>비밀번호는 S9 구독자용으로 안내받으신 것을 넣어 주십시오.</p>'
+        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일을 넣어 주세요.<br>처음이시면 임시 비밀번호는 <b class="s9-mlogin-tmp">1234</b>입니다. 로그인한 뒤 사이트와 같은 비밀번호로 바꿔 주세요.</p>'
         +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
         +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">로그인</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'
-        +'<p class="s9-mlogin-help">비밀번호를 아직 정하지 않았거나 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p></form>';
+        +'<p class="s9-mlogin-help">비밀번호를 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p></form>';
       root.appendChild(w);
       var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
       f.addEventListener('submit', async function(e){
         e.preventDefault(); er.textContent='';
         var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
         var r=await window.S9Member.login(f.e.value, f.p.value);
-        if(r.ok){ location.reload(); return; }
+        if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
         er.textContent=r.msg; b.disabled=false; b.textContent='로그인';
       });
       w.addEventListener('click', function(e){ if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
@@ -1042,7 +1046,7 @@
         else if(st.state==='err'){ head='이 차종을 열지 못했어요'; sub='잠시 후 다시 눌러 주세요.'; act='<div class="s9-lock-btns"><button type="button" class="s9-lock-open" data-open-vk="'+esc(vk)+'">다시 열기</button></div>'; }
         else {
           head=esc(what)+cnt; 
-          sub='이 차종을 열면 작업시간·매뉴얼·작업영상·클리닝·트러블노트 원인과 해결을 모두 볼 수 있어요. 하루 '+dl+'대, 한 달 '+ml+'대까지 열 수 있고, 같은 차종은 같은 날 다시 열어도 한 번으로 셉니다.'
+          sub='구독 자료가 모두 열립니다. 하루 '+dl+'대 · 한 달 '+ml+'대까지 열 수 있어요.'
             +(L.day_limit?' <span class="s9-lock-use">오늘 '+(L.day_used||0)+'/'+dl+'대 · 이번 달 '+(L.month_used||0)+'/'+ml+'대 사용</span>':'');
           act='<div class="s9-lock-btns"><button type="button" class="s9-lock-open" data-open-vk="'+esc(vk)+'">이 차종 열기</button></div>';
         }
@@ -1344,7 +1348,7 @@
           throw new Error(payload.error || ('HTTP '+res.status));
         }
         DATA = payload.data || { generations:[], variants:{} };
-        S9_MEMBER = payload.member || null; s9MemberBar();
+        S9_MEMBER = payload.member || null; if(S9_MEMBER&&S9_MEMBER.status==='active'){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} } s9MemberBar(); if(window.S9Member&&window.S9Member.mustChange&&window.S9Member.mustChange()) setTimeout(s9PwOpen,300);
         S9_TIER = payload.tier || null; S9_VIEW_MODE = payload.view_mode || null; if(payload.view) S9_VIEW_LAST = payload.view;
         await s9PricesReady(pricesP);
         if(payload.prices && payload.prices.data){ S9_PRICE=s9NormPrices(payload.prices.data); S9_PRICE_META.version=payload.prices.version||0; S9_PRICE_META.updated_at=payload.prices.updated_at||''; S9_PRICE_META.note=payload.prices.note||''; S9_PRICE_META.source='server'; }

@@ -61,7 +61,7 @@
   function endOf(d){ return d? d+'T23:59:59+09:00' : null; }
   function plus(months){ var d=new Date(); d.setMonth(d.getMonth()+months); return ymd(d); }
   function msg(el,t,ok){ el.className='s9a-msg '+(ok?'ok':'er'); el.textContent=t; }
-  var ACT={grant:'이용권 줌',update:'이용권 바꿈',turn_on:'켬',turn_off:'끔',reset_password:'임시 비밀번호 다시 정함'};
+  var ACT={grant:'이용권 줌',update:'이용권 바꿈',turn_on:'켬',turn_off:'끔',reset_password:'비밀번호 1234로 정함'};
 
   function showLogin(note){
     root.innerHTML='<div class="s9a-card" style="max-width:420px;margin:30px auto"><h2>이용권 관리</h2><p class="s9a-sub">담당자 계정으로 로그인해 주세요.</p>'
@@ -93,14 +93,13 @@
       +'<div class="s9a-f"><label>이름</label><input id="s9a-gn"></div>'
       +'<div class="s9a-f" style="max-width:170px"><label>끝나는 날</label><input id="s9a-gd" type="date"></div></div>'
       +'<div class="s9a-row" style="margin-top:8px">'
-      +'<div class="s9a-f"><label>임시 비밀번호 (새 회원만 · 영문+숫자 8자 이상)</label><input id="s9a-gp" type="text" autocomplete="off"></div>'
       +'<div class="s9a-f"><label>메모 (결제일·주문번호 등)</label><input id="s9a-gm"></div>'
       +'<button class="s9a-btn p" id="s9a-gb">이용권 주기</button></div>'
-      +'<div class="s9a-hint">임시 비밀번호는 저장되지 않아요. 회원에게 이메일과 함께 따로 알려 주고, 로그인 뒤 직접 바꾸라고 안내해 주세요.</div>'
+      +'<div class="s9a-hint">새 회원은 임시 비밀번호 1234로 로그인 계정이 만들어져요. 회원이 로그인해서 비밀번호를 바꾸면 구독 자료가 열려요.</div>'
       +'<div class="s9a-msg" id="s9a-gmsg"></div></div>'
       +'<div class="s9a-card"><div class="s9a-row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">회원 목록</h3>'
       +'<div class="s9a-f" style="max-width:260px"><input id="s9a-q" placeholder="이메일·이름으로 찾기"></div><button class="s9a-btn" id="s9a-qb">찾기</button></div>'
-      +'<div class="s9a-scroll"><table class="s9a-tbl"><thead><tr><th>회원</th><th>상태</th><th>끝나는 날</th><th>메모</th><th></th></tr></thead><tbody id="s9a-tb"></tbody></table></div>'
+      +'<div class="s9a-scroll"><table class="s9a-tbl"><thead><tr><th>회원</th><th>상태</th><th>사용 (오늘 · 이번 달)</th><th>끝나는 날</th><th>메모</th><th></th></tr></thead><tbody id="s9a-tb"></tbody></table></div>'
       +'<div class="s9a-msg" id="s9a-lmsg"></div></div>'
       +'<div class="s9a-card"><h3>변경 기록 <span class="s9a-sub" id="s9a-logfor"></span></h3><div class="s9a-scroll"><table class="s9a-tbl"><thead><tr><th>때</th><th>회원</th><th>한 일</th><th>끝나는 날</th><th>담당자</th></tr></thead><tbody id="s9a-lg"></tbody></table></div></div>';
     root.querySelector('#s9a-out').onclick=logout;
@@ -117,13 +116,14 @@
     if(!d){ msg(m,'끝나는 날을 골라 주세요.',false); return; }
     b.disabled=true;
     try{
-      var r=await call('grant',{email:email,name:root.querySelector('#s9a-gn').value,tier:'basic',expires_at:endOf(d),temp_password:root.querySelector('#s9a-gp').value,memo:root.querySelector('#s9a-gm').value});
-      msg(m, email+' 님에게 '+d+'까지 이용권을 줬어요. '+(r.login_created?'로그인 계정도 새로 만들었으니 이메일과 임시 비밀번호를 회원에게 알려 주세요.':'이미 로그인 계정이 있어서, 회원은 쓰던 비밀번호로 로그인하면 돼요.'), true);
-      ['#s9a-ge','#s9a-gn','#s9a-gp','#s9a-gm'].forEach(function(s){ root.querySelector(s).value=''; });
+      var r=await call('grant',{email:email,name:root.querySelector('#s9a-gn').value,tier:'basic',expires_at:endOf(d),memo:root.querySelector('#s9a-gm').value});
+      msg(m, email+' 님에게 '+d+'까지 이용권을 줬어요. '+(r.login_created?'로그인 계정도 만들었어요. 임시 비밀번호는 1234예요.':'이미 로그인 계정이 있어서, 회원은 쓰던 비밀번호로 로그인하면 돼요.'), true);
+      ['#s9a-ge','#s9a-gn','#s9a-gm'].forEach(function(s){ root.querySelector(s).value=''; });
       list(); logs();
     }catch(e){ if(e.message!=='login') msg(m,e.message,false); }
     b.disabled=false;
   }
+  function use(u){ u=u||{}; return '차종 '+(u.view_today||0)+'/10 · '+(u.view_month||0)+'/30<br><span style="color:#6b7280;font-size:12px">AI '+(u.ai_today||0)+' · '+(u.ai_month||0)+'회</span>'; }
   function state(r){
     if(!r.active) return '<span class="s9a-tag off">꺼짐</span>';
     if(r.effective==='free') return '<span class="s9a-tag end">기간 끝남</span>';
@@ -131,12 +131,12 @@
   }
   async function list(){
     var tb=root.querySelector('#s9a-tb'), m=root.querySelector('#s9a-lmsg'); m.className='s9a-msg';
-    tb.innerHTML='<tr><td colspan="5">불러오는 중…</td></tr>';
-    try{ ROWS=(await call('list',{q:root.querySelector('#s9a-q').value})).rows||[]; }catch(e){ if(e.message!=='login') tb.innerHTML='<tr><td colspan="5">'+esc(e.message)+'</td></tr>'; return; }
-    if(!ROWS.length){ tb.innerHTML='<tr><td colspan="5" style="color:#6b7280">아직 회원이 없어요.</td></tr>'; return; }
+    tb.innerHTML='<tr><td colspan="6">불러오는 중…</td></tr>';
+    try{ ROWS=(await call('list',{q:root.querySelector('#s9a-q').value})).rows||[]; }catch(e){ if(e.message!=='login') tb.innerHTML='<tr><td colspan="6">'+esc(e.message)+'</td></tr>'; return; }
+    if(!ROWS.length){ tb.innerHTML='<tr><td colspan="6" style="color:#6b7280">아직 회원이 없어요.</td></tr>'; return; }
     tb.innerHTML=ROWS.map(function(r,i){
-      return '<tr><td><b>'+esc(r.name||'(이름 없음)')+'</b><br><span style="color:#6b7280">'+esc(r.email)+'</span>'+(r.has_login?'':'<br><span style="color:#b45309;font-size:12px">아직 로그인 안 함</span>')+'</td>'
-        +'<td>'+state(r)+'</td><td>'+kst(r.expires_at)+'</td><td style="max-width:200px">'+esc(r.memo||'')+'</td>'
+      return '<tr><td><b>'+esc(r.name||'(이름 없음)')+'</b><br><span style="color:#6b7280">'+esc(r.email)+'</span>'+(!r.has_login?'<br><span style="color:#b45309;font-size:12px">로그인 계정 없음</span>':(r.must_change?'<br><span style="color:#b45309;font-size:12px">임시 비밀번호(1234) 그대로</span>':''))+'</td>'
+        +'<td>'+state(r)+'</td><td style="white-space:nowrap">'+use(r.usage)+'</td><td>'+kst(r.expires_at)+'</td><td style="max-width:200px">'+esc(r.memo||'')+'</td>'
         +'<td><div class="s9a-acts"><button class="s9a-btn s" data-a="ext" data-i="'+i+'">기간 바꾸기</button>'
         +(r.active?'<button class="s9a-btn s d" data-a="off" data-i="'+i+'">끄기</button>':'<button class="s9a-btn s" data-a="on" data-i="'+i+'">켜기</button>')
         +'<button class="s9a-btn s" data-a="pw" data-i="'+i+'">비밀번호</button><button class="s9a-btn s" data-a="log" data-i="'+i+'">기록</button></div><div data-box="'+i+'"></div></td></tr>';
@@ -150,8 +150,7 @@
       box.innerHTML='<div class="s9a-edit"><div class="s9a-row"><div class="s9a-f" style="min-width:140px"><label>새 끝나는 날</label><input type="date" data-k="d" value="'+(r.expires_at?kst(r.expires_at):plus(12))+'"></div>'
         +'<div class="s9a-f" style="min-width:140px"><label>메모</label><input data-k="m"></div><button class="s9a-btn p s" data-go="ext">저장</button><button class="s9a-btn s" data-go="x">닫기</button></div><div class="s9a-msg"></div></div>'; return; }
     if(a==='pw'){
-      box.innerHTML='<div class="s9a-edit"><div class="s9a-row"><div class="s9a-f" style="min-width:180px"><label>새 임시 비밀번호 (영문+숫자 8자 이상)</label><input data-k="p" autocomplete="off"></div>'
-        +'<button class="s9a-btn p s" data-go="pw">정하기</button><button class="s9a-btn s" data-go="x">닫기</button></div><div class="s9a-hint">회원이 비밀번호를 잊었을 때만 쓰세요. 정한 뒤 회원에게 따로 알려 주세요.</div><div class="s9a-msg"></div></div>'; return; }
+      box.innerHTML='<div class="s9a-edit"><div class="s9a-row"><button class="s9a-btn p s" data-go="pw">비밀번호를 1234로 되돌리기</button><button class="s9a-btn s" data-go="x">닫기</button></div><div class="s9a-hint">회원이 비밀번호를 잊었을 때만 쓰세요. 회원이 1234로 로그인해서 다시 바꾸기 전까지 구독 자료는 잠겨요.</div><div class="s9a-msg"></div></div>'; return; }
     if(a==='off'||a==='on'){
       box.innerHTML='<div class="s9a-edit"><div class="s9a-row"><div class="s9a-f" style="min-width:180px"><label>'+(a==='off'?'끄는 이유 (메모)':'켜는 이유 (메모)')+'</label><input data-k="m"></div>'
         +'<button class="s9a-btn s '+(a==='off'?'d':'p')+'" data-go="'+a+'">'+(a==='off'?'이용권 끄기':'이용권 켜기')+'</button><button class="s9a-btn s" data-go="x">닫기</button></div><div class="s9a-msg"></div></div>'; return; }
@@ -165,7 +164,7 @@
     try{
       if(go==='ext'){ if(!v('d')) throw new Error('날짜를 골라 주세요.'); await call('grant',{email:r.email,name:r.name||'',tier:'basic',expires_at:endOf(v('d')),memo:v('m')||null}); }
       if(go==='off'||go==='on'){ await call('set_active',{member_id:r.id,active:go==='on',memo:v('m')||null}); }
-      if(go==='pw'){ await call('reset_password',{member_id:r.id,temp_password:v('p')}); box.innerHTML='<div class="s9a-msg ok">임시 비밀번호를 정했어요. 회원에게 따로 알려 주세요.</div>'; logs(); return; }
+      if(go==='pw'){ await call('reset_password',{member_id:r.id}); box.innerHTML='<div class="s9a-msg ok">비밀번호를 1234로 되돌렸어요. 회원에게 1234로 로그인해서 바꾸라고 알려 주세요.</div>'; list(); logs(); return; }
       list(); logs();
     }catch(err){ if(err.message!=='login'){ msg(m,err.message,false); g.disabled=false; } }
   });
@@ -176,7 +175,7 @@
     tb.innerHTML=rows.length?rows.map(function(x){
       var ex=(x.action==='grant'||x.action==='update')?(x.expires_before&&x.action==='update'?kst(x.expires_before)+' → ':'')+kst(x.expires_after):'';
       return '<tr><td style="white-space:nowrap">'+dt(x.at)+'</td><td>'+esc(x.email||'')+'</td><td>'+esc(ACT[x.action]||x.action)+(x.memo_after&&x.action!=='reset_password'?'<br><span style="color:#6b7280">'+esc(x.memo_after)+'</span>':'')+'</td><td>'+ex+'</td><td>'+esc(x.by_name||'')+'</td></tr>';
-    }).join(''):'<tr><td colspan="5" style="color:#6b7280">기록이 없어요.</td></tr>';
+    }).join(''):'<tr><td colspan="6" style="color:#6b7280">기록이 없어요.</td></tr>';
   }
 
   if(load()) start(); else showLogin();

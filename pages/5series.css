@@ -800,3 +800,14 @@
 #s9-bmw-5-series-page .s9-mlogin-help{display:block !important;margin:16px 0 0 !important;padding:14px 0 0 !important;border-top:1px solid #eef0ef !important;font-size:12.5px !important;line-height:1.6 !important;color:#6b7280 !important;text-align:center !important}
 #s9-bmw-5-series-page .s9-mlogin-help a{color:#0b5d3b !important;font-weight:600 !important;text-decoration:underline !important}
 @media (max-width:480px){#s9-bmw-5-series-page .s9-mlogin-box{padding:22px 18px 18px !important}#s9-bmw-5-series-page .s9-mlogin-h{font-size:18px !important}}
+
+/* [2026-12-15] 회원용 열기 카드: 건수·버튼 잘 보이게, 임시 비밀번호 강조 */
+#s9-bmw-5-series-page .s9-lock-n{display:inline-flex !important;align-items:center;padding:3px 12px !important;margin-left:4px !important;border-radius:999px;background:#c7a54b !important;color:#111827 !important;font-family:'GmarketSansBold','Pretendard',sans-serif;font-size:13px !important;line-height:20px !important}
+#s9-bmw-5-series-page .s9-lock-tx b{font-size:16px !important}
+#s9-bmw-5-series-page .s9-lock-tx p{margin-top:6px !important}
+#s9-bmw-5-series-page .s9-lock-use{display:inline-block !important;margin:8px 0 0 !important;padding:3px 10px !important;border-radius:5px;background:#fff;border:1px solid #e9dcb6;color:#7a5f17 !important;font-size:12.5px !important;font-weight:600}
+#s9-bmw-5-series-page .s9-lock-btns{margin-top:12px !important}
+#s9-bmw-5-series-page button.s9-lock-open{display:inline-flex !important;align-items:center;justify-content:center;min-height:42px;padding:0 26px !important;border-radius:8px !important;border:0 !important;background:#0b5d3b !important;color:#fff !important;font-family:'GmarketSansBold','Pretendard',sans-serif;font-size:15px !important;cursor:pointer;box-shadow:0 2px 6px rgba(11,93,59,.25)}
+#s9-bmw-5-series-page button.s9-lock-open:hover{background:#073f2a !important}
+#s9-bmw-5-series-page button.s9-lock-open::before{content:'🔓';margin-right:8px}
+#s9-bmw-5-series-page .s9-mlogin-tmp{display:inline-block;padding:0 8px;border-radius:4px;background:#fff3cd;color:#073f2a;font-size:15px;letter-spacing:1px}
