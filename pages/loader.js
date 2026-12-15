@@ -9,6 +9,7 @@
 (function(){
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
+  var V = '20261215b';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
@@ -36,7 +37,8 @@
   function norm(v){ v=String(v||'').toLowerCase().trim().replace(/^bmw[_\-\s]*/,'').replace(/[_\-\s]*series[_\-\s]*(data)?$/,'').replace(/[^a-z0-9]/g,''); if(!v) return ''; if(BY[v]) return v; if(BY[v+'series']) return v+'series'; return ''; }
   function pick(){
     var q; try{ q=new URLSearchParams(location.search); }catch(e){ q=null; }
-    var cand=[q&&q.get('series'), q&&q.get('s'), q&&q.get('model'), (location.hash||'').replace(/^#/,'')];
+    var fixed=document.querySelector('[data-series-fixed]');   // 시리즈 전용 페이지: <section id="s9-bmw-page" data-series-fixed="5series" …>
+    var cand=[fixed&&fixed.getAttribute('data-series-fixed'), q&&q.get('series'), q&&q.get('s'), q&&q.get('model'), (location.hash||'').replace(/^#/,'')];
     for(var i=0;i<cand.length;i++){ var k=norm(cand[i]); if(k) return k; }
     return '';
   }
@@ -47,8 +49,8 @@
 
   // ── 시리즈 없음: 차종 선택 화면 (기존 bmw_select 위젯 디자인 · pages/select.css + select.js) ──
   if(!key){
-    var sl=document.createElement('link'); sl.rel='stylesheet'; sl.href=CDN+'select.css'; document.head.appendChild(sl);
-    var ss=document.createElement('script'); ss.src=CDN+'select.js'; ss.async=false;
+    var sl=document.createElement('link'); sl.rel='stylesheet'; sl.href=CDN+'select.css?v='+V; document.head.appendChild(sl);
+    var ss=document.createElement('script'); ss.src=CDN+'select.js?v='+V; ss.async=false;
     ss.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">차종 선택 화면을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'; };
     (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(ss, cs?cs.nextSibling:null);
     return;
@@ -58,8 +60,8 @@
   var cfg=BY[key];
   root.id='s9-bmw-'+cfg.n+'-series-page';          // 번들이 찾는 루트 id (data-token 은 같은 요소에 그대로 남음)
   root.setAttribute('data-series', key);
-  var link=document.createElement('link'); link.rel='stylesheet'; link.href=CDN+key+'.css'; document.head.appendChild(link);
-  var sc=document.createElement('script'); sc.src=CDN+key+'.js'; sc.async=false;
+  var link=document.createElement('link'); link.rel='stylesheet'; link.href=CDN+key+'.css?v='+V; document.head.appendChild(link);
+  var sc=document.createElement('script'); sc.src=CDN+key+'.js?v='+V; sc.async=false;
   sc.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">정비제원 페이지를 불러오지 못했습니다 ('+key+'). 잠시 후 다시 시도해 주세요.</div>'; };
   (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(sc, cs?cs.nextSibling:null);
 })();
