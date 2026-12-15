@@ -1040,12 +1040,29 @@
           act='<div class="s9-lock-btns"><button type="button" class="s9-lock-open" data-open-vk="'+esc(vk)+'">이 차종 열기</button></div>';
         }
       } else {
-        head=esc(what)+cnt+'<span class="s9-lock-tier">33,000원 회원 전용</span>';
-        sub='작업시간과 가격표, 작업 매뉴얼, 작업영상, 클리닝, 트러블노트의 원인과 해결은 33,000원 회원에게 열려 있어요.';
-        if(S9_MEMBER&&S9_MEMBER.status==='no_pass') sub=esc(window.S9Member.email())+' 계정으로 로그인했지만 이용권이 없거나 끝났어요. 결제를 확인하면 담당자가 이용권을 열어 드려요.';
-        act=s9LockBtns();
+        return s9UpsellCard(v,what,n);
       }
       return '<div class="s9-lock"><div class="s9-lock-ic">🔒</div><div class="s9-lock-tx"><b>'+head+'</b><p>'+sub+'</p>'+act+'</div></div>';
+    }
+    // [디자인 2026-12-15] 가입하고 싶게 만드는 잠금 카드 — 이 차종에 준비된 자료 건수를 보여 줌
+    function s9UpsellCard(v,what,n){
+      var vk=v&&v.variant_key, md=(vk&&S9_MD[vk])||{}, lk=(v&&v.locked)||{}, ml=md.locked||{};
+      var nIss=0; try{ nIss=s9IssuesForModel(v).length; }catch(e){}
+      function item(ic,t,c,d){ return '<li><span class="s9-up-ic">'+ic+'</span><span class="s9-up-it"><b>'+t+(c?'<em>'+esc(c)+'건</em>':'')+'</b><small>'+d+'</small></span></li>'; }
+      var list=item('⏱','작업시간 · 소모품 가격표',lk.labor,'S9 실측 공임 시간과 국내 부품가로 견적을 바로 잡아요')
+        +item('🛠','작업 매뉴얼 · 작업영상',(ml.manuals||0)+(ml.videos||0)||'','순서와 토크값, 현장에서 찍은 영상까지')
+        +item('🧽','클리닝',lk.cleaning,'흡기·인젝터 등 클리닝 절차와 주기')
+        +item('🔎','트러블노트 원인 · 해결',nIss,'같은 증상을 먼저 겪은 정비 사례의 진짜 원인');
+      var noPass=(S9_MEMBER&&S9_MEMBER.status==='no_pass');
+      var lead=noPass?esc(window.S9Member.email())+' 계정은 아직 이용권이 없어요. 결제를 확인하면 담당자가 바로 열어 드려요.'
+        :'정비 현장에서 바로 쓰는 S9 자료예요. 한 번 결제로 BMW 5시리즈 전 차종을 열 수 있어요.';
+      var login=(window.S9Member&&!window.S9Member.signedIn())?'<button type="button" class="s9-up-login" data-s9-login>이미 회원이에요 · 로그인</button>':'';
+      var pay=S9_PAY_URL?'<a class="s9-up-pay" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">33,000원으로 지금 열기</a>':'<span class="s9-soon">결제 안내 준비중</span>';
+      return '<div class="s9-up">'
+        +'<div class="s9-up-top"><span class="s9-up-lock">🔒</span><span class="s9-up-what">'+esc(what)+(n!=null&&n!==''?' '+esc(n)+'건':'')+'이 준비돼 있어요</span><span class="s9-up-badge">33,000원 회원</span></div>'
+        +'<div class="s9-up-body"><p class="s9-up-lead">'+lead+'</p><ul class="s9-up-list">'+list+'</ul>'
+        +'<div class="s9-up-act">'+pay+login+'</div>'
+        +'<p class="s9-up-foot">결제 후 담당자가 확인하면 같은 이메일 계정으로 열려요 · <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">관리자에게 문의하기</a></p></div></div>';
     }
     async function s9LoadIssuesFor(v){   // 연 차종: 그 세대 트러블노트의 원인·해결을 받아 잠긴 항목과 바꿔 끼움
       try{
