@@ -36,6 +36,7 @@
       email: function(){ var x=load(); return x&&x.m||''; },
       signedIn: function(){ var x=load(); return !!(x&&x.a); },
       login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok) return {ok:true}; return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
       logout: async function(){ var x=load(); save(null); if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
     };
     // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
@@ -966,9 +967,33 @@
       if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
       var h;
       if(!M.signedIn()) h='<span class="s9-mbar-tx">무료로 보는 중이에요</span><button type="button" class="s9-mbar-btn" data-s9-login>33,000원 회원 로그인</button>';
-      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>33,000원 회원</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+'</span><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
+      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>33,000원 회원</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
       else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 이용권이 없어요</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">결제하기</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       bar.innerHTML=h;
+    }
+    function s9PwOpen(){   // 회원이 임시 비밀번호를 자기 비밀번호로 바꾸기
+      var w=root.querySelector('.s9-mpw'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
+      w=document.createElement('div'); w.className='s9-mlogin s9-mpw';
+      w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">비밀번호 바꾸기</b>'
+        +'<p class="s9-mlogin-p">받으신 임시 비밀번호 대신 쓸 새 비밀번호를 정해 주세요. 영문과 숫자를 섞어 8자 이상이에요.</p>'
+        +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+        +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
+        +'<div class="s9-mlogin-err" role="alert"></div>'
+        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">바꾸기</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div></form>';
+      root.appendChild(w);
+      var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
+      f.addEventListener('submit', async function(e){
+        e.preventDefault(); er.textContent='';
+        var p=f.p.value;
+        if(p.length<8||!/[A-Za-z]/.test(p)||!/[0-9]/.test(p)){ er.textContent='영문과 숫자를 섞어 8자 이상으로 정해 주세요.'; return; }
+        if(p!==f.q.value){ er.textContent='두 번 넣은 비밀번호가 달라요.'; return; }
+        var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='바꾸는 중...';
+        var r=await window.S9Member.setPassword(p);
+        if(r.ok){ f.innerHTML='<b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">다음 로그인부터 새 비밀번호를 쓰시면 돼요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'; return; }
+        er.textContent=r.msg; b.disabled=false; b.textContent='바꾸기';
+      });
+      w.addEventListener('click', function(e){ if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      f.p.focus();
     }
     function s9LoginOpen(){
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
@@ -1295,7 +1320,7 @@
     }
     // ── [AI] 현재 화면 컨텍스트를 AI 모듈에 제공 (선택 차량의 오일/소모품/작업시간 원본 포함) ──
     root.addEventListener('input',function(e){ if(e.target&&e.target.id==='s9VideoQ') s9VideoFilter(e.target.value); });
-    root.addEventListener('click',function(e){ var lb=e.target&&e.target.closest&&e.target.closest('[data-s9-login]'); if(lb){ e.preventDefault(); s9LoginOpen(); return; } var lo=e.target&&e.target.closest&&e.target.closest('[data-s9-logout]'); if(lo){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
+    root.addEventListener('click',function(e){ var lb=e.target&&e.target.closest&&e.target.closest('[data-s9-login]'); if(lb){ e.preventDefault(); s9LoginOpen(); return; } var pw=e.target&&e.target.closest&&e.target.closest('[data-s9-pw]'); if(pw){ e.preventDefault(); s9PwOpen(); return; } var lo=e.target&&e.target.closest&&e.target.closest('[data-s9-logout]'); if(lo){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
     root.addEventListener('click',function(e){ var ob=e.target&&e.target.closest&&e.target.closest('[data-open-vk]'); if(ob){ e.preventDefault(); e.stopPropagation(); s9OpenVariant(ob.getAttribute('data-open-vk')); } });
     root.addEventListener('click',function(e){ var vt=e.target&&e.target.closest&&e.target.closest('[data-vtab]'); if(vt){ e.preventDefault(); e.stopPropagation(); var tb=root.querySelector('.s9-tab[data-t="'+vt.getAttribute('data-vtab')+'"]'); if(tb) tb.click(); return; }
       var vb=e.target&&e.target.closest&&e.target.closest('[data-video]'); if(vb){ e.preventDefault(); e.stopPropagation(); s9OpenVideo(vb.getAttribute('data-video')); return; } var pp=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-parts]'); if(pp){ e.preventDefault(); e.stopPropagation(); s9OpenParts(pp.getAttribute('data-parts')); return; } var x=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-extras]'); if(x){ e.preventDefault(); e.stopPropagation(); s9OpenExtras(x.getAttribute('data-extras')); return; } var a=e.target&&e.target.closest&&e.target.closest('a.s9-method[data-doc]'); if(a){ e.preventDefault(); e.stopPropagation(); s9OpenDoc(a.getAttribute('data-doc'), a.getAttribute('data-doc-ttl')||''); } }, true);   // 캡처 단계: 행 클릭 처리보다 먼저
