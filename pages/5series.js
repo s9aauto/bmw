@@ -1012,7 +1012,7 @@
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
-        +'<p class="s9-mlogin-p">사이트 로그인과 같은 아이디(이메일)로 들어오실 수 있습니다. 비밀번호는 S9 구독자용으로 안내받으신 것을 넣어 주십시오.</p>'
+        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일로 들어오실 수 있습니다.<br>비밀번호는 S9 구독자용으로 안내받으신 것을 넣어 주십시오.</p>'
         +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
