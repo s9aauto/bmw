@@ -737,3 +737,6 @@
 .s9-mlogin .s9-lock-pay[disabled]{opacity:.6;cursor:default}
 .s9-mlogin .s9-lock-ask{cursor:pointer}
 @media (max-width:640px){.s9-mbar{padding:8px 12px;justify-content:space-between}}
+    /* [2026-12-15] 작업시간·매뉴얼 > 소모품 위 가격표 줄 */
+    #s9-bmw-5-series-page .s9-lb-prices{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e2da);border-radius:12px;background:#fbfaf7}
+    #s9-bmw-5-series-page .s9-lb-prices-k{font-family:var(--med);font-size:12px;color:#6b6457;margin-right:4px}

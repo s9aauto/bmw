@@ -534,6 +534,13 @@
       if(!s9PriceMatch(v,f)) return '<span class="s9-buy-soon">준비중</span>';
       return '<button class="s9-price" data-vk="'+esc(v.variant_key)+'" data-fi="'+fi+'">가격표 ▸</button>';
     }
+    // [2026-12-15] 가격표는 오일·용량(무료) 탭에서 빼고, 작업시간·매뉴얼(33,000원) 탭의 소모품 보기 위에 모아 보여 줌
+    function s9LaborPriceStrip(v){
+      if(S9_PRICE_META.source!=='server') return '';
+      var btns=(v.fluids||[]).map(function(f,fi){ if(!s9PriceMatch(v,f)) return ''; return '<button class="s9-price" data-vk="'+esc(v.variant_key)+'" data-fi="'+fi+'">'+esc(f.system||'가격표')+' \u25b8</button>'; }).filter(Boolean);
+      if(!btns.length) return '';
+      return '<div class="s9-lb-prices"><span class="s9-lb-prices-k">가격표</span>'+btns.join('')+'</div>';
+    }
     function s9DocEmbed(url){ if(!url) return '';
       var m=url.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
       m=url.match(/docs\.google\.com\/(presentation|document|spreadsheets)\/d\/([^\/?#]+)/); if(m) return 'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview';
@@ -1088,11 +1095,10 @@
       }
       if(key==='fluids'){
         if(!v.fluids.length) return nod('등록된 오일·용량 정보가 없습니다.');
-        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>가격</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
+        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
           v.fluids.map((f,fi)=>`<tr><td>${esc(f.system)}</td><td>${esc(f.fluid_name)||'-'}</td>
           <td>${[f.spec,f.viscosity].filter(Boolean).map(esc).join(' / ')||'-'}</td>
           <td>${f.capacity!=null?`<span class="s9-time">${esc(f.capacity)} ${esc(f.unit)||''}</span>`:'<span class="s9-muted">-</span>'}</td>
-          <td style="text-align:center">${priceCellFluid(v,f,fi)}${s9FluidSlot(v,f)}</td>
           <td class="s9-muted">${esc(f.service_note)||'-'}</td>
           <td class="s9-fixcell">${window.s9FixBtn(v.variant_key, ("BMW "+s9Model(v.model_type)+" ("+(v.engine_code||'')+")"), f.system, (f.fluid_name||''), ([f.spec,f.viscosity].filter(Boolean).join(" / ")), (f.capacity!=null?((f.capacity+" "+(f.unit||'')).trim()):''))}</td></tr>`).join('')}</tbody></table></div>`;
       }
@@ -1107,6 +1113,7 @@
             <input id="s9LaborSearch" class="s9-inline-search" type="text" placeholder="${S9_LB.major==='gojang'?'작업명을 검색하면 해당 작업시간만 표시됩니다':'작업그룹·작업명·작업코드로 검색'}" value="${esc(S9_LB.q)}">
             ${S9_LB.major==='gojang'?'':'<div class="s9-lb-exp"><button type="button" class="s9-lb-xp" data-xp="open">전체 펼치기</button><button type="button" class="s9-lb-xp" data-xp="close">전체 접기</button></div>'}
           </div>
+          ${S9_LB.major==='somo'?s9LaborPriceStrip(v):''}
           <div class="s9-vlist" data-vlist>${s9VideoListHTML(v)}</div>
           <div class="s9-table-wrap"><table class="s9-labor-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:12%"></colgroup><thead id="s9LaborHead">${laborHead()}</thead>
           <tbody id="s9LaborBody">${laborTbody(v)}</tbody></table></div>`;
@@ -1305,6 +1312,8 @@
         S9_MEMBER = payload.member || null; s9MemberBar();
         S9_TIER = payload.tier || null; S9_VIEW_MODE = payload.view_mode || null; if(payload.view) S9_VIEW_LAST = payload.view;
         await s9PricesReady(pricesP);
+        if(payload.prices && payload.prices.data){ S9_PRICE=s9NormPrices(payload.prices.data); S9_PRICE_META.version=payload.prices.version||0; S9_PRICE_META.updated_at=payload.prices.updated_at||''; S9_PRICE_META.note=payload.prices.note||''; S9_PRICE_META.source='server'; }
+        else if(S9_TIER==='free'){ S9_PRICE=JSON.parse(JSON.stringify(S9_PRICE_BUILTIN)); S9_PRICE_META.source='builtin'; }
         if(!DATA.generations.length || !Object.keys(DATA.variants||{}).length){
           if(!s9Fallback(payload.repair_labor)) s9BootMsg('등록된 차량 데이터가 없습니다.');
           return;
