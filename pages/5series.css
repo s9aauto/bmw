@@ -766,3 +766,17 @@
 #s9-bmw-5-series-page .s9-up-foot{margin:12px 0 0;font-size:13px;color:#4b5563;word-break:keep-all}
 #s9-bmw-5-series-page .s9-up-foot a{color:#0b5d3b !important;font-weight:600;text-decoration:underline !important}
 @media (max-width:640px){#s9-bmw-5-series-page .s9-up{margin:14px 10px}#s9-bmw-5-series-page .s9-up-list{grid-template-columns:1fr}#s9-bmw-5-series-page .s9-up-act>*{flex:1 1 100%}}
+
+/* [맛보기 2026-12-15] 무료 맛보기 3대 */
+#s9-bmw-5-series-page .s9-up-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;padding:14px 16px;border-radius:10px;background:#f2f8f4;border:1px dashed #0b5d3b}
+#s9-bmw-5-series-page .s9-up-try.is-over{background:#fff8e6;border-color:#c7a54b}
+#s9-bmw-5-series-page .s9-up-try>span{flex:1 1 100%;font-size:13px;line-height:1.5;color:#44514a}
+#s9-bmw-5-series-page .s9-up-try>b{flex:1 1 100%;font-size:15px;color:#1a1a1a}
+#s9-bmw-5-series-page .s9-up-meter{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#0b5d3b}
+#s9-bmw-5-series-page .s9-up-meter i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #0b5d3b}
+#s9-bmw-5-series-page .s9-up-meter i.on{background:#0b5d3b}
+#s9-bmw-5-series-page .s9-up-meter b{margin-left:4px;font-weight:700}
+#s9-bmw-5-series-page button.s9-up-trybtn{display:inline-flex !important;align-items:center;min-height:44px;padding:0 20px !important;border-radius:8px !important;background:#0b5d3b !important;color:#fff !important;border:0 !important;font-size:15px !important;font-weight:700 !important;cursor:pointer;margin-left:auto}
+#s9-bmw-5-series-page button.s9-up-trybtn:disabled{opacity:.6;cursor:default}
+#s9-bmw-5-series-page button.s9-up-trybtn.is-ghost{background:#fff !important;color:#0b5d3b !important;border:1px solid #0b5d3b !important}
+@media (max-width:640px){#s9-bmw-5-series-page button.s9-up-trybtn{flex:1 1 100%;justify-content:center;margin-left:0}}
