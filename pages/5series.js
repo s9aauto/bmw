@@ -86,7 +86,7 @@
     var S9_VIEW={};              // variant_key → {state:'loading'|'ok'|'over'|'err', msg}
     var S9_VIEW_LAST=null;       // 마지막으로 받은 열람 한도 사용량 {day_used, day_limit, month_used, month_limit}
     var S9_PAY_URL='https://s9a.co.kr/1532/?idx=440';   // 결제(33,000원 회원) 페이지 — 토큰 결제창 (대표님 지정 2026-12-15)
-    var S9_ASK_URL='';           // 관리자 문의 주소. 비워 두면 수정요청 메일 주소(S9_FIX_EMAIL)로 메일 쓰기
+    var S9_ASK_URL='https://pf.kakao.com/_xnmmjxj/chat';           // 관리자 문의 주소. 비워 두면 수정요청 메일 주소(S9_FIX_EMAIL)로 메일 쓰기
     function s9ApplyLabor(L){
       try{
         if(!L) return false;
@@ -970,7 +970,7 @@
     function s9AskHref(){ return S9_ASK_URL || ('mailto:'+S9_FIX_EMAIL+'?subject='+encodeURIComponent('[회원 문의] BMW 5시리즈 정비제원')); }
     function s9LockBtns(){
       return '<div class="s9-lock-btns">'+(window.S9Member&&!window.S9Member.signedIn()?'<button type="button" class="s9-lock-login" data-s9-login>구독자 로그인</button>':'')+(S9_PAY_URL?'<a class="s9-lock-pay" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'<span class="s9-soon">결제 안내 준비중</span>')
-        +'<a class="s9-lock-ask" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">관리자에게 문의하기</a></div>';
+        +'<a class="s9-lock-ask" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></div>';
     }
     window.s9LockBtnsHTML=s9LockBtns;
     function s9MemberBar(){   // 화면 맨 위: 지금 어떤 상태로 보고 있는지
@@ -1017,7 +1017,7 @@
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
         +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">로그인</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'
-        +'<p class="s9-mlogin-help">비밀번호를 아직 정하지 않았거나 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">관리자에게 문의</a>해 주세요.</p></form>';
+        +'<p class="s9-mlogin-help">비밀번호를 아직 정하지 않았거나 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p></form>';
       root.appendChild(w);
       var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
       f.addEventListener('submit', async function(e){
@@ -1080,7 +1080,7 @@
         +'<div class="s9-up-top"><span class="s9-up-lock">🔒</span><span class="s9-up-what">'+esc(what)+(n!=null&&n!==''?' '+esc(n)+'건':'')+'</span><span class="s9-up-badge">구독자 전용</span></div>'
         +'<div class="s9-up-body"><p class="s9-up-lead">'+lead+'</p>'+tryBox+'<ul class="s9-up-list">'+list+'</ul>'
         +'<div class="s9-up-act">'+pay+login+'</div>'
-        +'<p class="s9-up-foot">구독이 확인되면 같은 이메일 계정으로 바로 열어 드립니다 · <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">문의하기</a></p></div></div>';
+        +'<p class="s9-up-foot">구독이 확인되면 같은 이메일 계정으로 바로 열어 드립니다 · <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></p></div></div>';
     }
     async function s9LoadIssuesFor(v){   // 연 차종: 그 세대 트러블노트의 원인·해결을 받아 잠긴 항목과 바꿔 끼움
       try{
