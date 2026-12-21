@@ -292,14 +292,16 @@
     var S9_TIER = null;          // 서버가 알려 준 등급 (free · basic · full). 모르면 잠금으로 봄
     var S9_MEMBER = null;        // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
     var S9_VIEW_MODE = null;     // 'per_variant' = 구독자: 차종을 하나씩 열 때 열람 한도를 셈
-    var S9_VIEW = {};            // variant_key → {state:'loading'|'ok'|'over'|'err', msg}
+    var S9_VIEW = {};            // variant_key → {state:'loading'|'ok'|'confirm'|'over'|'err', msg, bal, reached}
+    var S9_CREDIT = null;        // [열람권 2026-12-22] 열람권 회원: {balance, day_used, day_limit} (서버가 알려 준 값)
+    function s9CreditSet(cv){ if(cv&&cv.credit) S9_CREDIT={balance:cv.balance|0, day_used:cv.day_used|0, day_limit:cv.day_limit|0}; }
     function s9SubLocked(){ return S9_TIER!=='basic' && S9_TIER!=='full'; }                 // 구독 등급이 아님
     function s9PerVariant(){ return !s9SubLocked() && S9_VIEW_MODE==='per_variant'; }       // 구독자: 차종을 하나씩 엶
     function s9VarState(v){ var st=v&&S9_VIEW[v.variant_key]; return st?st.state:''; }
-    function s9TabLock(key,v){   // '' 열림 · 'sub' 구독 안내 · 'wait' 여는 중 · 'over' 열람 한도 · 'err' 실패
+    function s9TabLock(key,v){   // '' 열림 · 'sub' 구독 안내 · 'wait' 여는 중 · 'confirm' 열람권 1건 사용 확인 · 'over' 열람권 소진·한도 · 'err' 실패
       if(!S9_SUB_TABS[key]) return '';
       if(s9SubLocked()) return 'sub';
-      if(s9PerVariant()){ var st=s9VarState(v); return st==='ok'?'':(st==='over'||st==='err')?st:'wait'; }
+      if(s9PerVariant()){ var st=s9VarState(v); return st==='ok'?'':(st==='over'||st==='err'||st==='confirm')?st:'wait'; }
       return '';
     }
     function s9AskHref(){ return S9_ASK_URL || ('mailto:'+S9_FIX_EMAIL); }
@@ -308,19 +310,27 @@
     }
     function s9SubStateHTML(lk,v){   // 구독자가 차종을 여는 중 · 열람 한도 · 실패
       var vk=(v&&v.variant_key)||'', st=S9_VIEW[vk]||{};
-      if(lk==='over') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람 한도를 모두 사용했어요</b><p>'+esc(st.msg||'더 이용하시려면 문의해 주세요.')+'</p><a class="s9-sub-statebtn" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></div></div>';
+      if(lk==='confirm'){   // [열람권] 차감하기 전에 남은 건수를 보여 주고 한 번 확인받음
+        var bal=st.bal|0;
+        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 1건을 사용해 이 차종을 엽니다</b><p>남은 열람권 '+bal+'건 \u2192 '+(bal-1)+'건<br>오늘 하루 동안은 다시 보셔도 차감되지 않습니다.</p><button type="button" class="s9-sub-statebtn" data-use-vk="'+esc(vk)+'">1건 사용해 열기</button></div></div>';
+      }
+      if(lk==='over'){
+        if(st.reached==='balance') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권을 모두 사용했어요</b><p>더 보시려면 열람권을 결제해 주세요.</p><a class="s9-sub-statebtn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">열람권 결제하기</a></div></div>';
+        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>'+(st.reached==='day'?'오늘 열람 한도를 모두 사용했어요':'열람 한도를 모두 사용했어요')+'</b><p>'+esc(st.msg||'더 이용하시려면 문의해 주세요.')+'</p><a class="s9-sub-statebtn" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></div></div>';
+      }
       if(lk==='err') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>이 차종을 열지 못했어요</b><p>잠시 후 다시 눌러 주세요.</p><button type="button" class="s9-sub-statebtn" data-open-vk="'+esc(vk)+'">다시 열기</button></div></div>';
       return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>이 차종을 여는 중이에요</b><p>잠시만 기다려 주세요.</p></div></div>';
     }
     // 구독자: 차종 하나를 열람 한도 안에서 엶 (5시리즈 화면과 같은 방식)
-    async function s9OpenVariant(vk){
+    async function s9OpenVariant(vk,use){   // use=true: 확인을 받은 뒤 열람권 1건 사용. 없으면 확인만(오늘 이미 연 차종은 바로 열림)
       var v=DATA.variants[vk]; if(!v||!s9PerVariant()) return;
       var st=S9_VIEW[vk]; if(st&&(st.state==='loading'||st.state==='ok')) return;
       S9_VIEW[vk]={state:'loading'};
       try{
-        var res=await fetch(S9_CATALOG.functionUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s9GetToken(),series:S9_CATALOG.series,variant_key:vk})});
+        var res=await fetch(S9_CATALOG.functionUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s9GetToken(),series:S9_CATALOG.series,variant_key:vk,use:!!use})});
         var p=await res.json(); if(!res.ok||p.error) throw new Error(p.error||('HTTP '+res.status));
-        if(!p.view||!p.view.ok){ S9_VIEW[vk]={state:'over',msg:(p.view&&p.view.message)||''}; }
+        var cv=p.view||{}; s9CreditSet(cv);
+        if(!cv.ok){ S9_VIEW[vk]=(cv.credit&&cv.need_confirm)?{state:'confirm',bal:cv.balance|0}:{state:'over',msg:cv.message||'',reached:cv.reached||''}; }
         else {
           var fresh=p.data&&p.data.variants&&p.data.variants[vk];
           if(fresh&&!fresh.locked){   // 이 차종만 따로 후처리(고장수리 작업시간 병합 등)
@@ -333,6 +343,7 @@
           s9LoadIssuesFor(DATA.variants[vk]);
         }
       }catch(err){ console.warn('[S9] 차종 열기 실패', err); S9_VIEW[vk]={state:'err'}; }
+      s9MemberBar();
       if(state.view==='detail'&&state.vk===vk) renderDetail();
     }
     async function s9LoadIssuesFor(v){   // 연 차종: 그 세대 트러블노트의 원인·해결을 받아 바꿔 끼움
@@ -353,7 +364,7 @@
       var h;
       if(!M.signedIn()) h='<span class="s9-mbar-tx">공개 자료를 보고 계십니다</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
       else if(M.mustChange&&M.mustChange()) h='<span class="s9-mbar-tx">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다</span><button type="button" class="s9-mbar-btn" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
-      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
+      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+(S9_CREDIT?' · 열람권 <b>'+(S9_CREDIT.balance|0)+'건</b>':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
       else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 구독 전입니다</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       bar.innerHTML=h;
     }
@@ -387,7 +398,7 @@
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
-        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일을 넣어 주세요.<br>처음이시면 임시 비밀번호는 <b class="s9-mlogin-tmp">1234</b>입니다. 로그인한 뒤 사이트와 같은 비밀번호로 바꿔 주세요.</p>'
+        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일을 넣어 주세요.<br>처음 비밀번호는 가입하신 <b>휴대폰 번호 뒤 네 자리</b>입니다. 로그인하면 바로 비밀번호를 바꾸는 창이 나옵니다.<br><small>담당자에게 임시 비밀번호를 안내받으셨으면 그 번호를 넣어 주세요.</small></p>'
         +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
@@ -464,6 +475,7 @@
     }
     root.addEventListener('click',function(e){ var c=function(sel){ return e.target&&e.target.closest&&e.target.closest(sel); }, x;
       if((x=c('[data-s9-sub]'))){ e.preventDefault(); e.stopPropagation(); s9SubOpen(x.getAttribute('data-s9-sub')); return; }
+      if((x=c('[data-use-vk]'))){ e.preventDefault(); e.stopPropagation(); if(x.disabled) return; x.disabled=true; x.textContent='여는 중...'; s9OpenVariant(x.getAttribute('data-use-vk'),true); return; }
       if((x=c('[data-open-vk]'))){ e.preventDefault(); e.stopPropagation(); var k=x.getAttribute('data-open-vk'); delete S9_VIEW[k]; s9OpenVariant(k); return; }
       if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
       if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
@@ -855,11 +867,11 @@
     function s9GojangSearch(v,q){
       var my=++S9_LB.seq;
       fetch(S9_LABOR_SEARCH_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,engine_code:v.engine_code,q:q})})
+        body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,engine_code:v.engine_code,variant_key:v.variant_key,q:q})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,st:r.status,d:d};});})
       .then(function(x){ if(my!==S9_LB.seq) return;
         S9_LB.loading=false;
-        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?S9_SUB_TABS.labor:(x.d&&x.d.error)||('오류 '+x.st)); }
+        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); }
         else { S9_LB.remote=x.d.items||[]; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; }
         laborRefresh(v); })
       .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
@@ -1376,6 +1388,8 @@
         S9_TIER = payload.tier || null;   // [구독 R&D 2026-12-21]
         S9_VIEW_MODE = (payload.view_mode==='per_variant') ? 'per_variant' : null;
         S9_MEMBER = payload.member || null; if(S9_MEMBER&&S9_MEMBER.status==='active'){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} }
+        S9_CREDIT=null; s9CreditSet(payload.view);   // [열람권 2026-12-22]
+        if(S9_MEMBER&&S9_MEMBER.status==='must_change_pw'){ try{ localStorage.setItem('s9_member_mustpw','1'); }catch(e){} }   // 처음 비밀번호(휴대폰 뒤 네 자리)를 아직 안 바꿈 → 바로 바꾸기 창
         s9MemberBar(); if(window.S9Member&&window.S9Member.mustChange&&window.S9Member.mustChange()) setTimeout(s9PwOpen,300);
         await s9PricesReady(pricesP);
         if(!DATA.generations.length || !Object.keys(DATA.variants||{}).length){
