@@ -11,6 +11,37 @@
   if(!window.__s9Token()) console.warn('[S9] 회원 토큰이 없습니다 — <section id="'+ID+'" data-token="…"> 에 넣어 주세요');
 })();
 
+  // ── [구독자 전용 키 2026-12-22] 99,000원 정기구독 회원은 따로 로그인하지 않음 ──
+  // 아임웹에서 '구독자 그룹만 열리는 페이지'(SUB_PAGE)에 키를 둠. 그 페이지는 그룹 회원에게만 열리고 아니면 로그인 화면으로 넘어가므로,
+  // 키를 받아 오면 구독자다. 키는 이 화면이 떠 있는 동안만 기억하고 브라우저에 저장하지 않음. 서버는 키를 등급표(s9_access_tokens)로 확인함.
+  (function(){
+    if(window.S9Sub) return;
+    var SUB_PAGE='/s9_sub', NO='s9_sub_no', key='', p=null;
+    function siteIn(){ try{ if(window.IS_GUEST===false) return true; if(window.IS_GUEST===true) return false; return !!document.querySelector('a[href*="logout.cm"]'); }catch(e){ return false; } }
+    function recentNo(){ try{ var t=+sessionStorage.getItem(NO)||0; return t>0 && Date.now()-t<600000; }catch(e){ return false; } }
+    function setNo(v){ try{ if(v) sessionStorage.setItem(NO,String(Date.now())); else sessionStorage.removeItem(NO); }catch(e){} }
+    async function ask(){
+      try{
+        var res=await fetch(SUB_PAGE,{credentials:'same-origin',cache:'no-store'});
+        var path=''; try{ path=new URL(res.url, location.origin).pathname.replace(/\/+$/,''); }catch(e){}
+        if(!res.ok || path!==SUB_PAGE) return '';   // 그룹 회원이 아니면 아임웹이 로그인 화면으로 넘김
+        var t=await res.text();
+        var m=t.match(/id=["']s9-sub-key["'][^>]*\sdata-k=["']([A-Za-z0-9_\-]{24,120})["']/) || t.match(/data-k=["']([A-Za-z0-9_\-]{24,120})["'][^>]*\sid=["']s9-sub-key["']/);
+        return m?m[1]:'';
+      }catch(e){ return ''; }
+    }
+    window.S9Sub={
+      key: function(){ return key; },
+      active: function(){ return !!key; },
+      load: function(){   // 화면을 열 때 한 번. 사이트에 로그인한 사람만 확인하고, '구독자 아님'은 10분 동안 다시 묻지 않음
+        if(p) return p;
+        p=(async function(){ if(!siteIn()||recentNo()) return ''; key=await ask(); setNo(!key); return key; })();
+        return p;
+      },
+      recheck: async function(){ if(!siteIn()) return ''; setNo(false); key=await ask(); setNo(!key); p=Promise.resolve(key); return key; },   // '결제 확인'을 눌렀을 때 다시 확인
+      drop: function(){ key=''; setNo(true); p=Promise.resolve(''); }   // 서버가 키를 받아 주지 않을 때
+    };
+  })();
   // ── [회원 로그인 2026-12-15] S9 회원 계정(아임웹과 같은 이메일, 비밀번호는 따로) ──
   // 로그인하면 이 브라우저가 기억하고, 서버 함수 호출에 session 을 붙여 회원 이용권으로 등급을 받음. 이용권은 관리자 페이지에서 담당자가 줌.
   (function(){
@@ -46,7 +77,11 @@
     window.fetch=async function(u,o){
       try{
         var url=typeof u==='string'?u:((u&&u.url)||'');
-        if(FN.test(url) && o && typeof o.body==='string' && window.S9Member.signedIn()){
+        var sk=(window.S9Sub&&window.S9Sub.key)?window.S9Sub.key():'';
+        if(FN.test(url) && o && typeof o.body==='string' && sk){   // 정기구독 회원: 구독자 전용 키로 요청
+          var b0=JSON.parse(o.body); if(b0 && typeof b0==='object'){ b0.token=sk; delete b0.session; o=Object.assign({},o,{body:JSON.stringify(b0)}); }
+        }
+        else if(FN.test(url) && o && typeof o.body==='string' && window.S9Member.signedIn()){
           var t=await token();
           if(t){ var b=JSON.parse(o.body); if(b && typeof b==='object' && !b.session){ b.session=t; o=Object.assign({},o,{body:JSON.stringify(b)}); } }
         }
@@ -359,6 +394,10 @@
     function s9MemberBar(){   // 화면 맨 위: 지금 어떤 상태로 보고 있는지
       var M=window.S9Member; if(!M) return;
       var bar=root.querySelector('.s9-mbar');
+      if(window.S9Sub&&window.S9Sub.active()&&!s9SubLocked()){   // 정기구독 회원(구독자 전용 키): 로그인 없이 전체 자료
+        if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
+        bar.innerHTML='<span class="s9-mbar-tx"><b>정기구독 회원</b> · 전체 자료를 보고 계십니다</span>'; return;
+      }
       if(!M.signedIn() && S9_TIER!=='free'){ if(bar) bar.remove(); return; }   // 지금처럼 공용 토큰으로 다 보이는 페이지에는 줄을 띄우지 않음
       if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
       var h;
@@ -465,6 +504,8 @@
       function say(t){ if(msg) msg.textContent=t; }
       if(btn){ btn.disabled=true; btn.textContent='결제를 확인하는 중...'; } say('');
       try{
+        if(window.S9Sub&&window.S9Sub.recheck){ var sk2=''; try{ sk2=await window.S9Sub.recheck(); }catch(e){}
+          if(sk2){ say('정기구독이 확인됐습니다. 화면을 새로 불러옵니다...'); setTimeout(function(){ location.reload(); },1200); if(btn){ btn.disabled=false; btn.textContent=old; } s9payBusy=false; return; } }
         var res=await fetch(S9_PAY_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
         var d=null; try{ d=await res.json(); }catch(e){}
         if(!res.ok||!d||d.error||d.ready===false) say('결제 자동 확인은 준비 중입니다. 담당자가 결제를 확인한 뒤 열어 드립니다.');
@@ -1367,6 +1408,7 @@
       }catch(e){ console.warn('[S9] 내장 데이터 표시 실패', e); return false; }
     }
     async function s9Boot(retry){
+      if(window.S9Sub&&window.S9Sub.load){ try{ await window.S9Sub.load(); }catch(e){} }   // 정기구독 회원이면 구독자 전용 키를 먼저 받아 옴
       var token = s9GetToken();
       if(!token || token==='여기에_토큰값_입력'){ s9BootMsg('페이지 설정 오류: 관리자에게 문의하세요. (토큰 미설정)'); return; }
       var pricesP = s9LoadPrices();   // 가격표 서버본(관리자 페이지 저장분) — 카탈로그와 병렬 로드
@@ -1380,6 +1422,7 @@
         var payload = await res.json();
         if(!res.ok || payload.error){
           if(res.status === 401){
+            if(window.S9Sub&&window.S9Sub.active&&window.S9Sub.active()){ window.S9Sub.drop(); return s9Boot(retry); }   // 구독자 키가 통하지 않으면 키 없이 다시 불러옴
             throw new Error('접근 권한 오류 — 페이지 내 토큰 설정을 확인하세요.');
           }
           throw new Error(payload.error || ('HTTP '+res.status));
