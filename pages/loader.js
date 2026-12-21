@@ -10,6 +10,7 @@
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
   var V='20261215g';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
+  var VS={ '4series':'20261221a' };   // 한 시리즈만 고쳤을 때는 여기만 바꿈 (없으면 V) — 다른 시리즈 파일 주소는 그대로
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
@@ -60,8 +61,8 @@
   var cfg=BY[key];
   root.id='s9-bmw-'+cfg.n+'-series-page';          // 번들이 찾는 루트 id (data-token 은 같은 요소에 그대로 남음)
   root.setAttribute('data-series', key);
-  var link=document.createElement('link'); link.rel='stylesheet'; link.href=CDN+key+'.css?v='+V; document.head.appendChild(link);
-  var sc=document.createElement('script'); sc.src=CDN+key+'.js?v='+V; sc.async=false;
+  var link=document.createElement('link'); link.rel='stylesheet'; link.href=CDN+key+'.css?v='+(VS[key]||V); document.head.appendChild(link);
+  var sc=document.createElement('script'); sc.src=CDN+key+'.js?v='+(VS[key]||V); sc.async=false;
   sc.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">정비제원 페이지를 불러오지 못했습니다 ('+key+'). 잠시 후 다시 시도해 주세요.</div>'; };
   (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(sc, cs?cs.nextSibling:null);
 })();
