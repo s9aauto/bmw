@@ -695,7 +695,7 @@
     @media(max-width:960px){ #s9-bmw-4-series-page .s9-layout{min-height:0} #s9-bmw-4-series-page .s9-sidebar{min-height:0} }
   
 
-    /* ── [구독 R&D 2026-12-21] 4시리즈: 구독자 전용 잠금 안내 · 구독 결제 옆 창 ── */
+    /* ── [구독 R&D 2026-12-21] 4시리즈: 구독자 전용 잠금 안내 · 구독 결제 옆 창 · 구독자 로그인 ── */
     #s9-bmw-4-series-page .s9-sub-wrap{padding:22px 18px}
     #s9-bmw-4-series-page .s9-sub-lock{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:18px 20px;border:1px solid #e9dcb6;border-top:3px solid #C6A15B;border-radius:10px;background:#fff8e8;color:#0F3D2E;text-align:left;cursor:pointer;font:inherit;line-height:1.4;box-shadow:none;transition:background .15s,box-shadow .15s}
     #s9-bmw-4-series-page .s9-sub-lock:hover,#s9-bmw-4-series-page .s9-sub-lock:focus-visible{background:#fff3d6;box-shadow:0 4px 14px rgba(15,61,46,.10);outline:none}
@@ -706,6 +706,10 @@
     #s9-bmw-4-series-page .s9-sub-go{flex:none;padding:10px 16px;border-radius:8px;background:#0F3D2E;color:#fff;font-family:'GmarketSansMedium',sans-serif;font-size:13.5px;white-space:nowrap}
     #s9-bmw-4-series-page .s9-empty-row .s9-sub-lock{max-width:640px;margin:0 auto}
     #s9-bmw-4-series-page .s9-tab .c.s9-lockc{background:#fff3d6;color:#8a6d1f;padding:1px 6px}
+    #s9-bmw-4-series-page .s9-sub-state{padding:20px;border:1px solid #e5e7eb;border-top:3px solid #C6A15B;border-radius:10px;background:#fafaf7;color:#374151;line-height:1.5}
+    #s9-bmw-4-series-page .s9-sub-state b{display:block;font-family:'GmarketSansMedium',sans-serif;font-weight:normal;font-size:15.5px;color:#0F3D2E}
+    #s9-bmw-4-series-page .s9-sub-state p{margin:4px 0 0;font-size:13px;color:#6b7280}
+    #s9-bmw-4-series-page .s9-sub-statebtn{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;border:1px solid #0F3D2E;background:#fff;color:#0F3D2E !important;font:inherit;font-size:13.5px;text-decoration:none !important;cursor:pointer}
     @media(max-width:640px){ #s9-bmw-4-series-page .s9-sub-wrap{padding:14px 10px} #s9-bmw-4-series-page .s9-sub-lock{flex-wrap:wrap;padding:14px} #s9-bmw-4-series-page .s9-sub-ic{display:none} #s9-bmw-4-series-page .s9-sub-go{width:100%;text-align:center} }
     .s9-sub-ov{position:fixed;inset:0;z-index:100002;display:none;background:rgba(15,23,42,0);transition:background .22s ease}
     .s9-sub-ov.on{display:block}
@@ -724,9 +728,61 @@
     .s9-sub-ov .s9-sub-list li.on{border-color:#C6A15B;background:#fff8e8}
     .s9-sub-ov .s9-sub-list b{font-weight:normal;font-size:14.5px;color:#0F3D2E}
     .s9-sub-ov .s9-sub-list span{font-size:12.5px;color:#6b7280}
-    .s9-sub-ov .s9-sub-foot{flex:none;padding:14px 22px 20px;border-top:1px solid #eef1f0;background:#fff}
-    .s9-sub-ov a.s9-sub-pay{display:block;box-sizing:border-box;width:100%;padding:15px 16px;border-radius:10px;background:#0F3D2E;color:#fff !important;font-size:15.5px;text-align:center;text-decoration:none !important}
-    .s9-sub-ov a.s9-sub-pay:hover,.s9-sub-ov a.s9-sub-pay:focus-visible{background:#14523d;outline:2px solid #C6A15B;outline-offset:2px}
-    .s9-sub-ov a.s9-sub-ask{display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:12px 16px;border-radius:10px;border:1px solid #d7dbe0;background:#fff;color:#0F3D2E !important;font-size:13.5px;text-align:center;text-decoration:none !important}
-    .s9-sub-ov .s9-sub-note{margin:12px 0 0;padding:0;font-size:12px;color:#9aa3ad;text-align:center}
+    .s9-sub-ov .s9-sub-foot{flex:none;padding:14px 22px 18px;border-top:1px solid #eef1f0;background:#fff}
+    .s9-sub-ov .s9-sub-me{margin:0 0 10px;padding:0;font-size:13px;color:#0F3D2E;word-break:break-all}
+    .s9-sub-ov .s9-sub-pay{all:unset;display:block;box-sizing:border-box;width:100%;padding:15px 16px;border-radius:10px;background:#0F3D2E;color:#fff !important;font-family:inherit;font-size:15.5px;line-height:1.4;text-align:center;text-decoration:none !important;cursor:pointer}
+    .s9-sub-ov .s9-sub-pay:hover,.s9-sub-ov .s9-sub-pay:focus-visible{background:#14523d;outline:2px solid #C6A15B;outline-offset:2px}
+    .s9-sub-ov .s9-sub-ask{all:unset;display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:12px 16px;border-radius:10px;border:1px solid #cbd5d1;background:#fff;color:#0F3D2E !important;font-family:inherit;font-size:14px;line-height:1.4;text-align:center;cursor:pointer}
+    .s9-sub-ov .s9-sub-ask:hover,.s9-sub-ov .s9-sub-ask:focus-visible{background:#f3f6f4;outline:2px solid #C6A15B;outline-offset:2px}
+    .s9-sub-ov .s9-sub-ask[disabled]{opacity:.6;cursor:default}
+    .s9-sub-ov .s9-sub-msg{margin:10px 0 0;padding:0;min-height:18px;font-size:13px;line-height:1.5;color:#0F3D2E;text-align:center;word-break:keep-all}
+    .s9-sub-ov .s9-sub-msg:empty{display:none}
+    .s9-sub-ov .s9-sub-links{margin:12px 0 0;padding:0;display:flex;justify-content:center;gap:16px;font-size:12.5px}
+    .s9-sub-ov .s9-sub-links a,.s9-sub-ov .s9-sub-links button{all:unset;color:#0b5d3b !important;text-decoration:underline !important;cursor:pointer;font-family:inherit;font-size:12.5px}
+    .s9-sub-ov .s9-sub-note{margin:10px 0 0;padding:0;font-size:12px;color:#9aa3ad;text-align:center}
     @media(prefers-reduced-motion:reduce){ .s9-sub-ov,.s9-sub-ov .s9-sub-drawer{transition:none} }
+    /* 구독자 로그인 창 · 회원 상태 줄 (5시리즈 스타일에서 가져옴) */
+.s9-lock-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.s9-lock-pay,.s9-lock-open{display:inline-flex;align-items:center;padding:7px 16px;border-radius:5px;background:#c7a54b;border:1px solid #c7a54b;color:#111827 !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
+.s9-lock-pay:hover,.s9-lock-open:hover{background:#a8862d;border-color:#a8862d;color:#fff !important}
+.s9-lock-ask{display:inline-flex;align-items:center;padding:7px 14px;border-radius:5px;background:#fff;border:1px solid #0b5d3b;color:#073f2a !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;white-space:nowrap}
+.s9-lock-ask:hover{background:#0b5d3b;color:#fff !important}
+.s9-mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:8px 22px;border-bottom:1px solid #e5e7eb;background:#fafaf7;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;color:#374151}
+.s9-mbar-tx b{color:#073f2a}
+.s9-mbar-btn,.s9-lock-login{display:inline-flex;align-items:center;padding:6px 12px;border-radius:5px;border:1px solid #0b5d3b;background:#0b5d3b;color:#fff !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
+.s9-mbar-btn:hover,.s9-lock-login:hover{background:#073f2a;border-color:#073f2a}
+.s9-mbar-out{padding:6px 10px;border-radius:5px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:12px;cursor:pointer}
+.s9-mlogin{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,.45);padding:16px}
+.s9-mlogin[hidden]{display:none}
+.s9-mlogin-box{width:100%;max-width:380px;background:#fff;border-radius:10px;border-top:4px solid #c7a54b;padding:22px 22px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1f2937}
+.s9-mlogin-h{display:block;font-family:'GmarketSansMedium','Pretendard',sans-serif;font-size:17px;color:#073f2a;margin-bottom:6px}
+.s9-mlogin-p,.s9-mlogin-help{font-size:12.5px;line-height:1.6;color:#4b5563;margin:0 0 12px}
+.s9-mlogin-help{margin:12px 0 0}
+.s9-mlogin-help a{color:#0b5d3b}
+.s9-mlogin label{display:block;font-size:13px;margin-bottom:10px;color:#374151}
+.s9-mlogin input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+.s9-mlogin input:focus{outline:none;border-color:#0b5d3b;box-shadow:0 0 0 2px rgba(11,93,59,.15)}
+.s9-mlogin-err{min-height:18px;font-size:12.5px;color:#b91c1c}
+.s9-mlogin .s9-lock-pay{border:0;cursor:pointer}
+.s9-mlogin .s9-lock-pay[disabled]{opacity:.6;cursor:default}
+.s9-mlogin .s9-lock-ask{cursor:pointer}
+@media (max-width:640px){.s9-mbar{padding:8px 12px;justify-content:space-between}}
+#s9-bmw-4-series-page .s9-mlogin{position:fixed !important;inset:0 !important;z-index:2147483000 !important;display:flex !important;align-items:center !important;justify-content:center !important;background:rgba(10,20,15,.55) !important;padding:16px !important;margin:0 !important}
+#s9-bmw-4-series-page .s9-mlogin[hidden]{display:none !important}
+#s9-bmw-4-series-page .s9-mlogin-box{display:block !important;width:100% !important;max-width:420px !important;max-height:calc(100vh - 32px) !important;overflow:auto !important;background:#fff !important;border-radius:14px !important;border:0 !important;border-top:5px solid #c7a54b !important;padding:28px 28px 22px !important;margin:0 !important;box-shadow:0 18px 48px rgba(0,0,0,.28) !important;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif !important;text-align:left !important;color:#1f2937 !important}
+#s9-bmw-4-series-page .s9-mlogin-h{display:block !important;font-family:'GmarketSansBold','Pretendard',sans-serif !important;font-size:20px !important;line-height:1.35 !important;color:#073f2a !important;margin:0 0 8px !important}
+#s9-bmw-4-series-page .s9-mlogin-p{display:block !important;font-size:13.5px !important;line-height:1.65 !important;color:#4b5563 !important;margin:0 0 20px !important;padding:0 !important}
+#s9-bmw-4-series-page .s9-mlogin label{display:block !important;font-size:13.5px !important;font-weight:600 !important;color:#374151 !important;margin:0 0 14px !important;padding:0 !important}
+#s9-bmw-4-series-page .s9-mlogin input{display:block !important;width:100% !important;max-width:100% !important;height:46px !important;box-sizing:border-box !important;margin:6px 0 0 !important;padding:0 14px !important;border:1px solid #cbd5d1 !important;border-radius:8px !important;background:#fff !important;font-size:15px !important;color:#111827 !important;font-family:inherit !important;box-shadow:none !important}
+#s9-bmw-4-series-page .s9-mlogin input:focus{outline:none !important;border-color:#0b5d3b !important;box-shadow:0 0 0 3px rgba(11,93,59,.15) !important}
+#s9-bmw-4-series-page .s9-mlogin-err{display:block !important;min-height:20px !important;margin:0 0 6px !important;font-size:13px !important;color:#b91c1c !important}
+#s9-bmw-4-series-page .s9-mlogin .s9-lock-btns{display:flex !important;flex-direction:column !important;gap:8px !important;margin:4px 0 0 !important;padding:0 !important}
+#s9-bmw-4-series-page .s9-mlogin button.s9-lock-pay,#s9-bmw-4-series-page .s9-mlogin a.s9-lock-pay{display:flex !important;align-items:center !important;justify-content:center !important;width:100% !important;height:50px !important;padding:0 16px !important;margin:0 !important;border:0 !important;border-radius:10px !important;background:#0b5d3b !important;color:#fff !important;font-family:'GmarketSansMedium','Pretendard',sans-serif !important;font-size:16px !important;cursor:pointer !important;text-decoration:none !important;opacity:1 !important}
+#s9-bmw-4-series-page .s9-mlogin button.s9-lock-pay:hover{background:#073f2a !important}
+#s9-bmw-4-series-page .s9-mlogin button.s9-lock-pay[disabled]{opacity:.6 !important;cursor:default !important}
+#s9-bmw-4-series-page .s9-mlogin button.s9-lock-ask{display:flex !important;align-items:center !important;justify-content:center !important;width:100% !important;height:44px !important;padding:0 16px !important;margin:0 !important;border:1px solid #d1d5db !important;border-radius:10px !important;background:#fff !important;color:#4b5563 !important;font-size:14.5px !important;cursor:pointer !important}
+#s9-bmw-4-series-page .s9-mlogin button.s9-lock-ask:hover{background:#f3f4f6 !important}
+#s9-bmw-4-series-page .s9-mlogin-help{display:block !important;margin:16px 0 0 !important;padding:14px 0 0 !important;border-top:1px solid #eef0ef !important;font-size:12.5px !important;line-height:1.6 !important;color:#6b7280 !important;text-align:center !important}
+#s9-bmw-4-series-page .s9-mlogin-help a{color:#0b5d3b !important;font-weight:600 !important;text-decoration:underline !important}
+@media (max-width:480px){#s9-bmw-4-series-page .s9-mlogin-box{padding:22px 18px 18px !important}#s9-bmw-4-series-page .s9-mlogin-h{font-size:18px !important}}
+#s9-bmw-4-series-page .s9-mlogin-tmp{display:inline-block;padding:0 8px;border-radius:4px;background:#fff3cd;color:#073f2a;font-size:15px;letter-spacing:1px}
