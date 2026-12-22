@@ -5,12 +5,14 @@
    · /bmw_data?series=7series  → pages/7series.css + 7series.js  (?s=7 · ?series=x5 · ?series=bmw_7 · #7series 도 됨)
    · 시리즈가 없으면 이 페이지 안에 차종 선택 화면(기존 bmw_select 디자인 · select.css/select.js)을 띄움 → 카드를 누르면 같은 페이지에 ?series= 가 붙어 열림
    · 그래서 /bmw_select 페이지의 코드 위젯을 이 2줄로 바꾸면 선택 화면과 20개 시리즈 제원이 한 페이지에서 동작
-   수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js */
+   수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js
+   [2026-12-22] 버전표(pages/versions.json)를 페이지를 열 때마다 새로 읽음 — 시리즈 파일을 고치면 versions.json 의 값만 올리고 퍼지하면,
+   브라우저에 이 로더가 예전 것으로 저장돼 있어도 방문자는 다음 접속부터 새 파일을 받음 (아임웹 위젯의 ?v= 를 다시 고칠 필요 없음). */
 (function(){
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
-  var V='20261215g';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
-  var VS={ '4series':'20261222d' };   // 한 시리즈만 고쳤을 때는 여기만 바꿈 (없으면 V) — 다른 시리즈 파일 주소는 그대로
+  var V='20261215g';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
+  var VS={ '4series':'20261222d' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
@@ -48,6 +50,7 @@
   if(!root){ root=document.createElement('section'); root.id='s9-bmw-page'; (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(root, cs||null); }
   var key=pick();
 
+  function start(){
   // ── 시리즈 없음: 차종 선택 화면 (기존 bmw_select 위젯 디자인 · pages/select.css + select.js) ──
   if(!key){
     var sl=document.createElement('link'); sl.rel='stylesheet'; sl.href=CDN+'select.css?v='+V; document.head.appendChild(sl);
@@ -65,4 +68,15 @@
   var sc=document.createElement('script'); sc.src=CDN+key+'.js?v='+(VS[key]||V); sc.async=false;
   sc.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">정비제원 페이지를 불러오지 못했습니다 ('+key+'). 잠시 후 다시 시도해 주세요.</div>'; };
   (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(sc, cs?cs.nextSibling:null);
+  }
+
+  // ── 버전표를 새로 읽은 뒤 시작 (2.5초 안에 못 읽으면 위의 값으로 시작) ──
+  var began=false;
+  function go(j){ if(began) return; began=true;
+    try{ if(j&&typeof j==='object'){ if(j.v) V=String(j.v); if(j.series&&typeof j.series==='object'){ for(var k in j.series){ if(Object.prototype.hasOwnProperty.call(j.series,k)&&/^[0-9a-z]{6,20}$/i.test(String(j.series[k]))) VS[k]=String(j.series[k]); } } if(!/^[0-9a-z]{6,20}$/i.test(V)) V='20261215g'; } }catch(e){}
+    start(); }
+  try{
+    var tm=setTimeout(function(){ go(null); }, 2500);
+    fetch(CDN+'versions.json', {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(tm); go(j); }).catch(function(){ clearTimeout(tm); go(null); });
+  }catch(e){ go(null); }
 })();
