@@ -804,3 +804,9 @@
 #s9-bmw-4-series-page .s9-labor-tbl td.s9-pricecell{text-align:center;white-space:nowrap}
 #s9-bmw-4-series-page .s9-labor-tbl .s9-mcell{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #s9-bmw-4-series-page .s9-labor-tbl .s9-mcell .s9-mbtns{flex-wrap:wrap}
+/* [2026-12-22] 트러블노트: 제목·증상은 공개, 원인·해결은 카드 안에서 구독 안내 */
+#s9-bmw-4-series-page .s9-ki-lockrow{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:11px 14px;border:1px dashed #d9c48a;border-radius:8px;background:#fff8e8;color:#0F3D2E;font-family:var(--med);font-size:13.5px;line-height:1.45;text-align:left;word-break:keep-all}
+#s9-bmw-4-series-page button.s9-ki-lockrow{cursor:pointer}
+#s9-bmw-4-series-page button.s9-ki-lockrow:hover,#s9-bmw-4-series-page button.s9-ki-lockrow:focus-visible{background:#fff3d6;border-style:solid;outline:none}
+#s9-bmw-4-series-page .s9-ki-lockrow .tx{flex:1}
+#s9-bmw-4-series-page .s9-ki-lockrow .go{flex:none;padding:7px 13px;border-radius:7px;background:#0F3D2E;color:#fff;font-size:13px;white-space:nowrap}

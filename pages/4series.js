@@ -322,7 +322,7 @@
     const S9_PAY_URL = 'https://s9a.co.kr/1532/?idx=440';       // 구독 결제 페이지 (5시리즈 화면과 같은 주소)
     const S9_ASK_URL = 'https://pf.kakao.com/_xnmmjxj/chat';    // 카카오톡 문의
     const S9_PAY_CHECK_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/s9-pay';   // 결제 확인 (아임웹 주문 조회 → 이용권)
-    const S9_SUB_TABS = {issues:'트러블노트는 회원 전용이에요', labor:'작업시간 검색은 회원 전용이에요', videos:'작업영상은 회원 전용이에요', cleaning:'클리닝은 회원 전용이에요'};
+    const S9_SUB_TABS = {issues:'트러블노트의 원인·해결은 회원 전용이에요', labor:'작업시간 검색은 회원 전용이에요', videos:'작업영상은 회원 전용이에요', cleaning:'클리닝은 회원 전용이에요'};
     const S9_SUB_ITEMS = [['issues','트러블노트','차종별로 알려진 문제의 원인과 해결'],['labor','작업시간·매뉴얼','표준 작업시간 검색과 작업 매뉴얼'],['videos','작업영상','작업 과정을 담은 영상'],['cleaning','클리닝','클리닝 작업 내용과 작업시간']];
     var S9_TIER = null;          // 서버가 알려 준 등급 (free · basic · full). 모르면 잠금으로 봄
     var S9_MEMBER = null;        // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
@@ -1177,7 +1177,8 @@
     function s9IssueUrl(it){ var u=String(it.product_url||'').trim(); if(!u) return ''; if(/^\d+$/.test(u)) return S9_ITEM_BASE+u; if(/^idx=\d+$/i.test(u)) return S9_ITEM_BASE+u.replace(/^idx=/i,''); if(/^\/?bmw_item/i.test(u)) return 'https://s9a.co.kr/'+u.replace(/^\//,''); return u; }      // 상품 버튼: 상품 주소가 있을 때만
     function s9IssuesForGen(gk){ return S9_ISSUES.filter(function(it){ return !it.generation_key||it.generation_key===gk; }); }
     function s9IssuesForModel(v){ return v?S9_ISSUES.filter(function(it){ return s9IssueApplies(it,v); }):[]; }
-    function s9IssueCard(it, v){
+    function s9IssueCard(it, v, lockMode){   // lockMode: '' 전체 · 'sub' 구독 안내 · 'var' 차종을 열면 보임 — [2026-12-22] 제목·증상은 모두에게, 원인·해결은 구독 회원에게
+      var lm=lockMode||(s9SubLocked()?'sub':it.locked?'var':'');   // 구독 등급이 아니면 항상 안내 줄(서버가 locked 표시를 빠뜨려도)
       var codes=(it.fault_codes||[]).map(function(c){ return '<span class="s9-ki-code">'+esc(c)+'</span>'; }).join('');
       var tags='';
       if(it.coding_required) tags+='<span class="s9-ki-tag cod">코딩 필요</span>';
@@ -1185,8 +1186,12 @@
       if(it.source) tags+='<span class="s9-ki-tag'+(/S9/i.test(it.source)?' s9':'')+'">'+esc(it.source)+'</span>';
       var scope=[]; if((it.engine_codes||[]).length) scope.push('엔진 '+it.engine_codes.join(', ')); if(it.fuel) scope.push(FUELKR[it.fuel]||it.fuel);
       if(scope.length) tags+='<span class="s9-ki-tag">'+esc(scope.join(' · '))+'</span>';
-      var rows=[['증상',it.symptoms],['원인',it.cause],['해결',it.solution],['코딩',it.coding_required?it.coding_note:''],['비고',it.note]].filter(function(r){ return r[1]; });
+      var rows=(lm?[['증상',it.symptoms]]:[['증상',it.symptoms],['원인',it.cause],['해결',it.solution],['코딩',it.coding_required?it.coding_note:''],['비고',it.note]]).filter(function(r){ return r[1]; });
+      var lockRow=lm==='sub'?'<button type="button" class="s9-ki-lockrow" data-s9-sub="issues"><span class="tx">\uD83D\uDD12 원인 · 해결 방법은 구독 회원 전용입니다</span><span class="go">구독 안내 보기 \u203A</span></button>'
+        :lm==='var'?'<div class="s9-ki-lockrow"><span class="tx">\uD83D\uDD12 원인 · 해결 방법은 이 차종을 열면 보입니다</span></div>':'';
       var foot='';
+      if(lm) return '<div class="s9-ki-card'+(v&&s9IssueApplies(it,v)?' hit':'')+'" data-ki="'+esc(it.id)+'"><div class="s9-ki-head"><span class="s9-ki-title">'+esc(it.title)+'</span>'+codes+tags+'</div>'
+        +(rows.length?'<dl class="s9-ki-body">'+rows.map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'; }).join('')+'</dl>':'')+lockRow+'</div>';
       var url=s9IssueUrl(it);
       if(url) foot+='<a class="s9-buy" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(it.product_name||'해결 상품 보기')+' ▸</a>';
       else if(it.product_name) foot+='<span class="s9-soon" title="상품 준비중">'+esc(it.product_name)+' 준비중</span>';
@@ -1196,21 +1201,17 @@
         +'<dl class="s9-ki-body">'+rows.map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'; }).join('')+'</dl>'
         +(foot?'<div class="s9-ki-foot">'+foot+'</div>':'')+'</div>';
     }
-    function s9IssuesPanel(v){
+    function s9IssuesPanel(v, lk){   // lk: 이 차종의 탭 잠금 상태('' · 'sub' · 그 밖은 열람권 회원이 아직 열지 않은 차종)
       var list=s9IssuesForModel(v);
       if(!list.length) return '<div class="s9-ki-empty">이 모델에 등록된 트러블노트가 없습니다.</div>';
-      return '<div class="s9-ki-panel">'+list.map(function(it){ return s9IssueCard(it,v); }).join('')+'</div>';
+      var lm=lk==='sub'?'sub':lk?'var':'';
+      return '<div class="s9-ki-panel">'+list.map(function(it){ return s9IssueCard(it,v,lm); }).join('')+'</div>';
     }
     function s9RenderIssueStrip(){
       var el=$('s9IssueStrip'); if(!el) return;
       var list=s9IssuesForGen(state.gen);
       if(!list.length){ el.innerHTML=''; el.classList.add('s9-hide'); return; }
       var g=(DATA.generations||[]).find(function(x){ return x.generation_key===state.gen; }); var code=g?String(g.codes||'').split(' / ')[0]:'';
-      if(s9SubLocked()){   // [구독 R&D 2026-12-21] 구독자 전용: 목록을 펼치지 않고 구독 안내 창을 엶
-        el.classList.remove('s9-hide'); el.classList.remove('open');
-        el.innerHTML='<button type="button" data-s9-sub="issues">⚠ '+(code?esc(code)+' 트러블노트':'이 세대의 트러블노트')+' <span class="n">\uD83D\uDD12</span><span class="ar">회원 전용 \u203A</span></button>';
-        return;
-      }
       el.classList.remove('s9-hide'); el.classList.toggle('open', S9_KI_OPEN);
       el.innerHTML='<button type="button">⚠ '+(code?esc(code)+' 트러블노트':'이 세대의 트러블노트')+' <span class="n">'+list.length+'</span><span class="ar">'+(S9_KI_OPEN?'접기 ▴':'펼치기 ▾')+'</span></button>'
         +'<div class="s9-ki-list">'+list.map(function(it){ return s9IssueCard(it,null); }).join('')+'</div>';
@@ -1228,9 +1229,9 @@
     }
     function panelHTML(key,v){
       var s9lk=s9TabLock(key,v);   // [구독 R&D 2026-12-21]
+      if(key==='issues') return ((s9lk&&s9lk!=='sub')?s9SubStateHTML(s9lk,v):'')+s9IssuesPanel(v,s9lk);   // [2026-12-22] 트러블노트: 제목·증상은 잠그지 않음
       if(s9lk==='sub') return '<div class="s9-sub-wrap">'+s9SubLockHTML(key)+'</div>';
       if(s9lk) return s9SubStateHTML(s9lk,v);
-      if(key==='issues') return s9IssuesPanel(v);
       if(key==='videos') return '<div class="s9-vpanel" data-vpanel>'+s9VideosPanelHTML(v)+'</div>';
       if(key==='spec'){
         const rows=[['모델',v.model_type],['엔진코드',v.engine_code],['연료',FUELKR[v.fuel]||v.fuel],
@@ -1281,7 +1282,7 @@
       const v=DATA.variants[state.vk];
       const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,cleaning:v.cleaning.length};
       $('s9Bar').innerHTML = [`<b>BMW ${esc(s9Model(v.model_type))}</b>`, esc(v.engine_code), (FUELKR[v.fuel]||esc(v.fuel))].filter(Boolean).join(' · ');
-      $('s9Tabs').innerHTML = TABS.map(t=>{ const L = s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠
+      $('s9Tabs').innerHTML = TABS.map(t=>{ const L = t.key==='issues'?'':s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠 (트러블노트는 제목·증상이 공개라 건수)
         return `<button class="s9-tab ${state.tab===t.key?'on':''}${L?' s9-tab-lock':''}" data-t="${t.key}">${t.label}${(L==='sub'||L==='over')?'<span class="c s9-lockc">\uD83D\uDD12</span>':L?'':(counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:'')}</button>`; }).join('');
       $('s9Panels').innerHTML = TABS.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
       $('s9Tabs').querySelectorAll('.s9-tab').forEach(b=>b.onclick=()=>{
@@ -1333,7 +1334,7 @@
         v.labor.forEach(l=>index.push({...base,kind:'작업',tab:'labor',
           text:[l.job_category,l.job_name,l.related_part_category,l.related_part_no].filter(Boolean).join(' '),
           render:`[${esc(l.job_category)}] ${esc(l.job_name)} ${l.related_part_no?pn(l.related_part_no):''} · <span class="s9-time">${esc(l.labor_time_h)}h</span>`}));
-        (s9SubLocked()?[]:s9IssuesForModel(v)).forEach(it=>index.push({...base,kind:'트러블노트',tab:'issues',
+        s9IssuesForModel(v).forEach(it=>index.push({...base,kind:'트러블노트',tab:'issues',
           text:[it.title,(it.fault_codes||[]).join(' '),it.symptoms,it.product_name].filter(Boolean).join(' '),
           render:`${esc(it.title)} ${(it.fault_codes||[]).map(c=>'<span class="s9-ki-code">'+esc(c)+'</span>').join('')}${s9IssueUrl(it)?' <a class="s9-buy" href="'+esc(s9IssueUrl(it))+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">해결 상품 ▸</a>':''}`}));
         (v.cleaning||[]).forEach(c=>index.push({...base,kind:'클리닝',tab:'cleaning',
