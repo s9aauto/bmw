@@ -53,7 +53,7 @@
     async function auth(path, body){
       var res=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(body)});
       var j={}; try{ j=await res.json(); }catch(e){}
-      return {ok:res.ok, j:j};
+      return {ok:res.ok, j:j, st:res.status};
     }
     var busy=null;
     async function token(){
@@ -69,6 +69,11 @@
       mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
       login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)){ try{ if(String(pw)==='1234') localStorage.setItem('s9_member_mustpw','1'); else localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
       setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      // [비밀번호 찾기 2026-12-23] 가입 이메일로 인증번호를 보내고(recover), 번호가 맞으면 로그인 상태가 됨(verifyCode). 그다음 setPassword 로 새 비밀번호를 정함
+      recover: async function(email){ var r=await auth('recover',{email:String(email||'').trim().toLowerCase()}); if(r.ok) return {ok:true};
+        var c=String((r.j&&(r.j.error_code||r.j.code))||'');
+        return {ok:false, code:c, msg:(c==='email_address_not_authorized')?'지금은 이 주소로 메일을 보낼 수 없어요. 카카오톡으로 문의해 주세요.':(r.st===429||/rate_limit/.test(c))?'메일을 너무 자주 요청했어요. 잠시 후 다시 해 주세요.':'메일을 보내지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      verifyCode: async function(email,code){ var r=await auth('verify',{type:'recovery', email:String(email||'').trim().toLowerCase(), token:String(code||'').replace(/\D/g,'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:'인증번호가 맞지 않거나 시간이 지났어요. 다시 확인하거나 새로 받아 주세요.'}; },
       logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
     };
     // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
@@ -447,12 +452,12 @@
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
-        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일을 넣어 주세요.<br>처음 비밀번호는 가입하신 <b>휴대폰 번호 뒤 네 자리</b>입니다. 로그인하면 바로 비밀번호를 바꾸는 창이 나옵니다.<br><small>담당자에게 임시 비밀번호를 안내받으셨으면 그 번호를 넣어 주세요.</small></p>'
+        +'<p class="s9-mlogin-p">사이트에 가입하신 이메일을 넣어 주세요. <b>비밀번호는 사이트 비밀번호와 따로</b>입니다.<br>처음 비밀번호는 가입하신 <b>휴대폰 번호 뒤 네 자리</b>이고, 로그인하면 바로 비밀번호를 바꾸는 창이 나옵니다.<br><small>담당자에게 임시 비밀번호를 안내받으셨으면 그 번호를 넣어 주세요.</small></p>'
         +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
         +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">로그인</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'
-        +'<p class="s9-mlogin-help">비밀번호를 잊으셨으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p></form>';
+        +'<p class="s9-mlogin-help">비밀번호가 기억나지 않으면 <button type="button" class="s9-mlogin-link" data-s9-forgot>메일 인증으로 다시 정하기</button> · <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡 문의</a></p></form>';
       root.appendChild(w);
       var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
       f.addEventListener('submit', async function(e){
@@ -460,10 +465,60 @@
         var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
         var r=await window.S9Member.login(f.e.value, f.p.value);
         if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
-        er.textContent=r.msg; b.disabled=false; b.textContent='로그인';
+        er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요. 기억나지 않으면 아래 "메일 인증으로 다시 정하기"를 눌러 주세요.':''); b.disabled=false; b.textContent='로그인';
       });
-      w.addEventListener('click', function(e){ if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-forgot]')){ var ie=f.querySelector('input[name=e]'); w.hidden=true; s9ResetOpen(ie?ie.value:''); return; } if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
       f.e.focus();
+    }
+    function s9ResetOpen(email){   // [비밀번호 찾기 2026-12-23] 메일로 받은 인증번호로 새 비밀번호 정하기
+      var old=root.querySelector('.s9-mreset'); if(old) old.remove();
+      var w=document.createElement('div'); w.className='s9-mlogin s9-mreset'; root.appendChild(w);
+      var M=window.S9Member, addr=String(email||'').trim().toLowerCase(), verified=false, done=false;
+      var btns=function(main,sub){ return '<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">'+main+'</button>'+(sub||'')+'<button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'; };
+      var help='<p class="s9-mlogin-help">메일이 보이지 않으면 스팸함을 확인해 주세요. 그래도 없으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p>';
+      function step1(){
+        w.innerHTML='<form class="s9-mlogin-box" novalidate data-step="1"><b class="s9-mlogin-h">비밀번호 다시 정하기</b>'
+          +'<p class="s9-mlogin-p">구독자 로그인에 쓰는 이메일로 <b>인증번호</b>를 보내 드립니다. 그 번호를 넣으면 새 비밀번호를 정할 수 있습니다.</p>'
+          +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
+          +'<div class="s9-mlogin-err" role="alert"></div>'
+          +btns('인증번호 메일 받기','<button type="button" class="s9-lock-ask" data-s9-havecode>인증번호를 이미 받았어요</button>')+help+'</form>';
+        var f=w.querySelector('form'), er=f.querySelector('.s9-mlogin-err'), ie=f.querySelector('input[name=e]'); ie.value=addr;
+        var good=function(){ addr=String(ie.value||'').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)){ er.textContent='이메일 주소를 확인해 주세요.'; return false; } return true; };
+        f.addEventListener('submit', async function(e){ e.preventDefault(); er.textContent=''; if(!good()) return;
+          var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='보내는 중...';
+          var r=await M.recover(addr);
+          if(r.ok){ step2(true); return; }
+          er.textContent=r.msg; b.disabled=false; b.textContent='인증번호 메일 받기'; });
+        f.querySelector('[data-s9-havecode]').addEventListener('click', function(){ er.textContent=''; if(good()) step2(false); });
+        ie.focus();
+      }
+      function step2(sent){
+        w.innerHTML='<form class="s9-mlogin-box" novalidate data-step="2"><b class="s9-mlogin-h">인증번호와 새 비밀번호</b>'
+          +'<p class="s9-mlogin-p"><b>'+esc(addr)+'</b> '+(sent?'로 인증번호를 보냈습니다. 구독자 로그인에 등록된 주소가 아니면 메일이 가지 않습니다.':'로 받은 인증번호를 넣어 주세요.')+'</p>'
+          +'<label>인증번호 (메일로 받은 숫자)<input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></label>'
+          +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+          +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
+          +'<div class="s9-mlogin-err" role="alert"></div>'
+          +btns('비밀번호 바꾸기','<button type="button" class="s9-lock-ask" data-s9-again>인증번호 다시 받기</button>')+help+'</form>';
+        var f=w.querySelector('form'), er=f.querySelector('.s9-mlogin-err'), q=function(n){ return f.querySelector('input[name='+n+']'); };
+        f.addEventListener('submit', async function(e){ e.preventDefault(); er.textContent='';
+          var code=String(q('c').value||'').replace(/\D/g,''), p=q('p').value;
+          if(code.length<6){ er.textContent='메일로 받은 인증번호를 넣어 주세요.'; return; }
+          if(p.length<6){ er.textContent='새 비밀번호는 6자 이상으로 정해 주세요.'; return; }
+          if(p==='1234'){ er.textContent='임시 비밀번호와 다른 비밀번호로 정해 주세요.'; return; }
+          if(p!==q('q').value){ er.textContent='두 번 넣은 비밀번호가 달라요.'; return; }
+          var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
+          if(!verified){ var v=await M.verifyCode(addr, code); if(!v.ok){ er.textContent=v.msg; b.disabled=false; b.textContent='비밀번호 바꾸기'; return; } verified=true; }   // 인증번호는 한 번만 쓸 수 있어, 확인된 뒤에는 다시 묻지 않음
+          var r=await M.setPassword(p);
+          if(r.ok){ done=true; w.innerHTML='<div class="s9-mlogin-box"><b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">로그인된 상태입니다. 다음부터는 새 비밀번호로 로그인해 주세요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-pay" data-s9-reload>확인</button></div></div>'; return; }
+          er.textContent=r.msg; b.disabled=false; b.textContent='비밀번호 바꾸기'; });
+        f.querySelector('[data-s9-again]').addEventListener('click', function(){ if(!verified) step1(); });
+        q('c').focus();
+      }
+      // 바깥을 눌러도 닫히지 않음(넣던 내용이 사라지지 않게). 인증만 하고 비밀번호를 정하지 않은 채 닫으면 로그인 상태를 남기지 않음
+      w.addEventListener('click', function(e){ var t=e.target; if(!t.closest) return; if(t.closest('[data-s9-reload]')){ location.reload(); return; }
+        if(t.closest('[data-s9-close]')){ if(verified&&!done){ M.logout(); } w.remove(); } });
+      step1();
     }
     // ── 구독 안내 옆 창 ──
     var s9subEl=null;
