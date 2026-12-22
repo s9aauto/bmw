@@ -800,6 +800,7 @@
 #s9-bmw-4-series-page .s9-sub-lock .s9-sub-tx{gap:5px}
 #s9-bmw-4-series-page .s9-sub-lock .s9-sub-tx small{font-size:14.5px;line-height:1.45;color:#0F3D2E;font-weight:600;word-break:keep-all}
 #s9-bmw-4-series-page .s9-sub-lock .s9-sub-go{font-size:14px}
-/* [2026-12-22] 작업시간·매뉴얼 표의 가격 칸 (표준시간 옆) */
-#s9-bmw-4-series-page .s9-labor-tbl{min-width:820px}
+/* [2026-12-22] 작업시간·매뉴얼 표: 작업방법과 특이사항을 한 칸으로 합치고 그 자리에 가격 칸 */
 #s9-bmw-4-series-page .s9-labor-tbl td.s9-pricecell{text-align:center;white-space:nowrap}
+#s9-bmw-4-series-page .s9-labor-tbl .s9-mcell{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#s9-bmw-4-series-page .s9-labor-tbl .s9-mcell .s9-mbtns{flex-wrap:wrap}
