@@ -328,8 +328,17 @@
     var S9_MEMBER = null;        // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
     var S9_VIEW_MODE = null;     // 'per_variant' = 구독자: 차종을 하나씩 열 때 열람 한도를 셈
     var S9_VIEW = {};            // variant_key → {state:'loading'|'ok'|'confirm'|'over'|'err', msg, bal, reached}
-    var S9_CREDIT = null;        // [열람권 2026-12-22] 열람권 회원: {balance, day_used, day_limit} (서버가 알려 준 값)
-    function s9CreditSet(cv){ if(cv&&cv.credit) S9_CREDIT={balance:cv.balance|0, day_used:cv.day_used|0, day_limit:cv.day_limit|0}; }
+    var S9_CREDIT = null;        // [열람권 2026-12-22] 열람권 회원: {balance, day_used, day_limit, until, days_left, expired} (서버가 알려 준 값)
+    function s9CreditSet(cv){ if(cv&&cv.credit) S9_CREDIT={balance:cv.balance|0, day_used:cv.day_used|0, day_limit:cv.day_limit|0,
+      until:(typeof cv.valid_until==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(cv.valid_until))?cv.valid_until:'', days_left:(cv.days_left==null?null:(cv.days_left|0)), expired:!!cv.expired}; }
+    // [유효기간 2026-12-22] 열람권은 결제 후 30일(그날 밤까지). 날짜는 서버가 알려 준 값만 씀
+    function s9UntilText(){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((S9_CREDIT&&S9_CREDIT.until)||''); return m?(m[1]+'.'+m[2]+'.'+m[3]):''; }
+    function s9CreditBarHTML(){   // 회원 줄에 붙는 열람권 표시
+      if(!S9_CREDIT) return '';
+      var u=s9UntilText(), n=S9_CREDIT.balance|0, dl=S9_CREDIT.days_left;
+      if(S9_CREDIT.expired) return ' · <b>열람권 유효기간이 지났습니다</b>'+(u?' ('+u+'까지)':'');
+      return ' · 열람권 <b>'+n+'건</b>'+((u&&n>0)?' · '+u+'까지'+((dl!=null&&dl>=0&&dl<=7)?(dl===0?' (오늘까지)':' ('+dl+'일 남음)'):''):'');
+    }
     function s9SubLocked(){ return S9_TIER!=='basic' && S9_TIER!=='full'; }                 // 구독 등급이 아님
     function s9PerVariant(){ return !s9SubLocked() && S9_VIEW_MODE==='per_variant'; }       // 구독자: 차종을 하나씩 엶
     function s9VarState(v){ var st=v&&S9_VIEW[v.variant_key]; return st?st.state:''; }
@@ -347,9 +356,10 @@
       var vk=(v&&v.variant_key)||'', st=S9_VIEW[vk]||{};
       if(lk==='confirm'){   // [열람권] 차감하기 전에 남은 건수를 보여 주고 한 번 확인받음
         var bal=st.bal|0;
-        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 1건을 사용해 이 차종을 엽니다</b><p>남은 열람권 '+bal+'건 \u2192 '+(bal-1)+'건<br>오늘 하루 동안은 다시 보셔도 차감되지 않습니다.</p><button type="button" class="s9-sub-statebtn" data-use-vk="'+esc(vk)+'">1건 사용해 열기</button></div></div>';
+        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 1건을 사용해 이 차종을 엽니다</b><p>남은 열람권 '+bal+'건 \u2192 '+(bal-1)+'건<br>오늘 하루 동안은 다시 보셔도 차감되지 않습니다.'+(s9UntilText()?'<br>열람권 유효기간: '+s9UntilText()+'까지':'')+'</p><button type="button" class="s9-sub-statebtn" data-use-vk="'+esc(vk)+'">1건 사용해 열기</button></div></div>';
       }
       if(lk==='over'){
+        if(st.reached==='expired') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 유효기간이 지났어요</b><p>'+(s9UntilText()?s9UntilText()+'까지 쓸 수 있는 열람권이었습니다.<br>':'')+'더 보시려면 열람권을 결제해 주세요.</p><a class="s9-sub-statebtn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">열람권 결제하기</a></div></div>';
         if(st.reached==='balance') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권을 모두 사용했어요</b><p>더 보시려면 열람권을 결제해 주세요.</p><a class="s9-sub-statebtn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">열람권 결제하기</a></div></div>';
         return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>'+(st.reached==='day'?'오늘 열람 한도를 모두 사용했어요':'열람 한도를 모두 사용했어요')+'</b><p>'+esc(st.msg||'더 이용하시려면 문의해 주세요.')+'</p><a class="s9-sub-statebtn" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></div></div>';
       }
@@ -403,7 +413,7 @@
       var h;
       if(!M.signedIn()) h='<span class="s9-mbar-tx"><b>공개 자료</b>를 보고 계십니다 · 구독 회원은 로그인해 주세요</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
       else if(M.mustChange&&M.mustChange()) h='<span class="s9-mbar-tx">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다</span><button type="button" class="s9-mbar-btn" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
-      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+(S9_CREDIT?' · 열람권 <b>'+(S9_CREDIT.balance|0)+'건</b>':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
+      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+s9CreditBarHTML()+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
       else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 구독 전입니다</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       bar.innerHTML=h;
     }
