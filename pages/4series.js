@@ -774,6 +774,17 @@
       if(!s9PriceMatch(v,f)) return '<span class="s9-buy-soon">준비중</span>';
       return '<button class="s9-price" data-vk="'+esc(v.variant_key)+'" data-fi="'+fi+'">가격표 ▸</button>';
     }
+    // [2026-12-22] 가격표는 작업시간·매뉴얼 탭의 표준시간 옆에 둠 (오일·용량 탭에서는 뺌). 작업 분류 → 같은 작업 키의 오일·용량 행을 찾아 그 가격표를 엶
+    var S9_NOPRICE='<span class="s9-muted">-</span>';
+    var S9_PRICE_JOB={engine_oil:'엔진오일 교환',atf:'자동변속기 오일 교환',transfer:'트랜스퍼 케이스 오일 교환',front_diff:'앞 디퍼런셜 오일 교환',rear_diff:'뒤 디퍼런셜 오일 교환',coolant:'냉각수 교환',refrigerant:'에어컨 냉매 충전',battery:'배터리 교환'};
+    function s9FluidJobKey(f){ return S9_JOBKEY_BY_CAT[(f&&f.system)||'']||S9_JOBKEY_BY_CAT[(f&&f._system_raw)||'']||''; }
+    function s9FluidIdxByJob(v,key){ if(!key) return -1; var F=(v&&v.fluids)||[]; for(var i=0;i<F.length;i++){ if(s9FluidJobKey(F[i])===key) return i; } return -1; }
+    function s9LaborPriceCell(v,l,used){ var fi=s9FluidIdxByJob(v,S9_JOBKEY_BY_CAT[l.job_category||'']);
+      if(fi<0||(used&&used[fi])) return S9_NOPRICE;   // 가격표가 없는 작업(필터·브레이크 등)이나 같은 가격표를 이미 보인 행은 '-'
+      if(used) used[fi]=1; return priceCellFluid(v,v.fluids[fi],fi); }
+    // 작업시간 행은 없지만 가격표가 있는 항목(냉각수·에어컨 냉매·배터리 등, 작업시간이 아직 등록되지 않은 차종의 오일류)
+    function s9PriceOnlyItems(v){ var cov={}; (v.labor||[]).forEach(function(l){ if(laborMajorOf(l)!=='somo') return; var fi=s9FluidIdxByJob(v,S9_JOBKEY_BY_CAT[l.job_category||'']); if(fi>=0) cov[fi]=1; });
+      var out=[]; (v.fluids||[]).forEach(function(f,fi){ if(cov[fi]) return; var k=s9FluidJobKey(f); if(!k||!S9_PRICE_JOB[k]||!s9PriceMatch(v,f)) return; out.push({fi:fi,f:f,key:k,name:S9_PRICE_JOB[k]}); }); return out; }
     function s9DocEmbed(url){ if(!url) return '';
       var m=url.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
       m=url.match(/docs\.google\.com\/(presentation|document|spreadsheets)\/d\/([^\/?#]+)/); if(m) return 'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview';
@@ -918,28 +929,28 @@
       .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
     }
     function gojangAiRow(){
-      return '<tr><td colspan="5" style="padding:13px 18px;background:#fafcfb"><button type="button" id="s9LaborAiBtn" class="s9-mini-btn">\uD83E\uDD16 AI 어시스턴트에게 물어보기</button><span class="s9-muted" style="font-size:12px;margin-left:10px">원하는 작업이 안 보이면 AI에게 질문해 보세요</span></td></tr>';
+      return '<tr><td colspan="6" style="padding:13px 18px;background:#fafcfb"><button type="button" id="s9LaborAiBtn" class="s9-mini-btn">\uD83E\uDD16 AI 어시스턴트에게 물어보기</button><span class="s9-muted" style="font-size:12px;margin-left:10px">원하는 작업이 안 보이면 AI에게 질문해 보세요</span></td></tr>';
     }
     function gojangTbody(v){
       var q=(S9_LB.q||'').trim();
-      if(q.length<2) return '<tr class="s9-empty-row"><td colspan="5">작업명을 2자 이상 입력하면 해당 작업의 표준시간과 매뉴얼이 표시됩니다.<br><span class="s9-muted" style="font-size:12.5px">예: 마운트, 미미, 출력축, 워터펌프, 인젝터</span></td></tr>'+gojangAiRow();
+      if(q.length<2) return '<tr class="s9-empty-row"><td colspan="6">작업명을 2자 이상 입력하면 해당 작업의 표준시간과 매뉴얼이 표시됩니다.<br><span class="s9-muted" style="font-size:12.5px">예: 마운트, 미미, 출력축, 워터펌프, 인젝터</span></td></tr>'+gojangAiRow();
       var MR=s9ManualRows(v,q);
-      if(S9_LB.loading) return MR+'<tr class="s9-empty-row"><td colspan="5">검색 중...</td></tr>';
-      if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="5">'+(S9_LB.rlock?s9SubLockHTML('labor'):esc(S9_LB.rerr))+'</td></tr>'+gojangAiRow();
+      if(S9_LB.loading) return MR+'<tr class="s9-empty-row"><td colspan="6">검색 중...</td></tr>';
+      if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="6">'+(S9_LB.rlock?s9SubLockHTML('labor'):esc(S9_LB.rerr))+'</td></tr>'+gojangAiRow();
       var R=S9_LB.remote||[];
-      if(!R.length) return MR+(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>')+gojangAiRow();
+      if(!R.length) return MR+(MR?'':'<tr class="s9-empty-row"><td colspan="6">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>')+gojangAiRow();
       var h=MR,byc={},order=[];
       R.forEach(function(it){var c=it.category||'기타';if(!byc[c]){byc[c]=[];order.push(c);}byc[c].push(it);});
       order.forEach(function(c){
-        h+='<tr class="s9-cgrp"><td colspan="5">'+esc(c)+'<span class="s9-grp-cnt">'+byc[c].length+'건</span></td></tr>';
+        h+='<tr class="s9-cgrp"><td colspan="6">'+esc(c)+'<span class="s9-grp-cnt">'+byc[c].length+'건</span></td></tr>';
         byc[c].forEach(function(it){
           h+='<tr class="s9-lrow"><td>'+esc(it.name)+'</td>'
-            +'<td class="s9-time">'+(it.hours!=null?esc(it.hours)+'h':'-')+'</td>'
+            +'<td class="s9-time">'+(it.hours!=null?esc(it.hours)+'h':'-')+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
             +'<td>'+s9GojangMethodCell(v,it)+'</td><td>'+s9GojangExtrasCell(v,it)+'</td>'
             +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.category||''),(it.name||''),(it.hours!=null?it.hours:''))+'</td></tr>';
         });
       });
-      if(S9_LB.rtrunc) h+='<tr><td colspan="5" class="s9-muted" style="padding:8px 18px;font-size:12px">총 '+(S9_LB.rcount||R.length)+'건 중 상위 '+R.length+'건 표시 — 검색어를 더 구체적으로 입력하세요</td></tr>';
+      if(S9_LB.rtrunc) h+='<tr><td colspan="6" class="s9-muted" style="padding:8px 18px;font-size:12px">총 '+(S9_LB.rcount||R.length)+'건 중 상위 '+R.length+'건 표시 — 검색어를 더 구체적으로 입력하세요</td></tr>';
       return h+gojangAiRow();
     }
     function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){
@@ -1095,36 +1106,43 @@
       var lt=it.labor_time_h; if(lt==null||lt===''){ var sp=((it.extras&&it.extras.specs)||[]).filter(function(x){ return /^작업\s*시간$/.test(String(x.name||'').trim()); })[0]; if(sp&&isFinite(parseFloat(sp.value))) lt=parseFloat(sp.value); }
       var hrs=(lt!=null&&lt!=='')?(esc(lt)+'h'):'-';
       return '<tr class="s9-lrow s9-mrow"><td>'+esc(it.title)+'<span class="s9-mbadge">'+esc((S9_MKIND[it.kind]||'매뉴얼')+(it.doc_type==='structured'?' · 자체':(it.doc_type==='video'?' · 영상':' · 캡처')))+'</span></td>'
-        +'<td class="s9-time">'+hrs+'</td><td>'+mBtn+'</td><td>'+xBtn+'</td>'
+        +'<td class="s9-time">'+hrs+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td><td>'+mBtn+'</td><td>'+xBtn+'</td>'
         +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.job_label||'매뉴얼'),(it.title||''),(lt!=null?lt:''))+'</td></tr>'; }
     function s9ManualRows(v,q){ var items=s9MethodItems(v).filter(function(x){ return (s9MethodOk(x)||s9VideoOk(x)) && s9ManualMatch(v,x,q); }); if(!items.length) return '';
-      return '<tr class="s9-mhead"><td colspan="5">'+(q?'매뉴얼 작업':'이 차량 매뉴얼 작업')+' <span class="s9-grp-cnt">'+items.length+'건</span></td></tr>'+items.map(function(x){ return s9ManualRow(v,x); }).join(''); }
+      return '<tr class="s9-mhead"><td colspan="6">'+(q?'매뉴얼 작업':'이 차량 매뉴얼 작업')+' <span class="s9-grp-cnt">'+items.length+'건</span></td></tr>'+items.map(function(x){ return s9ManualRow(v,x); }).join(''); }
     function laborTbody(v){
       if(S9_LB.major==='gojang') return gojangTbody(v);
       var nq=(S9_LB.q||'').toLowerCase().replace(/\s+/g,'');
       var groups=laborGroupOrder(v,S9_LB.major), byg={};
       (v.labor||[]).forEach(function(l){if(laborMajorOf(l)!==S9_LB.major)return;var g=l.job_category||'기타';(byg[g]=byg[g]||[]).push(l);});
       function match(l){return !nq||[l.job_category,l.job_name,l.job_name_full,l.job_tag,l.related_part_category,l.related_part_no,l.code,l.op_code].filter(Boolean).join(' ').toLowerCase().replace(/\s+/g,'').indexOf(nq)>=0;}
-      var any=false,h='';
+      var any=false,h='',usedP={};
       groups.forEach(function(g){
         var items=(byg[g]||[]).filter(match); if(!items.length)return; any=true;
         var open=nq?true:((g in S9_LB.open)?S9_LB.open[g]:(S9_LB.major==='somo'));
-        h+='<tr class="s9-grp" data-grp="'+esc(g)+'"><td colspan="5"><span class="s9-grp-ar">'+(open?'▾':'▸')+'</span>'+esc(g)+'<span class="s9-grp-cnt">'+items.length+'건</span></td></tr>';
+        h+='<tr class="s9-grp" data-grp="'+esc(g)+'"><td colspan="6"><span class="s9-grp-ar">'+(open?'▾':'▸')+'</span>'+esc(g)+'<span class="s9-grp-cnt">'+items.length+'건</span></td></tr>';
         if(open){items.forEach(function(l){
           var mk=S9_JOBKEY_BY_CAT[l.job_category||'']; var mit=mk?s9MethodFor(v,mk):s9MethodByJob(v,(l.job_category||'')+' '+(l.job_name||'')); var mh=(mit&&mit.labor_time_h!=null&&mit.labor_time_h!=='')?mit.labor_time_h:null;
           var showH=(mh!=null)?mh:l.labor_time_h;   // 매뉴얼에 작업시간이 있으면 매뉴얼 값이 우선
           h+='<tr class="s9-lrow"><td>'+s9JobDisp(l)+(l.related_part_no?'<span class="s9-opcode">'+esc(l.related_part_no)+'</span>':'')+'</td>'
             +'<td class="s9-time">'+(showH!=null?esc(showH)+'h':'-')+(mh!=null?'<span class="s9-mbadge" title="매뉴얼에 적힌 작업시간'+(l.labor_time_h!=null&&String(l.labor_time_h)!==String(mh)?' (표준 '+esc(l.labor_time_h)+'h)':'')+'">매뉴얼</span>':'')+'</td>'
+            +'<td class="s9-pricecell">'+s9LaborPriceCell(v,l,usedP)+'</td>'
             +'<td>'+s9LaborMethodCell(v,l)+'</td><td>'+s9LaborExtrasCell(v,l)+'</td>'+'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''), ((v&&v.engine_code)||''), ((v&&v.generation_key)||''), (l.job_category||''), (mh!=null?(mit.title||l.job_name||''):(l.job_name||'')), (showH!=null?showH:''))+'</td></tr>';
         });}
       });
-      if(!any)return '<tr class="s9-empty-row"><td colspan="5">'+((S9_LB.major==='gojang'&&!S9_LABOR_OK&&!nq)?'작업시간(고장수리) 데이터를 불러오지 못했습니다. 잠시 후 새로고침(Ctrl+F5) 해주세요.':'검색 결과가 없습니다.')+'</td></tr>';
+      var PG='가격표 안내', po=s9PriceOnlyItems(v).filter(function(x){ return !nq||(x.name+(x.f.system||'')+(x.f.fluid_name||'')).toLowerCase().replace(/\s+/g,'').indexOf(nq)>=0; });
+      if(po.length){ any=true; var pOpen=nq?true:((PG in S9_LB.open)?S9_LB.open[PG]:true);
+        h+='<tr class="s9-grp" data-grp="'+esc(PG)+'"><td colspan="6"><span class="s9-grp-ar">'+(pOpen?'▾':'▸')+'</span>'+esc(PG)+'<span class="s9-grp-cnt">'+po.length+'건</span></td></tr>';
+        if(pOpen){ po.forEach(function(x){ var pl={job_category:x.f.system,job_name:x.name};
+          h+='<tr class="s9-lrow s9-prow"><td>'+esc(x.name)+'</td><td class="s9-time">-</td><td class="s9-pricecell">'+priceCellFluid(v,x.f,x.fi)+'</td>'
+            +'<td>'+s9LaborMethodCell(v,pl)+'</td><td>'+s9LaborExtrasCell(v,pl)+'</td><td class="s9-fixcell">'+S9_NOPRICE+'</td></tr>'; }); } }
+      if(!any)return '<tr class="s9-empty-row"><td colspan="6">'+((S9_LB.major==='gojang'&&!S9_LABOR_OK&&!nq)?'작업시간(고장수리) 데이터를 불러오지 못했습니다. 잠시 후 새로고침(Ctrl+F5) 해주세요.':'검색 결과가 없습니다.')+'</td></tr>';
       return h;
     }
     function bindLaborGrp(v){var p=$('s9Panels');if(!p)return;
       p.querySelectorAll('.s9-grp[data-grp]').forEach(function(tr){tr.onclick=function(){var g=tr.getAttribute('data-grp');var cur=(g in S9_LB.open)?S9_LB.open[g]:(S9_LB.major==='somo');S9_LB.open[g]=!cur;laborRefresh(v);};});}
-    function laborHead(){ return '<tr><th>작업명</th><th>표준시간</th><th>작업방법</th><th>특이사항</th><th>수정요청</th></tr>'; }
-    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();}}
+    function laborHead(){ return '<tr><th>작업명</th><th>표준시간</th><th>가격</th><th>작업방법</th><th>특이사항</th><th>수정요청</th></tr>'; }
+    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();bindPrice();}}
     function nod(m){return `<table><tbody><tr class="s9-empty-row"><td colspan="7">${m}</td></tr></tbody></table>`;}
     // ── S9 트러블노트(이 세대의 알려진 문제·해결) — known-issues Edge Function (catalog_known_issues 테이블) ──
     var S9_ISSUES_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/known-issues';
@@ -1213,11 +1231,10 @@
       }
       if(key==='fluids'){
         if(!v.fluids.length) return nod('등록된 오일·용량 정보가 없습니다.');
-        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>가격</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
+        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
           v.fluids.map((f,fi)=>`<tr><td>${esc(f.system)}</td><td>${esc(f.fluid_name)||'-'}</td>
           <td>${[f.spec,f.viscosity].filter(Boolean).map(esc).join(' / ')||'-'}</td>
           <td>${f.capacity!=null?`<span class="s9-time">${esc(f.capacity)} ${esc(f.unit)||''}</span>`:'<span class="s9-muted">-</span>'}</td>
-          <td style="text-align:center">${priceCellFluid(v,f,fi)}${s9FluidSlot(v,f)}</td>
           <td class="s9-muted">${esc(f.service_note)||'-'}</td>
           <td class="s9-fixcell">${window.s9FixBtn(v.variant_key, ("BMW "+s9Model(v.model_type)+" ("+(v.engine_code||'')+")"), f.system, (f.fluid_name||''), ([f.spec,f.viscosity].filter(Boolean).join(" / ")), (f.capacity!=null?((f.capacity+" "+(f.unit||'')).trim()):''))}</td></tr>`).join('')}</tbody></table></div>`;
       }
@@ -1232,7 +1249,7 @@
             ${S9_LB.major==='gojang'?'':'<div class="s9-lb-exp"><button type="button" class="s9-lb-xp" data-xp="open">전체 펼치기</button><button type="button" class="s9-lb-xp" data-xp="close">전체 접기</button></div>'}
           </div>
           <div class="s9-vlist" data-vlist>${s9VideoListHTML(v)}</div>
-          <div class="s9-table-wrap"><table class="s9-labor-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:12%"></colgroup><thead id="s9LaborHead">${laborHead()}</thead>
+          <div class="s9-table-wrap"><table class="s9-labor-tbl"><colgroup><col style="width:36%"><col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:16%"><col style="width:11%"></colgroup><thead id="s9LaborHead">${laborHead()}</thead>
           <tbody id="s9LaborBody">${laborTbody(v)}</tbody></table></div>`;
       }
       if(key==='cleaning'){

@@ -10,7 +10,7 @@
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
   var V='20261215g';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
-  var VS={ '4series':'20261222c' };   // 한 시리즈만 고쳤을 때는 여기만 바꿈 (없으면 V) — 다른 시리즈 파일 주소는 그대로
+  var VS={ '4series':'20261222d' };   // 한 시리즈만 고쳤을 때는 여기만 바꿈 (없으면 V) — 다른 시리즈 파일 주소는 그대로
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
