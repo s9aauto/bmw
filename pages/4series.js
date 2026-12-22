@@ -341,7 +341,7 @@
     }
     function s9AskHref(){ return S9_ASK_URL || ('mailto:'+S9_FIX_EMAIL); }
     function s9SubLockHTML(key){
-      return '<button type="button" class="s9-sub-lock" data-s9-sub="'+esc(key)+'"><span class="s9-sub-ic">\uD83D\uDD12</span><span class="s9-sub-tx"><b>'+esc(S9_SUB_TABS[key]||'회원 전용이에요')+'</b><small>누르면 구독 안내 창이 열립니다</small></span><span class="s9-sub-go">구독 결제하기 \u203A</span></button>';
+      return '<button type="button" class="s9-sub-lock" data-s9-sub="'+esc(key)+'"><span class="s9-sub-ic">\uD83D\uDD12</span><span class="s9-sub-tx"><b>'+esc(S9_SUB_TABS[key]||'회원 전용이에요')+'</b><small>여기를 누르면 구독 안내 창이 열립니다</small></span><span class="s9-sub-go">구독 안내 보기 \u203A</span></button>';
     }
     function s9SubStateHTML(lk,v){   // 구독자가 차종을 여는 중 · 열람 한도 · 실패
       var vk=(v&&v.variant_key)||'', st=S9_VIEW[vk]||{};
@@ -401,7 +401,7 @@
       if(!M.signedIn() && S9_TIER!=='free'){ if(bar) bar.remove(); return; }   // 지금처럼 공용 토큰으로 다 보이는 페이지에는 줄을 띄우지 않음
       if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
       var h;
-      if(!M.signedIn()) h='<span class="s9-mbar-tx">공개 자료를 보고 계십니다</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
+      if(!M.signedIn()) h='<span class="s9-mbar-tx"><b>공개 자료</b>를 보고 계십니다 · 구독 회원은 로그인해 주세요</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
       else if(M.mustChange&&M.mustChange()) h='<span class="s9-mbar-tx">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다</span><button type="button" class="s9-mbar-btn" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
       else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+(S9_CREDIT?' · 열람권 <b>'+(S9_CREDIT.balance|0)+'건</b>':'')+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
       else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 구독 전입니다</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';

@@ -786,3 +786,17 @@
 #s9-bmw-4-series-page .s9-mlogin-help a{color:#0b5d3b !important;font-weight:600 !important;text-decoration:underline !important}
 @media (max-width:480px){#s9-bmw-4-series-page .s9-mlogin-box{padding:22px 18px 18px !important}#s9-bmw-4-series-page .s9-mlogin-h{font-size:18px !important}}
 #s9-bmw-4-series-page .s9-mlogin-tmp{display:inline-block;padding:0 8px;border-radius:4px;background:#fff3cd;color:#073f2a;font-size:15px;letter-spacing:1px}
+
+/* [2026-12-22 가독성] 회원 줄(구독자 로그인·비밀번호 바꾸기)이 잘 보이게 — 위쪽 초기화 규칙(#… *{padding:0}, #… button{background:none})에 지워지던 모양을 다시 줌 */
+#s9-bmw-4-series-page .s9-mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 22px;background:#fff8e8;border-bottom:2px solid #C6A15B;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.5;color:#0F3D2E}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-tx{flex:1 1 240px;min-width:0;word-break:keep-all}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-tx b{color:#073f2a;font-weight:700}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border-radius:8px;border:1px solid #0F3D2E;background:#0F3D2E;color:#fff !important;font-family:'GmarketSansMedium','Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.2;white-space:nowrap;text-decoration:none !important;cursor:pointer}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-btn:hover,#s9-bmw-4-series-page .s9-mbar .s9-mbar-btn:focus-visible{background:#14523d;outline:2px solid #C6A15B;outline-offset:2px}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-out{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid #0F3D2E;background:#fff;color:#0F3D2E;font-family:inherit;font-size:14px;line-height:1.2;white-space:nowrap;cursor:pointer}
+#s9-bmw-4-series-page .s9-mbar .s9-mbar-out:hover,#s9-bmw-4-series-page .s9-mbar .s9-mbar-out:focus-visible{background:#f3f6f4;outline:2px solid #C6A15B;outline-offset:2px}
+@media (max-width:640px){#s9-bmw-4-series-page .s9-mbar{padding:10px 12px;font-size:14px}#s9-bmw-4-series-page .s9-mbar .s9-mbar-btn,#s9-bmw-4-series-page .s9-mbar .s9-mbar-out{flex:1 1 auto}}
+/* [2026-12-22 가독성] 잠금 안내: '여기를 누르면 구독 안내 창이 열립니다'를 크게 */
+#s9-bmw-4-series-page .s9-sub-lock .s9-sub-tx{gap:5px}
+#s9-bmw-4-series-page .s9-sub-lock .s9-sub-tx small{font-size:14.5px;line-height:1.45;color:#0F3D2E;font-weight:600;word-break:keep-all}
+#s9-bmw-4-series-page .s9-sub-lock .s9-sub-go{font-size:14px}
