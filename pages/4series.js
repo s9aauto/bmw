@@ -77,7 +77,7 @@
       logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
     };
     // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
-    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|ai-search)(\?|$)/;
+    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|labor-summary|ai-search)(\?|$)/;   // [261226c] labor-summary(AI 요약 카드) 포함
     var of=window.fetch;
     window.fetch=async function(u,o){
       try{
@@ -119,6 +119,7 @@
     var S9_METHOD_DOCS_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/method-docs"; // 작업 매뉴얼(PDF·양식 문서) 조회
     var S9_MD={};   // variant_key → {loading, items, synonyms, at}
     var S9_LABOR_SEARCH_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-search"; // 고장수리 서버 검색
+    var S9_LABOR_SUMMARY_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-summary"; // [261226c] 2층: 검색 결과 AI 요약 카드 (결과 표 안의 값만 정리 · 회원 전용 · 캐시)
     var S9_LABOR_OK=false;
     function s9ApplyLabor(L){
       try{
@@ -595,6 +596,8 @@
       if((x=c('[data-use-vk]'))){ e.preventDefault(); e.stopPropagation(); if(x.disabled) return; x.disabled=true; x.textContent='여는 중...'; s9OpenVariant(x.getAttribute('data-use-vk'),true); return; }
       if((x=c('[data-open-vk]'))){ e.preventDefault(); e.stopPropagation(); var k=x.getAttribute('data-open-vk'); delete S9_VIEW[k]; s9OpenVariant(k); return; }
       if((x=c('.s9-fnote-t'))){ x.classList.toggle('open'); return; }   // [261226b] 오일·용량 비고: 2줄까지만 보이고, 누르면 전체
+      if((x=c('[data-aisum-pick]'))){ e.preventDefault(); s9SumGo(x.getAttribute('data-pn'), x.getAttribute('data-ph')); return; }   // [261226c] AI 요약 추천 행으로 이동
+      if(c('[data-aisum-ask]')){ e.preventDefault(); s9AskAiAboutLabor(); return; }
       if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
       if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
       if(c('[data-s9-logout]')){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
@@ -1004,10 +1007,71 @@
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,st:r.status,d:d};});})
       .then(function(x){ if(my!==S9_LB.seq) return;
         S9_LB.loading=false;
-        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); }
-        else { S9_LB.remote=x.d.items||[]; S9_LB.fb=x.d.fallback||null; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; }   // [261226] fallback: 현재 세대에 없을 때 형제 차종·같은 엔진 결과(준용 참고)
+        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); s9SumReset(); }
+        else { S9_LB.remote=x.d.items||[]; S9_LB.fb=x.d.fallback||null; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; s9SumSchedule(v,q); }   // [261226] fallback: 현재 세대에 없을 때 형제 차종·같은 엔진 결과(준용 참고) · [261226c] 결과가 오면 AI 요약 예약
         laborRefresh(v); })
-      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
+      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); s9SumReset(); laborRefresh(v); });
+    }
+    // ── [261226c] 2층: 검색 결과 AI 요약 카드 ──
+    //   결과(현재 차량·준용·같은 엔진)가 온 뒤 0.6초 입력이 없으면 labor-summary 에 "그 결과 표"를 보내 2~3문장 요약·추천 행(picks)을 받아 표 맨 위에 띄움.
+    //   AI 는 표 안의 값만 정리(추정 금지). 회원 전용(403 이면 조용히 숨김) · 같은 결과는 서버 캐시 · 한도(429)면 한 줄 안내.
+    var S9_SUM={q:'',gen:'',st:'idle',data:null,err:'',timer:null,seq:0};
+    function s9SumReset(){ if(S9_SUM.timer){ clearTimeout(S9_SUM.timer); S9_SUM.timer=null; } S9_SUM.seq++; S9_SUM.st='idle'; S9_SUM.data=null; S9_SUM.err=''; S9_SUM.q=''; }
+    function s9SumHasResults(){ var FB=S9_LB.fb||{}; return !!((S9_LB.remote||[]).length || (FB.siblings||[]).length || (FB.engine||[]).length); }
+    function s9SumSchedule(v,q){
+      q=(q||'').trim();
+      if(S9_SUM.timer){ clearTimeout(S9_SUM.timer); S9_SUM.timer=null; }
+      if(!v||q.length<2||!s9SumHasResults()){ s9SumReset(); return; }
+      if(S9_SUM.q===q && S9_SUM.gen===v.generation_key && (S9_SUM.st==='done'||S9_SUM.st==='loading'||S9_SUM.st==='off')) return;   // 같은 검색이면 그대로
+      S9_SUM.q=q; S9_SUM.gen=v.generation_key; S9_SUM.st='wait'; S9_SUM.data=null; S9_SUM.err='';
+      S9_SUM.timer=setTimeout(function(){ S9_SUM.timer=null; s9SumFetch(v,q); }, 600);
+    }
+    function s9SumFetch(v,q){
+      var my=++S9_SUM.seq; S9_SUM.st='loading'; s9SumRender(v);
+      var FB=S9_LB.fb||{};
+      var slim=function(it){ return {category:it.category||'', name:it.name||'', hours:(it.hours!=null?it.hours:null), s9_hours:(it.s9_hours!=null?it.s9_hours:null), ref:it.ref?{series_label:it.ref.series_label||'', codes:it.ref.codes||'', engine:it.ref.engine||''}:undefined}; };
+      var payload={ token:S9_CATALOG.token, series:S9_CATALOG.series, generation_key:v.generation_key, variant_key:v.variant_key, engine_code:v.engine_code||'', model_label:s9FbCarLabel(v), q:q,
+        items:(S9_LB.remote||[]).slice(0,12).map(slim), fallback:{ siblings:(FB.siblings||[]).slice(0,10).map(slim), engine:(FB.engine||[]).slice(0,6).map(slim), vehicle_rows:(FB.vehicle_rows!=null?FB.vehicle_rows:null) } };
+      fetch(S9_LABOR_SUMMARY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; }); })
+        .then(function(x){ if(my!==S9_SUM.seq) return;
+          if(x.ok&&x.d&&x.d.summary){ S9_SUM.st='done'; S9_SUM.data=x.d; }
+          else if(x.st===429&&x.d&&x.d.error){ S9_SUM.st='err'; S9_SUM.err=x.d.error; }
+          else { S9_SUM.st='off'; S9_SUM.data=null; }   // 회원 아님(403)·결과 없음·오류 → 카드 숨김
+          s9SumRender(v); })
+        .catch(function(){ if(my!==S9_SUM.seq) return; S9_SUM.st='off'; s9SumRender(v); });
+    }
+    function s9SumRowHTML(){
+      if(S9_LB.major!=='gojang') return '';
+      if(S9_SUM.st==='loading'||S9_SUM.st==='wait') return '<tr class="s9-aisum ld" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><span class="s9-aisum-t"><span class="s9-aisum-dot"></span>검색 결과를 정리하는 중…</span></div></td></tr>';
+      if(S9_SUM.st==='err') return '<tr class="s9-aisum ld" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><span class="s9-aisum-t">'+esc(S9_SUM.err)+'</span></div></td></tr>';
+      if(S9_SUM.st!=='done'||!S9_SUM.data) return '';
+      var d=S9_SUM.data, picks=(d.picks||[]).filter(function(p){ return p&&p.name; });
+      var chips=picks.map(function(p){ return '<button type="button" class="s9-aisum-p'+(p.kind==='data'?'':' sib')+'" data-aisum-pick="1" data-pn="'+esc(p.name)+'" data-ph="'+esc(p.hours!=null?p.hours:'')+'" title="'+esc(p.kind==='data'?'현재 차량 등록값':(p.kind==='sibling'?'형제 차종 준용값':'같은 엔진 참고값')+(p.src?' · '+p.src:''))+'">'+esc(p.name)+(p.hours!=null?' <b>'+esc(p.hours)+'h</b>':'')+'</button>'; }).join('');
+      var cov=d.coverage==='data'?'':(d.coverage==='sibling'?'<span class="s9-aisum-cov">형제 차종 준용값 기준</span>':'<span class="s9-aisum-cov">같은 엔진 참고값 기준</span>');
+      return '<tr class="s9-aisum" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><div class="s9-aisum-b">'
+        +'<div class="s9-aisum-t">'+cov+esc(d.summary)+'</div>'
+        +(d.caution?'<div class="s9-aisum-c">\u26a0 '+esc(d.caution)+'</div>':'')
+        +'<div class="s9-aisum-r">'+chips+'<button type="button" class="s9-aisum-more" data-aisum-ask="1">AI에게 더 물어보기 \u203a</button><span class="s9-aisum-n">결과 표 안의 값만 정리한 요약입니다 · 공임 산정은 표의 값으로</span></div>'
+        +'</div></div></td></tr>';
+    }
+    function s9SumRender(v){ var b=$('s9LaborBody'); if(!b) return; var html=s9SumRowHTML(); var row=b.querySelector('#s9SumRow');
+      if(row){ if(html){ var t=document.createElement('tbody'); t.innerHTML=html; row.replaceWith(t.firstElementChild); } else row.remove(); }
+      else if(html && S9_LB.major==='gojang' && !S9_LB.loading && !S9_LB.rerr){ var t2=document.createElement('tbody'); t2.innerHTML=html; var first=b.firstElementChild; if(first) b.insertBefore(t2.firstElementChild, first); else b.appendChild(t2.firstElementChild); }
+      s9SumMark(); }
+    function s9SumRows(){ var b=$('s9LaborBody'); return b?[].slice.call(b.querySelectorAll('tr.s9-lrow')):[]; }
+    function s9SumFindRow(name,hours){ name=String(name||'').trim(); hours=String(hours==null?'':hours); var rows=s9SumRows(), best=null;
+      rows.forEach(function(tr){ if(best) return; var td=tr.querySelector('td'); var tx=td?(td.childNodes[0]&&td.childNodes[0].nodeType===3?td.childNodes[0].textContent:td.textContent):''; tx=String(tx||'').trim();
+        var tc=tr.querySelector('.s9-time'); var th=tc?String(tc.textContent||'').trim():''; if(tx===name && (!hours||th.indexOf(hours+'h')===0)) best=tr; });
+      if(!best) rows.forEach(function(tr){ if(best) return; var td=tr.querySelector('td'); if(td&&String(td.textContent||'').indexOf(name)===0) best=tr; });
+      return best; }
+    function s9SumMark(){ s9SumRows().forEach(function(tr){ tr.classList.remove('s9-pick'); }); if(S9_SUM.st!=='done'||!S9_SUM.data) return;
+      (S9_SUM.data.picks||[]).forEach(function(p){ var tr=s9SumFindRow(p.name,p.hours); if(tr) tr.classList.add('s9-pick'); }); }
+    function s9SumGo(name,hours){ var tr=s9SumFindRow(name,hours); if(!tr) return; tr.scrollIntoView({block:'center',behavior:'smooth'}); tr.classList.remove('s9-flash'); void tr.offsetWidth; tr.classList.add('s9-flash'); setTimeout(function(){ tr.classList.remove('s9-flash'); },1700); }
+    function s9AskAiAboutLabor(){
+      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12).concat(((S9_LB.fb&&S9_LB.fb.siblings)||[]).slice(0,8).map(function(it){ var r=it.ref||{}; return {category:'[준용 '+(r.series_label||'')+' '+String(r.codes||'').split(' / ')[0]+'] '+(it.category||''), name:it.name, hours:it.hours}; }));
+      var q=(S9_LB.q||'').trim();
+      window.S9_AI_ASK&&window.S9_AI_ASK(q?('"'+q+'" 작업의 표준 작업시간 알려줘'):'');
     }
     // [261226] 1층 — 현재 차량 등록값이 없을 때 형제 차종(같은 플랫폼)·같은 엔진 계열 등록값을 '준용 참고'로 표에 그대로 보여줌 (labor-search v5 fallback)
     function s9FbRow(v,it){
@@ -1054,9 +1118,9 @@
       var MR=s9ManualRows(v,q);
       if(S9_LB.loading) return MR+'<tr class="s9-empty-row"><td colspan="5">검색 중...</td></tr>';
       if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="5">'+(S9_LB.rlock?s9SubLockHTML('labor'):esc(S9_LB.rerr))+'</td></tr>'+gojangAiRow();
-      var R=S9_LB.remote||[]; var FBR=s9FallbackRows(v,S9_LB.fb,q);
-      if(!R.length) return MR+(FBR||(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>'))+gojangAiRow();
-      var h=MR,byc={},order=[];
+      var R=S9_LB.remote||[]; var FBR=s9FallbackRows(v,S9_LB.fb,q); var SUM=(R.length||FBR)?s9SumRowHTML():'';   // [261226c] AI 요약 카드(결과가 있을 때만)
+      if(!R.length) return SUM+MR+(FBR||(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>'))+gojangAiRow();
+      var h=SUM+MR,byc={},order=[];
       R.forEach(function(it){var c=it.category||'기타';if(!byc[c]){byc[c]=[];order.push(c);}byc[c].push(it);});
       order.forEach(function(c){
         h+='<tr class="s9-cgrp"><td colspan="5">'+esc(c)+'<span class="s9-grp-cnt">'+byc[c].length+'건</span></td></tr>';
@@ -1070,11 +1134,7 @@
       if(S9_LB.rtrunc) h+='<tr><td colspan="5" class="s9-muted" style="padding:8px 18px;font-size:12px">총 '+(S9_LB.rcount||R.length)+'건 중 상위 '+R.length+'건 표시 — 검색어를 더 구체적으로 입력하세요</td></tr>';
       return h+FBR+gojangAiRow();
     }
-    function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){
-      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12).concat(((S9_LB.fb&&S9_LB.fb.siblings)||[]).slice(0,8).map(function(it){ var r=it.ref||{}; return {category:'[준용 '+(r.series_label||'')+' '+String(r.codes||'').split(' / ')[0]+'] '+(it.category||''), name:it.name, hours:it.hours}; }));
-      var q=(S9_LB.q||'').trim();
-      window.S9_AI_ASK&&window.S9_AI_ASK(q?('"'+q+'" 작업의 표준 작업시간 알려줘'):'');
-    };}
+    function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){ s9AskAiAboutLabor(); };}   // [261226c] 3층 연결은 s9AskAiAboutLabor (요약 카드의 '더 물어보기'와 공용)
     // ── [작업 매뉴얼] Storage PDF 목록 (Edge Function method-docs · 엔진코드+차대로 자동 매칭) ──
     function s9MethodItems(v){ var m=v&&S9_MD[v.variant_key]; return (m&&m.items)||[]; }
     function s9MethodOk(x){ return !!(x&&(x.url||x.doc)); }
@@ -1258,7 +1318,7 @@
     function bindLaborGrp(v){var p=$('s9Panels');if(!p)return;
       p.querySelectorAll('.s9-grp[data-grp]').forEach(function(tr){tr.onclick=function(){var g=tr.getAttribute('data-grp');var cur=(g in S9_LB.open)?S9_LB.open[g]:(S9_LB.major==='somo');S9_LB.open[g]=!cur;laborRefresh(v);};});}
     function laborHead(){ return '<tr><th>작업명</th><th>표준시간</th><th>작업방법 · 특이사항</th><th>가격</th><th>수정요청</th></tr>'; }
-    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();bindPrice();}}
+    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();bindPrice();s9SumMark();}}
     function nod(m){return `<table><tbody><tr class="s9-empty-row"><td colspan="7">${m}</td></tr></tbody></table>`;}
     // ── S9 트러블노트(이 세대의 알려진 문제·해결) — known-issues Edge Function (catalog_known_issues 테이블) ──
     var S9_ISSUES_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/known-issues';
