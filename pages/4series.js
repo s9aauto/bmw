@@ -77,7 +77,7 @@
       logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
     };
     // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
-    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|labor-summary|ai-search)(\?|$)/;   // [261226c] labor-summary(AI 요약 카드) 포함
+    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|labor-summary|my-status|ai-search)(\?|$)/;   // [261226c] labor-summary(AI 요약 카드) · [261226d] my-status(데이터 현황) 포함
     var of=window.fetch;
     window.fetch=async function(u,o){
       try{
@@ -316,8 +316,8 @@
     };
     const TABS = [
       {key:'spec',label:'기본제원'},{key:'issues',label:'트러블노트'},{key:'consumables',label:'소모품'},
-      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상'},{key:'cleaning',label:'클리닝'}
-    ];
+      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'status',label:'데이터 현황·내 요청'},{key:'cleaning',label:'클리닝'}
+    ];   // [261226d] 작업영상 탭은 영상이 있는 차종에서만 보임(hide0) · '데이터 현황·내 요청' 탭 추가
     const root = document.getElementById('s9-bmw-4-series-page');
     const S9_VEHICLE_SELECT_URL = "https://s9a.co.kr/bmw_select";
     const $ = id => document.getElementById(id);
@@ -328,8 +328,8 @@
     const S9_PAY_URL = 'https://s9a.co.kr/1532/?idx=440';       // 구독 결제 페이지 (5시리즈 화면과 같은 주소)
     const S9_ASK_URL = 'https://pf.kakao.com/_xnmmjxj/chat';    // 카카오톡 문의
     const S9_PAY_CHECK_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/s9-pay';   // 결제 확인 (아임웹 주문 조회 → 이용권)
-    const S9_SUB_TABS = {issues:'트러블노트의 원인·해결은 회원 전용이에요', labor:'작업시간 검색은 회원 전용이에요', videos:'작업영상은 회원 전용이에요', cleaning:'클리닝은 회원 전용이에요'};
-    const S9_SUB_ITEMS = [['issues','트러블노트','차종별로 알려진 문제의 원인과 해결'],['labor','작업시간·매뉴얼','표준 작업시간 검색과 작업 매뉴얼'],['videos','작업영상','작업 과정을 담은 영상'],['cleaning','클리닝','클리닝 작업 내용과 작업시간']];
+    const S9_SUB_TABS = {issues:'트러블노트의 원인·해결은 회원 전용이에요', labor:'작업시간 검색은 회원 전용이에요', videos:'작업영상은 회원 전용이에요', cleaning:'클리닝은 회원 전용이에요', mine:'내 질문·검색 기록과 처리 상태는 회원 전용이에요'};
+    const S9_SUB_ITEMS = [['issues','트러블노트','차종별로 알려진 문제의 원인과 해결'],['labor','작업시간·매뉴얼','표준 작업시간 검색과 작업 매뉴얼'],['mine','데이터 현황·내 요청','내 질문·0건 검색이 접수되어 등록되는 과정 확인'],['cleaning','클리닝','클리닝 작업 내용과 작업시간']];
     var S9_TIER = null;          // 서버가 알려 준 등급 (free · basic · full). 모르면 잠금으로 봄
     var S9_MEMBER = null;        // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
     var S9_VIEW_MODE = null;     // 'per_variant' = 구독자: 차종을 하나씩 열 때 열람 한도를 셈
@@ -598,6 +598,7 @@
       if((x=c('.s9-fnote-t'))){ x.classList.toggle('open'); return; }   // [261226b] 오일·용량 비고: 2줄까지만 보이고, 누르면 전체
       if((x=c('[data-aisum-pick]'))){ e.preventDefault(); s9SumGo(x.getAttribute('data-pn'), x.getAttribute('data-ph')); return; }   // [261226c] AI 요약 추천 행으로 이동
       if(c('[data-aisum-ask]')){ e.preventDefault(); s9AskAiAboutLabor(); return; }
+      if(c('[data-st-reload]')){ e.preventDefault(); var sv=DATA.variants[state.vk]; if(sv) s9StatusLoad(sv,true); return; }   // [261226d]
       if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
       if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
       if(c('[data-s9-logout]')){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
@@ -1163,7 +1164,68 @@
       if(!items.length) return '<div class="s9-vempty">'+((m&&m.loading)?'작업영상을 불러오는 중…':'이 모델에 등록된 작업영상이 없습니다.')+'</div>';
       return '<input type="search" class="s9-vq" id="s9VideoQ" placeholder="작업명·키워드로 찾기 (예: 에어 스트럿)" autocomplete="off"><div class="s9-vcards">'+items.map(s9VideoCard).join('')+'</div>'; }
     function s9VideoFilter(q){ q=s9Norm(q); root.querySelectorAll('.s9-vpanel .s9-vcard').forEach(function(c){ c.classList.toggle('s9-hide', !!q && (c.getAttribute('data-q')||'').indexOf(q)<0); }); }
-    function s9VideoBadge(v){ if(s9TabLock('videos',v)) return; var tb=root.querySelector('.s9-tab[data-t="videos"]'); if(!tb) return; var n=s9VideoItems(v).length; var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
+    function s9VideoBadge(v){ var n=s9VideoItems(v).length; var tb=root.querySelector('.s9-tab[data-t="videos"]');
+      if(!tb){ if(!n) return;   // [261226d] 영상이 뒤늦게 확인되면 숨겨 두었던 탭·패널을 '데이터 현황' 앞에 끼워 넣음
+        var anchor=root.querySelector('.s9-tab[data-t="status"]'), tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return;
+        tb=document.createElement('button'); tb.className='s9-tab'+(s9TabLock('videos',v)?' s9-tab-lock':''); tb.setAttribute('data-t','videos'); tb.innerHTML='작업영상';
+        if(anchor) tabs.insertBefore(tb,anchor); else tabs.appendChild(tb);
+        var pn=document.createElement('div'); pn.className='s9-panel'; pn.setAttribute('data-p','videos'); pn.innerHTML=panelHTML('videos',v);
+        var ap=panels.querySelector('.s9-panel[data-p="status"]'); if(ap) panels.insertBefore(pn,ap); else panels.appendChild(pn);
+        tb.onclick=function(){ state.tab='videos'; tabs.querySelectorAll('.s9-tab').forEach(function(x){ x.classList.toggle('on',x.dataset.t===state.tab); }); panels.querySelectorAll('.s9-panel').forEach(function(x){ x.classList.toggle('on',x.dataset.p===state.tab); }); bindPN(); };
+      }
+      if(s9TabLock('videos',v)) return; var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
+    // ── [261226d] "데이터 현황 · 내 요청" 탭 (작업영상 탭 자리) — my-status(세대 데이터 현황·형제 차종·요청 집계·내 기록) ──
+    var S9_STATUS_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/my-status";
+    var S9_ST = {};   // generation_key → {state:'loading'|'ok'|'err', data, err, at}
+    function s9StLabel(series){ var k=String(series||'').split('_')[1]||''; if(!k) return ''; if(/^\d$/.test(k)) return k+'시리즈'; if(/^(x\d|xm|z4)$/i.test(k)) return k.toUpperCase(); if(/^i/.test(k)) return 'i'+k.slice(1).toUpperCase(); return k.toUpperCase(); }
+    function s9StDate(x){ if(!x) return ''; var d=new Date(x); if(isNaN(d)) return String(x).slice(0,10); return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'); }
+    function s9StStatus(q){ if(q.coverage==='data') return ['답변 완료','ok']; var st=q.status; return st==='registered'?['등록 완료','ok']:st==='exported'?['담당자 확인 중','mid']:st==='skipped'?['등록 대상 아님','off']:['접수','new']; }
+    function s9StCoverage(c){ return c==='data'?'등록값으로 답함':c==='sibling'?'형제 차종 준용값으로 답함':c==='est'?'AI 추정(미검증)':c==='none'?'데이터 없음':'기록됨'; }
+    function s9StatusLoad(v,force){ if(!v) return; var g=v.generation_key, st=S9_ST[g];
+      if(!force && st && (st.state==='loading' || (st.state==='ok' && Date.now()-st.at<60000))) { s9StatusRender(v); return; }
+      S9_ST[g]={state:'loading',at:Date.now()}; s9StatusRender(v);
+      fetch(S9_STATUS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:g})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; }); })
+        .then(function(x){ if(x.ok&&x.d&&!x.d.error) S9_ST[g]={state:'ok',data:x.d,at:Date.now()}; else S9_ST[g]={state:'err',err:(x.st===401?'접근 권한이 없습니다 (회원 토큰 확인)':(x.d&&x.d.error)||('오류 '+x.st)),at:Date.now()}; s9StatusRender(v); })
+        .catch(function(){ S9_ST[g]={state:'err',err:'현황을 불러오지 못했습니다',at:Date.now()}; s9StatusRender(v); }); }
+    function s9StatusRender(v){ root.querySelectorAll('[data-stpanel]').forEach(function(p){ p.innerHTML=s9StatusPanelHTML(v); }); }
+    function s9StatusPanelHTML(v){
+      var st=S9_ST[v.generation_key]||{state:'idle'};
+      if(st.state==='idle'||st.state==='loading') return '<div class="s9-st-empty"><span class="s9-aisum-dot"></span>데이터 현황을 불러오는 중…</div>';
+      if(st.state==='err') return '<div class="s9-st-empty">'+esc(st.err)+' <button type="button" class="s9-mini-btn" data-st-reload="1">다시 시도</button></div>';
+      function tile(n,l,sub,cls){ return '<div class="s9-st-tile'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'; }
+      var d=st.data, gen=d.generation||{}, rows=+d.repair_rows||0;
+      var somo=laborCounts(v).somo, md=s9MethodItems(v).length, issues=s9IssuesForModel(v).length;
+      var h='<div class="s9-st">';
+      h+='<div class="s9-st-h"><b>이 차량 데이터 현황</b><span>'+esc(s9FbCarLabel(v))+(gen.year_label?' · '+esc(gen.year_label):'')+'</span></div>';
+      h+='<div class="s9-st-grid">'
+        +tile(rows.toLocaleString(),'고장수리 작업시간', rows?('공통 '+(+d.repair_common||0)+' · 엔진 '+(+d.repair_engine||0)+((d.repair_engines||[]).length?' ('+d.repair_engines.slice(0,3).map(function(e){ return esc(e.engine_key); }).join('·')+')':'')):'이 세대 표 미등록 — 형제 차종 값을 준용 중', rows?'':'warn')
+        +tile(String(somo),'소모품 작업시간','엔진오일·필터·브레이크 등')
+        +tile(String(md),'작업 매뉴얼·영상','작업시간 표의 작업방법 버튼')
+        +tile(String(issues),'트러블노트','이 세대의 알려진 문제')
+        +tile(String(+d.s9_measured||0),'S9 실측값','현장 실측 시간이 붙은 작업')
+        +tile(String(+d.member_registered||0),'회원 문의로 등록','질문·요청으로 추가된 작업')
+        +'</div>';
+      var sib=d.siblings||[];
+      h+='<div class="s9-st-h"><b>'+(rows<3?'준용 중인 형제 차종':'형제 차종 (현재 값이 없을 때 준용)')+'</b></div>';
+      if(!sib.length) h+='<div class="s9-st-note">연결된 형제 차종이 없습니다. 담당자가 형제 차종을 연결하면 준용 참고가 켜집니다.</div>';
+      else h+='<ul class="s9-st-list">'+sib.map(function(x){ return '<li><span class="s9-st-pri p'+(+x.priority||3)+'">'+(+x.priority||3)+'순위</span><b>'+esc(s9StLabel(x.series))+' '+esc(x.codes||x.sibling_key)+'</b>'+(x.year_label?'<span class="s9-muted">'+esc(x.year_label)+'</span>':'')+'<span>· 고장수리 '+(+x.rows||0).toLocaleString()+'행</span>'+(x.note?'<span class="s9-muted">— '+esc(x.note)+'</span>':'')+'</li>'; }).join('')+'</ul>';
+      var rq=d.requests||{}, gp=d.gaps||{};
+      h+='<div class="s9-st-h"><b>이 세대에 접수된 데이터 요청</b></div>';
+      h+='<div class="s9-st-req"><span class="s9-st-b new">접수 '+(+rq.new||0)+'</span><span class="s9-st-b mid">담당자 확인 중 '+(+rq.exported||0)+'</span><span class="s9-st-b ok">등록 완료 '+(+rq.registered||0)+'</span><span class="s9-st-b off">검색 공백 '+(+gp.total||0)+'개 검색어</span></div>';
+      h+='<div class="s9-st-note">AI 질문과 결과 0건 검색은 매일 아침 담당자 리포트로 나가고, 담당자가 매뉴얼·실측으로 확인한 값만 이 차량 표에 등록됩니다. 등록되면 고장수리 검색과 AI 답변에 바로 반영됩니다.</div>';
+      var rc=d.recent||[];
+      if(rc.length){ h+='<div class="s9-st-h"><b>최근 30일 등록·갱신</b></div><ul class="s9-st-list">'+rc.map(function(r){ return '<li><b>'+esc(r.name)+'</b><span class="s9-time">'+(r.s9_hours!=null?esc(r.s9_hours)+'h 실측':(r.hours!=null?esc(r.hours)+'h':''))+'</span>'+(r.d?'<span class="s9-muted">'+esc(s9StDate(r.d))+'</span>':'')+'</li>'; }).join('')+'</ul>'; }
+      h+='<div class="s9-st-h"><b>내 질문·검색 기록</b><span>최근 30건 · 모든 차종</span></div>';
+      if(d.mine_locked) h+=s9SubLockHTML('mine');
+      else { var m=d.mine||{}, qs=m.questions||[], gs=m.gaps||[];
+        if(!qs.length&&!gs.length) h+='<div class="s9-st-note">아직 기록이 없습니다. 고장수리 검색 결과가 없거나 AI에게 질문하면 여기에 쌓이고, 처리 상태가 표시됩니다.</div>';
+        else { h+='<div class="s9-table-wrap"><table class="s9-st-tbl"><thead><tr><th>날짜</th><th>차종</th><th>질문 · 검색어</th><th>AI 정리</th><th>상태</th></tr></thead><tbody>';
+          qs.forEach(function(q){ var b=s9StStatus(q); h+='<tr><td>'+esc(s9StDate(q.asked_at))+'</td><td>'+esc(q.model_label||q.generation_key||'')+'</td><td>'+esc(q.question||'')+'</td><td>'+esc(q.work_name||s9StCoverage(q.coverage))+(q.estimate_min_h!=null?'<span class="s9-muted"> · '+esc(q.estimate_min_h)+'~'+esc(q.estimate_max_h)+'h 추정</span>':'')+'</td><td><span class="s9-st-b '+b[1]+'">'+b[0]+'</span></td></tr>'; });
+          gs.forEach(function(g){ h+='<tr><td>'+esc(s9StDate(g.day))+'</td><td>'+esc(s9StLabel(g.series))+' '+esc(String(g.generation_key||'').replace(/^bmw_[a-z0-9]+_/,'').toUpperCase())+'</td><td>'+esc(g.q||'')+'</td><td><span class="s9-muted">검색 결과 0건</span></td><td><span class="s9-st-b off">리포트 대상</span></td></tr>'; });
+          h+='</tbody></table></div>'; } }
+      h+='</div>'; return h;
+    }
     var s9vdEl=null;
     function s9EnsureVideo(){ if(s9vdEl) return s9vdEl; s9vdEl=document.createElement('div'); s9vdEl.className='s9-vd-ov';
       s9vdEl.innerHTML='<div class="s9-vd-box"><div class="s9-vd-bar"><span class="s9-vd-ttl">작업영상</span><span class="s9-vd-r"><a class="s9-vd-open" href="#" target="_blank" rel="noopener">새 창</a><button type="button" class="s9-vd-x" data-vdx="1">\u00d7</button></span></div><div class="s9-vd-wrap"><iframe class="s9-vd-frame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="작업영상"></iframe></div><div class="s9-vd-foot"></div></div>';
@@ -1395,6 +1457,7 @@
       if(s9lk==='sub') return '<div class="s9-sub-wrap">'+s9SubLockHTML(key)+'</div>';
       if(s9lk) return s9SubStateHTML(s9lk,v);
       if(key==='videos') return '<div class="s9-vpanel" data-vpanel>'+s9VideosPanelHTML(v)+'</div>';
+      if(key==='status') return '<div class="s9-stpanel" data-stpanel>'+s9StatusPanelHTML(v)+'</div>';   // [261226d]
       if(key==='spec'){
         const rows=[['모델',v.model_type],['엔진코드',v.engine_code],['연료',FUELKR[v.fuel]||v.fuel],
           ['배기량',v.capacity_cc?Number(v.capacity_cc).toLocaleString()+' cc':null],
@@ -1442,17 +1505,21 @@
     }
     function renderDetail(){
       const v=DATA.variants[state.vk];
-      const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,cleaning:v.cleaning.length};
+      const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,status:'',cleaning:v.cleaning.length};
+      const TABS_ON=TABS.filter(t=>!t.hide0||counts[t.key]>0);   // [261226d] 작업영상은 영상이 있을 때만
+      if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='status';
       $('s9Bar').innerHTML = [`<b>BMW ${esc(s9Model(v.model_type))}</b>`, esc(v.engine_code), (FUELKR[v.fuel]||esc(v.fuel))].filter(Boolean).join(' · ');
-      $('s9Tabs').innerHTML = TABS.map(t=>{ const L = t.key==='issues'?'':s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠 (트러블노트는 제목·증상이 공개라 건수)
+      $('s9Tabs').innerHTML = TABS_ON.map(t=>{ const L = t.key==='issues'?'':s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠 (트러블노트는 제목·증상이 공개라 건수)
         return `<button class="s9-tab ${state.tab===t.key?'on':''}${L?' s9-tab-lock':''}" data-t="${t.key}">${t.label}${(L==='sub'||L==='over')?'<span class="c s9-lockc">\uD83D\uDD12</span>':L?'':(counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:'')}</button>`; }).join('');
-      $('s9Panels').innerHTML = TABS.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
+      $('s9Panels').innerHTML = TABS_ON.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
       $('s9Tabs').querySelectorAll('.s9-tab').forEach(b=>b.onclick=()=>{
         state.tab=b.dataset.t;
         $('s9Tabs').querySelectorAll('.s9-tab').forEach(x=>x.classList.toggle('on',x.dataset.t===state.tab));
         $('s9Panels').querySelectorAll('.s9-panel').forEach(x=>x.classList.toggle('on',x.dataset.p===state.tab));
+        if(state.tab==='status') s9StatusLoad(v);   // [261226d] 탭을 열 때 불러옴
         bindPN();
       });
+      if(state.tab==='status') s9StatusLoad(v);
       const ls=$('s9LaborSearch');
       if(ls) ls.addEventListener('input',()=>{ S9_LB.q=ls.value;
         if(S9_LB.major==='gojang'){

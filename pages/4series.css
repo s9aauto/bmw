@@ -544,6 +544,38 @@
     #s9-bmw-4-series-page tr.s9-flash td{animation:s9flash 1.6s ease-out}
     @keyframes s9flash{0%{background:#fff0bf}100%{background:transparent}}
     @media (max-width:640px){ #s9-bmw-4-series-page .s9-aisum-more{margin-left:0} }
+    /* [261226d] 데이터 현황 · 내 요청 탭 */
+    #s9-bmw-4-series-page .s9-st{padding:18px 22px 26px}
+    #s9-bmw-4-series-page .s9-st-empty{padding:28px 22px;color:#6b7280;font-size:13.5px}
+    #s9-bmw-4-series-page .s9-st-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:20px 0 8px;font-family:var(--bold);font-size:14px;color:var(--green-dark)}
+    #s9-bmw-4-series-page .s9-st-h:first-child{margin-top:0}
+    #s9-bmw-4-series-page .s9-st-h span{font-family:var(--med);font-size:12px;color:#8a949e}
+    #s9-bmw-4-series-page .s9-st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+    #s9-bmw-4-series-page .s9-st-tile{background:var(--green-light);border:1px solid rgba(11,93,59,.12);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+    #s9-bmw-4-series-page .s9-st-tile b{font-family:var(--bold);font-size:22px;color:var(--green-dark);line-height:1.1}
+    #s9-bmw-4-series-page .s9-st-tile span{font-family:var(--med);font-size:12.5px;color:#374151}
+    #s9-bmw-4-series-page .s9-st-tile small{font-size:11px;color:#8a949e;line-height:1.4;word-break:keep-all}
+    #s9-bmw-4-series-page .s9-st-tile.warn{background:#fff6dc;border-color:#e3c784}
+    #s9-bmw-4-series-page .s9-st-tile.warn b{color:#9a3412}
+    #s9-bmw-4-series-page .s9-st-tile.warn small{color:#8a6d2f}
+    #s9-bmw-4-series-page .s9-st-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    #s9-bmw-4-series-page .s9-st-list li{padding:9px 14px;font-size:13px;color:#374151;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+    #s9-bmw-4-series-page .s9-st-list li:last-child{border-bottom:none}
+    #s9-bmw-4-series-page .s9-st-list li b{font-family:var(--med);color:#1f2937}
+    #s9-bmw-4-series-page .s9-st-pri{font-family:var(--med);font-size:11px;padding:1px 8px;border-radius:20px;background:#c7a54b;color:#fff;white-space:nowrap}
+    #s9-bmw-4-series-page .s9-st-pri.p2{background:#9aa3ad}
+    #s9-bmw-4-series-page .s9-st-pri.p3{background:#c3c9d0}
+    #s9-bmw-4-series-page .s9-st-req{display:flex;flex-wrap:wrap;gap:6px}
+    #s9-bmw-4-series-page .s9-st-b{display:inline-block;font-family:var(--med);font-size:12px;padding:3px 10px;border-radius:20px;background:#eef1f0;color:#4b5563;white-space:nowrap}
+    #s9-bmw-4-series-page .s9-st-b.new{background:#e6eef5;color:#2f5a7a}
+    #s9-bmw-4-series-page .s9-st-b.mid{background:#fff3cd;color:#8a6d2f}
+    #s9-bmw-4-series-page .s9-st-b.ok{background:#e3f0e9;color:#0b5d3b}
+    #s9-bmw-4-series-page .s9-st-b.off{background:#f3f1ec;color:#8a949e}
+    #s9-bmw-4-series-page .s9-st-note{margin-top:8px;font-size:12.5px;color:#6b7280;line-height:1.6;word-break:keep-all}
+    #s9-bmw-4-series-page table.s9-st-tbl{min-width:640px}
+    #s9-bmw-4-series-page table.s9-st-tbl td{font-size:13px;vertical-align:top;padding:10px 14px}
+    #s9-bmw-4-series-page table.s9-st-tbl td:first-child{color:#6b7280;font-family:inherit;white-space:nowrap}
+    #s9-bmw-4-series-page .s9-st .s9-sub-lock{margin-top:4px}
     #s9-bmw-4-series-page .s9-fbrow td:first-child{color:#374151}
     #s9-bmw-4-series-page .s9-fbtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:#fff3cd;color:#8a6d2f;border:1px solid #efd9a4;font-size:10.5px;font-family:var(--med);vertical-align:middle;white-space:nowrap}
     #s9-bmw-4-series-page .s9-fbrow .s9-time{color:#8a6d2f}
