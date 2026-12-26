@@ -86,7 +86,8 @@
     var S9_VIEW_MODE=null;       // 'per_variant' = 33,000원 회원 토큰: 차종을 하나씩 열 때 열람 한도(하루 10대·한 달 30대)를 셈
     var S9_VIEW={};              // variant_key → {state:'loading'|'ok'|'over'|'err', msg}
     var S9_VIEW_LAST=null;       // 마지막으로 받은 열람 한도 사용량 {day_used, day_limit, month_used, month_limit}
-    var S9_PAY_URL='https://s9a.co.kr/1532/?idx=440';   // 결제(33,000원 회원) 페이지 — 토큰 결제창 (대표님 지정 2026-12-15)
+    var S9_PAY_URL='https://s9a.co.kr/1532/?idx=440';
+    var S9_PAY_CHECK_URL='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/s9-pay';   // [261226] 결제 확인 (아임웹 주문 조회 → 열람권·로그인 계정)   // 결제(33,000원 회원) 페이지 — 토큰 결제창 (대표님 지정 2026-12-15)
     var S9_ASK_URL='https://pf.kakao.com/_xnmmjxj/chat';           // 관리자 문의 주소. 비워 두면 수정요청 메일 주소(S9_FIX_EMAIL)로 메일 쓰기
     function s9ApplyLabor(L){
       try{
@@ -1011,11 +1012,21 @@
       w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 배경 클릭으로는 닫히지 않음 — '닫기' 버튼으로만
       f.p.focus();
     }
+    var s9payRechecked=false;
+    async function s9LoginAfterPayCheck(email,pw,b,r){   // [261226] 로그인이 안 되면 결제 확인을 한 번 돌리고(방금 결제 → 열람권·계정 생성) 다시 로그인. 페이지당 한 번만
+      if(s9payRechecked) return r; s9payRechecked=true;
+      if(b) b.textContent='결제 확인 중...';
+      try{ var res=await fetch(S9_PAY_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
+        var d=null; try{ d=await res.json(); }catch(e){}
+        if(res.ok&&d&&d.ok&&!d.throttled){ if(b) b.textContent='다시 로그인 중...'; var r2=await window.S9Member.login(email,pw); if(r2.ok) return r2; }
+      }catch(e){}
+      return r;
+    }
     function s9LoginOpen(){
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
       w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
-        +'<p class="s9-mlogin-p">사이트 로그인과 같은 이메일을 넣어 주세요.<br>처음이시면 임시 비밀번호는 <b class="s9-mlogin-tmp">1234</b>입니다. 로그인한 뒤 사이트와 같은 비밀번호로 바꿔 주세요.</p>'
+        +'<p class="s9-mlogin-p">사이트에 가입하신 이메일을 넣어 주세요. <b>비밀번호는 사이트 비밀번호와 따로</b>입니다.<br>처음 비밀번호는 가입하신 <b>휴대폰 번호 뒤 네 자리</b>이고, 로그인하면 바로 비밀번호를 바꾸는 창이 나옵니다.<br><small>담당자에게 임시 비밀번호를 안내받으셨으면 그 번호를 넣어 주세요.</small></p>'
         +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
         +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
         +'<div class="s9-mlogin-err" role="alert"></div>'
@@ -1027,8 +1038,9 @@
         e.preventDefault(); er.textContent='';
         var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
         var r=await window.S9Member.login(f.e.value, f.p.value);
+        if(!r.ok&&/맞지 않아요/.test(r.msg)) r=await s9LoginAfterPayCheck(f.e.value, f.p.value, b, r);   // [261226] 방금 결제한 분이면 결제 확인 뒤 자동으로 다시 로그인
         if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
-        er.textContent=r.msg; b.disabled=false; b.textContent='로그인';
+        er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요(처음은 휴대폰 번호 뒤 네 자리). 방금 결제하셨다면 1분 뒤 다시 시도해 주세요.':''); b.disabled=false; b.textContent='로그인';
       });
       w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 어두운 배경을 눌러도 닫히지 않음 — '닫기' 버튼으로만 (넣던 아이디·비밀번호가 사라지지 않게)
       f.e.focus();

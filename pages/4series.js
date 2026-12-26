@@ -448,6 +448,16 @@
       w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 배경 클릭으로는 닫히지 않음 — '닫기' 버튼으로만
       f.p.focus();
     }
+    var s9payRechecked=false;
+    async function s9LoginAfterPayCheck(email,pw,b,r){   // [261226] 로그인이 안 되면 결제 확인을 한 번 돌리고(방금 결제 → 열람권·계정 생성) 다시 로그인. 페이지당 한 번만
+      if(s9payRechecked) return r; s9payRechecked=true;
+      if(b) b.textContent='결제 확인 중...';
+      try{ var res=await fetch(S9_PAY_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
+        var d=null; try{ d=await res.json(); }catch(e){}
+        if(res.ok&&d&&d.ok&&!d.throttled){ if(b) b.textContent='다시 로그인 중...'; var r2=await window.S9Member.login(email,pw); if(r2.ok) return r2; }
+      }catch(e){}
+      return r;
+    }
     function s9LoginOpen(){
       var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
       w=document.createElement('div'); w.className='s9-mlogin';
@@ -464,8 +474,9 @@
         e.preventDefault(); er.textContent='';
         var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
         var r=await window.S9Member.login(f.e.value, f.p.value);
+        if(!r.ok&&/맞지 않아요/.test(r.msg)) r=await s9LoginAfterPayCheck(f.e.value, f.p.value, b, r);   // [261226] 방금 결제한 분이면 결제 확인 뒤 자동으로 다시 로그인
         if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
-        er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요. 기억나지 않으면 아래 "메일 인증으로 다시 정하기"를 눌러 주세요.':''); b.disabled=false; b.textContent='로그인';
+        er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요(처음은 휴대폰 번호 뒤 네 자리). 방금 결제하셨다면 1분 뒤 다시 시도해 주시고, 기억나지 않으면 아래 "메일 인증으로 다시 정하기"를 눌러 주세요.':''); b.disabled=false; b.textContent='로그인';
       });
       w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-forgot]')){ var ie=f.querySelector('input[name=e]'); w.hidden=true; s9ResetOpen(ie?ie.value:''); return; } if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 어두운 배경을 눌러도 닫히지 않음 — '닫기' 버튼으로만 (넣던 아이디·비밀번호가 사라지지 않게)
       f.e.focus();
