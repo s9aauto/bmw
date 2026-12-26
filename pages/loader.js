@@ -6,8 +6,9 @@
    · 시리즈가 없으면 이 페이지 안에 차종 선택 화면(기존 bmw_select 디자인 · select.css/select.js)을 띄움 → 카드를 누르면 같은 페이지에 ?series= 가 붙어 열림
    · 그래서 /bmw_select 페이지의 코드 위젯을 이 2줄로 바꾸면 선택 화면과 20개 시리즈 제원이 한 페이지에서 동작
    수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js
-   [2026-12-26] 시리즈 파일 반영 순서: ① 번들(css/js) 커밋·푸시 → ② 그 커밋 SHA(40자)를 versions.json 의 "ref" 에, 버전은 "v"/"series" 에 적어 커밋·푸시
-     → ③ versions.json 만 퍼지. 번들은 @<커밋> 주소(영구 캐시)로 받으므로 번들 파일 퍼지가 필요 없고 예전 판이 섞여 나오지 않음.
+   [2026-12-26] 시리즈 파일 반영 순서: ① 번들(css/js) 커밋·푸시 → ② 그 커밋 SHA(40자)를 Supabase 표 s9_page_versions(key='bmw').data 의 "ref" 에,
+     버전을 "v"/"series" 에 넣음(SQL update) — 즉시 반영, 퍼지 불필요. (같은 값을 pages/versions.json 에도 적어 두면 Supabase 가 안 될 때의 예비가 됨)
+     번들은 @<커밋> 주소(영구 캐시)로 받으므로 번들 파일 퍼지가 필요 없고 css/js 가 다른 판으로 섞여 나오지 않음.
    [2026-12-22] 버전표(pages/versions.json)를 페이지를 열 때마다 새로 읽음 — 시리즈 파일을 고치면 versions.json 의 값만 올리고 퍼지하면,
    브라우저에 이 로더가 예전 것으로 저장돼 있어도 방문자는 다음 접속부터 새 파일을 받음 (아임웹 위젯의 ?v= 를 다시 고칠 필요 없음). */
 (function(){
@@ -18,7 +19,10 @@
   // [2026-12-26] 버전표의 ref(커밋 SHA 40자)가 있으면 시리즈 번들(css/js)과 선택 화면은 @main 이 아니라 그 커밋에서 받음.
   //   커밋 주소는 jsDelivr 가 영구 캐시(immutable)하고 처음 요청 때 GitHub 에서 그대로 가져오므로, 번들 파일은 퍼지 없이도 항상 정확한 판이 나옴
   //   (@main 은 jsDelivr 원본 캐시가 몇 분~몇 시간 예전 판을 주는 일이 있음). 퍼지는 versions.json 하나만.
-  var REF='';
+  var REF='181af149f69d033e889cdabeee9f97b0ebb03a8b';   // 버전표를 읽지 못했을 때 쓰는 커밋 (평소에는 버전표의 ref)
+  // [2026-12-26] 버전표는 Supabase(page-versions, 캐시 없음)에서 먼저 읽고, 안 되면 jsDelivr 의 versions.json, 그것도 안 되면 위 내장값.
+  //   → 반영 = s9_page_versions 표의 행 갱신 (퍼지 없이 즉시). jsDelivr @main 원본 캐시가 늦어도 영향 없음
+  var VER_API='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/page-versions?key=bmw';
   function base(){ return REF ? ('https://cdn.jsdelivr.net/gh/s9aauto/bmw@'+REF+'/pages/') : CDN; }
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
@@ -77,14 +81,17 @@
   (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(sc, cs?cs.nextSibling:null);
   }
 
-  // ── 버전표를 새로 읽은 뒤 시작 (2.5초 안에 못 읽으면 위의 값으로 시작) ──
+  // ── 버전표를 새로 읽은 뒤 시작 (3.5초 안에 못 읽으면 위의 값으로 시작) ──
   var began=false;
   function go(j){ if(began) return; began=true;
     try{ if(j&&typeof j==='object'){ if(j.v) V=String(j.v); if(j.series&&typeof j.series==='object'){ for(var k in j.series){ if(Object.prototype.hasOwnProperty.call(j.series,k)&&/^[0-9a-z]{6,20}$/i.test(String(j.series[k]))) VS[k]=String(j.series[k]); } } if(!/^[0-9a-z]{6,20}$/i.test(V)) V='20261215g';
       if(j.ref&&/^[0-9a-f]{40}$/i.test(String(j.ref))) REF=String(j.ref).toLowerCase(); } }catch(e){}
     start(); }
   try{
-    var tm=setTimeout(function(){ go(null); }, 2500);
-    fetch(CDN+'versions.json', {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(tm); go(j); }).catch(function(){ clearTimeout(tm); go(null); });
+    var tm=setTimeout(function(){ go(null); }, 3500);
+    function viaCdn(){ return fetch(CDN+'versions.json', {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }); }
+    fetch(VER_API, {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(j){ return (j&&j.v)?j:viaCdn(); }, viaCdn)
+      .then(function(j){ clearTimeout(tm); go(j); }).catch(function(){ clearTimeout(tm); go(null); });
   }catch(e){ go(null); }
 })();

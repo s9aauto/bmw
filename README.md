@@ -41,12 +41,12 @@
 1. 원본(빌더 `build_series_*.py` + 패치, 비공개 보관)에서 고치고 20개 HTML 재빌드
 2. `python3 tools/split_loader.py --out pages dist/*_v6.html`
 3. 번들만 먼저 커밋·푸시: `git add pages/<key>.js pages/<key>.css && git commit && git push` → 그 커밋 SHA(40자, `git rev-parse HEAD`)를 적어 둠
-4. `pages/versions.json` 에 `"ref": "<그 SHA>"` 를 넣고 버전(`v`, 바꾼 시리즈의 `series.<key>`)을 올림. `loader.js` 의 `V`/`VS` 내장값도 같은 값으로 → 커밋·푸시
-   - 로더는 매번 이 표를 읽어 **번들(css/js)과 선택 화면을 `@main` 이 아니라 `@<ref 커밋>` 주소에서 받음** (2026-12-26부터). 커밋 주소는 jsDelivr 가 처음 요청 때 GitHub 에서 그대로 가져와 영구 캐시(immutable)하므로 번들 파일은 퍼지가 필요 없고, css 와 js 가 다른 판으로 섞여 나오지 않음
-   - `?v=` 는 방문자 브라우저 캐시용으로만 그대로 붙음
-5. 퍼지(jsDelivr 캐시 비우기) — 브라우저에서 한 번 열기: `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/versions.json` (로더를 고쳤을 때만 `…/loader.js` 도). 안 열면 최대 12시간 뒤 반영
-   - 참고: `@main` 주소는 퍼지를 해도 jsDelivr 원본 캐시가 몇 분~몇 시간 예전 판을 주는 일이 있음(2026-12-26 확인: `4series.js` 가 두 커밋 전 판으로 옴). 그래서 번들은 `ref` 커밋 주소로 받는 구조로 바꿈. `versions.json` 이 예전 판으로 와도 "한 판 전의 짝이 맞는 번들"이 열릴 뿐 깨지지 않음
-6. 되돌리기: `versions.json` 의 `ref` 를 이전 커밋 SHA 로 되돌려 푸시 → versions.json 퍼지 (번들 파일은 그대로 두어도 됨)
+4. 버전표 갱신 — **Supabase 표 `s9_page_versions`(key `bmw`)의 `data`** 에 `{"v": "<새 버전>", "ref": "<그 SHA>", "series": {"<key>": "<새 버전>"}}` 를 넣음(SQL update, 즉시 반영 · 퍼지 불필요). 같은 값을 `pages/versions.json` 에도 적고 `loader.js` 의 `V`/`VS`/`REF` 내장값도 맞춰 커밋·푸시(Supabase 가 안 될 때의 예비)
+   - 로더는 페이지를 열 때마다 버전표를 Edge Function `page-versions`(캐시 없음)에서 읽고, 안 되면 jsDelivr 의 `versions.json`, 그것도 안 되면 내장값을 씀 (3.5초 제한)
+   - 로더는 **번들(css/js)과 선택 화면을 `@main` 이 아니라 `@<ref 커밋>` 주소에서 받음** (2026-12-26부터). 커밋 주소는 jsDelivr 가 처음 요청 때 GitHub 에서 그대로 가져와 영구 캐시(immutable)하므로 번들 파일은 퍼지가 필요 없고, css 와 js 가 다른 판으로 섞여 나오지 않음. `?v=` 는 방문자 브라우저 캐시용으로만 그대로 붙음
+5. 퍼지(jsDelivr 캐시 비우기)는 **로더 자체를 고쳤을 때만**: `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js` (+ `…/versions.json`). 안 열면 최대 12시간 뒤 반영
+   - 참고: `@main` 주소는 퍼지를 해도 jsDelivr 원본 캐시가 몇 분~몇 시간 예전 판을 주는 일이 있음(2026-12-26 확인: `4series.js` 가 두 커밋 전 판으로 옴). 그래서 버전표는 Supabase, 번들은 `ref` 커밋 주소로 받는 구조로 바꿈
+6. 되돌리기: `s9_page_versions` 의 `ref` 를 이전 커밋 SHA 로 되돌림 (번들 파일은 그대로 두어도 됨)
 
 ## 데이터·서버
 - Supabase 프로젝트 Edge Function: `catalog`(제원·소모품·오일·작업시간) · `labor-search` · `method-docs`(작업 매뉴얼·작업영상) · `known-issues`(트러블노트) · `catalog-prices`(가격표) · `ai-search`
