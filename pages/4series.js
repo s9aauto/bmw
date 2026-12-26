@@ -594,6 +594,7 @@
       if((x=c('[data-s9-sub]'))){ e.preventDefault(); e.stopPropagation(); s9SubOpen(x.getAttribute('data-s9-sub')); return; }
       if((x=c('[data-use-vk]'))){ e.preventDefault(); e.stopPropagation(); if(x.disabled) return; x.disabled=true; x.textContent='여는 중...'; s9OpenVariant(x.getAttribute('data-use-vk'),true); return; }
       if((x=c('[data-open-vk]'))){ e.preventDefault(); e.stopPropagation(); var k=x.getAttribute('data-open-vk'); delete S9_VIEW[k]; s9OpenVariant(k); return; }
+      if((x=c('.s9-fnote-t'))){ x.classList.toggle('open'); return; }   // [261226b] 오일·용량 비고: 2줄까지만 보이고, 누르면 전체
       if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
       if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
       if(c('[data-s9-logout]')){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
@@ -1016,15 +1017,31 @@
         +'<td>'+s9OneCell(s9GojangMethodCell(v,it),s9GojangExtrasCell(v,it))+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
         +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.category||''),(it.name||''),(it.hours!=null?it.hours:''))+'</td></tr>';
     }
+    // [261226b] 준용 구간 머리말 — ① "현재 차량에는 없다"를 크게, ② 그 다음에 "아래는 형제 차종 값을 준용한 근접 참고값"이라는 설명 (혼동 방지)
+    function s9FbCarLabel(v){ var gen=(v&&v.generation_key)?String(v.generation_key).replace(/^bmw_[a-z0-9]+_/,'').toUpperCase():'';
+      var sub=[gen,(v&&v.engine_code)||''].filter(Boolean).join(' \u00b7 ');
+      return ('BMW '+s9Model((v&&v.model_type)||'')+(sub?' ('+sub+')':'')).trim(); }   // 예: BMW 4 420d (F32 · N47D20)
+    function s9FbTitle(v,FB,q){
+      var car=esc(s9FbCarLabel(v));
+      var t=(FB&&FB.vehicle_rows===0)
+        ? '현재 차량 <b>'+car+'</b> 에는 등록된 고장수리 작업시간이 <u>아직 없습니다</u>'
+        : '현재 차량 <b>'+car+'</b> 에는 \u201c<b>'+esc(q)+'</b>\u201d 작업시간이 <u>등록되어 있지 않습니다</u>';
+      return '<div class="s9-fbbox-t"><span class="s9-fbbox-i" aria-hidden="true">!</span><span>'+t+'</span></div>';
+    }
     function s9FallbackRows(v,FB,q){
       if(!FB) return ''; var S=FB.siblings||[], E=FB.engine||[]; if(!S.length&&!E.length) return '';
-      var h='', note=(FB.vehicle_rows===0?'이 세대는 고장수리 표준시간 표가 아직 등록되지 않았습니다.':'현재 차량에서는 "'+esc(q)+'" 등록값을 찾지 못했습니다.');
+      var h='', title=s9FbTitle(v,FB,q), titled=false;
       if(S.length){ var g=S[0].ref||{}; var first=(g.series_label||'')+(g.codes?' '+g.codes:'');
-        h+='<tr class="s9-cgrp s9-fbhead"><td colspan="5"><span class="s9-fbhead-t">형제 차종 등록값 \u00b7 준용 참고</span> '+esc(first)+(g.engine?' \u00b7 '+esc(g.engine):'')+'<span class="s9-grp-cnt">'+S.length+'건</span>'
-          +'<span class="s9-fbhead-n">'+note+' 같은 플랫폼 차종의 값이라 작업 구성은 비슷하지만 차체 차이로 시간이 다를 수 있습니다 \u2014 담당자 확인 전 참고값이며, 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.</span></td></tr>';
+        h+='<tr class="s9-cgrp s9-fbhead"><td colspan="5"><div class="s9-fbbox">'+title
+          +'<div class="s9-fbbox-s"><span class="s9-fbhead-t">근접 참고값 \u00b7 형제 차종 준용</span>아래 <b>'+S.length+'건</b>은 같은 플랫폼 형제 차종 <b>'+esc(first)+(g.engine?' \u00b7 '+esc(g.engine)+' 엔진':'')+'</b>의 등록값을 그대로 가져온 <b>근접 참고값</b>입니다.</div>'
+          +'<div class="s9-fbhead-n">작업 구성은 비슷하지만 차체 차이로 실제 시간이 다를 수 있습니다 \u2014 담당자 확인 전까지는 참고용으로만 보세요. 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.</div>'
+          +'</div></td></tr>'; titled=true;
         S.forEach(function(it){ h+=s9FbRow(v,it); }); }
-      if(E.length){ h+='<tr class="s9-cgrp s9-fbhead s9-fbhead2"><td colspan="5"><span class="s9-fbhead-t">같은 엔진 계열 \u00b7 다른 차종 참고</span><span class="s9-grp-cnt">'+E.length+'건</span>'
-          +'<span class="s9-fbhead-n">엔진 쪽 작업에만 참고하세요. 섀시\u00b7차체 작업은 플랫폼이 달라 맞지 않을 수 있습니다.</span></td></tr>';
+      if(E.length){ var ge=E[0].ref||{};
+        h+='<tr class="s9-cgrp s9-fbhead s9-fbhead2"><td colspan="5"><div class="s9-fbbox">'+(titled?'':title)
+          +'<div class="s9-fbbox-s"><span class="s9-fbhead-t">근접 참고값 \u00b7 같은 엔진 계열</span>아래 <b>'+E.length+'건</b>은 <b>'+esc(ge.engine||'같은')+' 엔진</b>을 쓰는 다른 차종의 등록값입니다. <b>엔진 쪽 작업에만</b> 참고하세요.</div>'
+          +'<div class="s9-fbhead-n">섀시\u00b7차체 작업은 플랫폼이 달라 맞지 않을 수 있습니다.'+(titled?'':' 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.')+'</div>'
+          +'</div></td></tr>';
         E.forEach(function(it){ h+=s9FbRow(v,it); }); }
       return h;
     }
@@ -1335,7 +1352,7 @@
           v.fluids.map((f,fi)=>`<tr><td>${esc(f.system)}</td><td>${esc(f.fluid_name)||'-'}</td>
           <td>${[f.spec,f.viscosity].filter(Boolean).map(esc).join(' / ')||'-'}</td>
           <td>${f.capacity!=null?`<span class="s9-time">${esc(f.capacity)} ${esc(f.unit)||''}</span>`:'<span class="s9-muted">-</span>'}</td>
-          <td class="s9-muted">${esc(f.service_note)||'-'}</td>
+          <td class="s9-muted s9-fnote">${f.service_note?`<span class="s9-fnote-t" title="${esc(f.service_note)}">${esc(f.service_note)}</span>`:'-'}</td>
           <td class="s9-fixcell">${window.s9FixBtn(v.variant_key, ("BMW "+s9Model(v.model_type)+" ("+(v.engine_code||'')+")"), f.system, (f.fluid_name||''), ([f.spec,f.viscosity].filter(Boolean).join(" / ")), (f.capacity!=null?((f.capacity+" "+(f.unit||'')).trim()):''))}</td></tr>`).join('')}</tbody></table></div>`;
       }
       if(key==='labor'){
