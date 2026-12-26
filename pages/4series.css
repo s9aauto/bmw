@@ -495,6 +495,19 @@
       letter-spacing:.03em;padding:7px 18px;border-bottom:1px solid rgba(11,93,59,.12)}
     #s9-bmw-4-series-page .s9-grp{cursor:pointer;user-select:none}
     #s9-bmw-4-series-page .s9-cgrp td{background:var(--green-light);font-family:var(--med);color:var(--green-dark);font-size:12.5px;letter-spacing:.03em;padding:7px 18px;border-bottom:1px solid rgba(11,93,59,.12)}
+    /* [261226] 형제 차종·같은 엔진 준용 참고 구간 */
+    #s9-bmw-4-series-page .s9-cgrp.s9-fbhead td{background:#fff8e6;color:#6b4f12;border-top:2px solid #e8d49a;border-bottom:1px solid #efe2bd;padding:9px 18px}
+    #s9-bmw-4-series-page .s9-cgrp.s9-fbhead2 td{background:#f6f7f9;color:#4b5563;border-top:2px solid #d9dee3;border-bottom:1px solid #e5e7eb}
+    #s9-bmw-4-series-page .s9-fbhead-t{display:inline-block;padding:1px 8px;border-radius:20px;background:#c7a54b;color:#fff;font-size:11px;letter-spacing:.02em;margin-right:8px;vertical-align:middle}
+    #s9-bmw-4-series-page .s9-fbhead2 .s9-fbhead-t{background:#6b7280}
+    #s9-bmw-4-series-page .s9-fbhead .s9-grp-cnt{background:#8a6d2f;margin-left:8px}
+    #s9-bmw-4-series-page .s9-fbhead2 .s9-grp-cnt{background:#6b7280}
+    #s9-bmw-4-series-page .s9-fbhead-n{display:block;margin-top:4px;font-family:inherit;font-size:11.5px;letter-spacing:0;color:#8a6d2f;line-height:1.5}
+    #s9-bmw-4-series-page .s9-fbhead2 .s9-fbhead-n{color:#6b7280}
+    #s9-bmw-4-series-page .s9-fbrow td:first-child{color:#374151}
+    #s9-bmw-4-series-page .s9-fbtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:#fff3cd;color:#8a6d2f;border:1px solid #efd9a4;font-size:10.5px;font-family:var(--med);vertical-align:middle;white-space:nowrap}
+    #s9-bmw-4-series-page .s9-fbrow .s9-time{color:#8a6d2f}
+    #s9-bmw-4-series-page .s9-s9h{display:block;font-size:10.5px;color:#0b5d3b;margin-top:2px;white-space:nowrap}
     #s9-bmw-4-series-page .s9-grp:hover td{background:#e3efe7}
     #s9-bmw-4-series-page .s9-cr{display:inline-block;width:13px;font-size:10px;color:var(--green);transition:transform .15s;transform:rotate(0deg)}
     #s9-bmw-4-series-page .s9-grp.open .s9-cr{transform:rotate(90deg)}

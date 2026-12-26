@@ -1003,10 +1003,30 @@
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,st:r.status,d:d};});})
       .then(function(x){ if(my!==S9_LB.seq) return;
         S9_LB.loading=false;
-        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); }
-        else { S9_LB.remote=x.d.items||[]; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; }
+        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); }
+        else { S9_LB.remote=x.d.items||[]; S9_LB.fb=x.d.fallback||null; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; }   // [261226] fallback: 현재 세대에 없을 때 형제 차종·같은 엔진 결과(준용 참고)
         laborRefresh(v); })
-      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
+      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
+    }
+    // [261226] 1층 — 현재 차량 등록값이 없을 때 형제 차종(같은 플랫폼)·같은 엔진 계열 등록값을 '준용 참고'로 표에 그대로 보여줌 (labor-search v5 fallback)
+    function s9FbRow(v,it){
+      var r=it.ref||{}; var code=String(r.codes||'').split(' / ')[0]; var lab=(r.series_label||'')+(code?' '+code:'')+(r.engine?' \u00b7 '+r.engine:'');
+      return '<tr class="s9-lrow s9-fbrow"><td>'+esc(it.name)+' <span class="s9-fbtag" title="'+esc(((r.series_label||'')+' '+(r.codes||'')+' '+(r.years||'')).trim())+'">준용 '+esc(lab)+'</span></td>'
+        +'<td class="s9-time">'+(it.hours!=null?esc(it.hours)+'h':'-')+(it.s9_hours!=null?'<span class="s9-s9h" title="S9 실측값">실측 '+esc(it.s9_hours)+'h</span>':'')+'</td>'
+        +'<td>'+s9OneCell(s9GojangMethodCell(v,it),s9GojangExtrasCell(v,it))+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
+        +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.category||''),(it.name||''),(it.hours!=null?it.hours:''))+'</td></tr>';
+    }
+    function s9FallbackRows(v,FB,q){
+      if(!FB) return ''; var S=FB.siblings||[], E=FB.engine||[]; if(!S.length&&!E.length) return '';
+      var h='', note=(FB.vehicle_rows===0?'이 세대는 고장수리 표준시간 표가 아직 등록되지 않았습니다.':'현재 차량에서는 "'+esc(q)+'" 등록값을 찾지 못했습니다.');
+      if(S.length){ var g=S[0].ref||{}; var first=(g.series_label||'')+(g.codes?' '+g.codes:'');
+        h+='<tr class="s9-cgrp s9-fbhead"><td colspan="5"><span class="s9-fbhead-t">형제 차종 등록값 \u00b7 준용 참고</span> '+esc(first)+(g.engine?' \u00b7 '+esc(g.engine):'')+'<span class="s9-grp-cnt">'+S.length+'건</span>'
+          +'<span class="s9-fbhead-n">'+note+' 같은 플랫폼 차종의 값이라 작업 구성은 비슷하지만 차체 차이로 시간이 다를 수 있습니다 \u2014 담당자 확인 전 참고값이며, 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.</span></td></tr>';
+        S.forEach(function(it){ h+=s9FbRow(v,it); }); }
+      if(E.length){ h+='<tr class="s9-cgrp s9-fbhead s9-fbhead2"><td colspan="5"><span class="s9-fbhead-t">같은 엔진 계열 \u00b7 다른 차종 참고</span><span class="s9-grp-cnt">'+E.length+'건</span>'
+          +'<span class="s9-fbhead-n">엔진 쪽 작업에만 참고하세요. 섀시\u00b7차체 작업은 플랫폼이 달라 맞지 않을 수 있습니다.</span></td></tr>';
+        E.forEach(function(it){ h+=s9FbRow(v,it); }); }
+      return h;
     }
     function gojangAiRow(){
       return '<tr><td colspan="5" style="padding:13px 18px;background:#fafcfb"><button type="button" id="s9LaborAiBtn" class="s9-mini-btn">\uD83E\uDD16 AI 어시스턴트에게 물어보기</button><span class="s9-muted" style="font-size:12px;margin-left:10px">원하는 작업이 안 보이면 AI에게 질문해 보세요</span></td></tr>';
@@ -1017,8 +1037,8 @@
       var MR=s9ManualRows(v,q);
       if(S9_LB.loading) return MR+'<tr class="s9-empty-row"><td colspan="5">검색 중...</td></tr>';
       if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="5">'+(S9_LB.rlock?s9SubLockHTML('labor'):esc(S9_LB.rerr))+'</td></tr>'+gojangAiRow();
-      var R=S9_LB.remote||[];
-      if(!R.length) return MR+(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>')+gojangAiRow();
+      var R=S9_LB.remote||[]; var FBR=s9FallbackRows(v,S9_LB.fb,q);
+      if(!R.length) return MR+(FBR||(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>'))+gojangAiRow();
       var h=MR,byc={},order=[];
       R.forEach(function(it){var c=it.category||'기타';if(!byc[c]){byc[c]=[];order.push(c);}byc[c].push(it);});
       order.forEach(function(c){
@@ -1031,10 +1051,10 @@
         });
       });
       if(S9_LB.rtrunc) h+='<tr><td colspan="5" class="s9-muted" style="padding:8px 18px;font-size:12px">총 '+(S9_LB.rcount||R.length)+'건 중 상위 '+R.length+'건 표시 — 검색어를 더 구체적으로 입력하세요</td></tr>';
-      return h+gojangAiRow();
+      return h+FBR+gojangAiRow();
     }
     function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){
-      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12);
+      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12).concat(((S9_LB.fb&&S9_LB.fb.siblings)||[]).slice(0,8).map(function(it){ var r=it.ref||{}; return {category:'[준용 '+(r.series_label||'')+' '+String(r.codes||'').split(' / ')[0]+'] '+(it.category||''), name:it.name, hours:it.hours}; }));
       var q=(S9_LB.q||'').trim();
       window.S9_AI_ASK&&window.S9_AI_ASK(q?('"'+q+'" 작업의 표준 작업시간 알려줘'):'');
     };}
