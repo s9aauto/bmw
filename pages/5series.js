@@ -289,7 +289,7 @@
     };
     const TABS = [
       {key:'spec',label:'기본제원'},{key:'issues',label:'트러블노트'},{key:'consumables',label:'소모품'},
-      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상'},{key:'cleaning',label:'클리닝'}
+      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'cleaning',label:'클리닝'}
     ];
     const root = document.getElementById('s9-bmw-5-series-page');
     const S9_VEHICLE_SELECT_URL = "https://s9a.co.kr/bmw_select";
@@ -744,7 +744,16 @@
       if(!items.length) return '<div class="s9-vempty">'+((m&&m.loading)?'작업영상을 불러오는 중…':'이 모델에 등록된 작업영상이 없습니다.')+'</div>';
       return '<input type="search" class="s9-vq" id="s9VideoQ" placeholder="작업명·키워드로 찾기 (예: 에어 스트럿)" autocomplete="off"><div class="s9-vcards">'+items.map(s9VideoCard).join('')+'</div>'; }
     function s9VideoFilter(q){ q=s9Norm(q); root.querySelectorAll('.s9-vpanel .s9-vcard').forEach(function(c){ c.classList.toggle('s9-hide', !!q && (c.getAttribute('data-q')||'').indexOf(q)<0); }); }
-    function s9VideoBadge(v){ var tb=root.querySelector('.s9-tab[data-t="videos"]'); if(!tb) return; var md=S9_MD[v.variant_key]; var n=(md&&md.locked)?(md.locked.videos||0):s9VideoItems(v).length; var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
+    function s9VideoBadge(v){ var n=(function(){ var md=S9_MD[v.variant_key]; return (md&&md.locked)?(md.locked.videos||0):s9VideoItems(v).length; })(); var tb=root.querySelector('.s9-tab[data-t="videos"]');
+      if(!tb){ if(!n) return;   // [261226d] 작업영상 탭은 영상이 있을 때만 — 뒤늦게 확인되면 '클리닝' 앞에 탭·패널을 끼워 넣음
+        var tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return; var anchor=tabs.querySelector('.s9-tab[data-t="cleaning"]');
+        tb=document.createElement('button'); tb.className='s9-tab'; tb.setAttribute('data-t','videos'); tb.innerHTML='작업영상';
+        if(anchor) tabs.insertBefore(tb,anchor); else tabs.appendChild(tb);
+        var pn=document.createElement('div'); pn.className='s9-panel'; pn.setAttribute('data-p','videos'); pn.innerHTML=panelHTML('videos',v);
+        var ap=panels.querySelector('.s9-panel[data-p="cleaning"]'); if(ap) panels.insertBefore(pn,ap); else panels.appendChild(pn);
+        tb.onclick=function(){ state.tab='videos'; tabs.querySelectorAll('.s9-tab').forEach(function(x){ x.classList.toggle('on',x.dataset.t===state.tab); }); panels.querySelectorAll('.s9-panel').forEach(function(x){ x.classList.toggle('on',x.dataset.p===state.tab); }); bindPN(); };
+      }
+      var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
     var s9vdEl=null;
     function s9EnsureVideo(){ if(s9vdEl) return s9vdEl; s9vdEl=document.createElement('div'); s9vdEl.className='s9-vd-ov';
       s9vdEl.innerHTML='<div class="s9-vd-box"><div class="s9-vd-bar"><span class="s9-vd-ttl">작업영상</span><span class="s9-vd-r"><a class="s9-vd-open" href="#" target="_blank" rel="noopener">새 창</a><button type="button" class="s9-vd-x" data-vdx="1">\u00d7</button></span></div><div class="s9-vd-wrap"><iframe class="s9-vd-frame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="작업영상"></iframe></div><div class="s9-vd-foot"></div></div>';
@@ -1183,10 +1192,12 @@
     function renderDetail(){
       const v=DATA.variants[state.vk];
       const md0=S9_MD[v.variant_key]; const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:(v.locked?v.locked.labor:v.labor.length),videos:((md0&&md0.locked)?(md0.locked.videos||0):s9VideoItems(v).length),cleaning:(v.locked?v.locked.cleaning:v.cleaning.length)};
+      const TABS_ON=TABS.filter(t=>!t.hide0||counts[t.key]>0); if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='spec';   // [261226d] 작업영상 탭은 영상이 있을 때만
+
       const lockT={labor:!!v.locked,cleaning:!!v.locked,videos:!!(md0&&md0.locked),issues:s9IssuesForModel(v).some(function(it){ return it.locked; })};
       $('s9Bar').innerHTML = [`<b>BMW ${esc(s9Model(v.model_type))}</b>`, esc(v.engine_code), (FUELKR[v.fuel]||esc(v.fuel))].filter(Boolean).join(' · ');
-      $('s9Tabs').innerHTML = TABS.map(t=>`<button class="s9-tab ${state.tab===t.key?'on':''}" data-t="${t.key}">${t.label}${counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:''}${lockT[t.key]?'<span class="s9-tab-lock" title="구독자 전용">\uD83D\uDD12</span>':''}</button>`).join('');
-      $('s9Panels').innerHTML = TABS.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
+      $('s9Tabs').innerHTML = TABS_ON.map(t=>`<button class="s9-tab ${state.tab===t.key?'on':''}" data-t="${t.key}">${t.label}${counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:''}${lockT[t.key]?'<span class="s9-tab-lock" title="구독자 전용">\uD83D\uDD12</span>':''}</button>`).join('');
+      $('s9Panels').innerHTML = TABS_ON.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
       $('s9Tabs').querySelectorAll('.s9-tab').forEach(b=>b.onclick=()=>{
         state.tab=b.dataset.t;
         $('s9Tabs').querySelectorAll('.s9-tab').forEach(x=>x.classList.toggle('on',x.dataset.t===state.tab));
