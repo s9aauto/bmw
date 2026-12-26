@@ -445,7 +445,7 @@
         if(r.ok){ f.innerHTML='<b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">이제 구독 자료를 보실 수 있습니다. 다음부터는 새 비밀번호로 로그인해 주세요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-pay" data-s9-reload>확인</button></div>'; return; }
         er.textContent=r.msg; b.disabled=false; b.textContent='비밀번호 바꾸기';
       });
-      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 배경 클릭으로는 닫히지 않음 — '닫기' 버튼으로만
       f.p.focus();
     }
     function s9LoginOpen(){
@@ -467,7 +467,7 @@
         if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
         er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요. 기억나지 않으면 아래 "메일 인증으로 다시 정하기"를 눌러 주세요.':''); b.disabled=false; b.textContent='로그인';
       });
-      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-forgot]')){ var ie=f.querySelector('input[name=e]'); w.hidden=true; s9ResetOpen(ie?ie.value:''); return; } if(e.target===w || (e.target.closest&&e.target.closest('[data-s9-close]'))) w.hidden=true; });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-forgot]')){ var ie=f.querySelector('input[name=e]'); w.hidden=true; s9ResetOpen(ie?ie.value:''); return; } if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 어두운 배경을 눌러도 닫히지 않음 — '닫기' 버튼으로만 (넣던 아이디·비밀번호가 사라지지 않게)
       f.e.focus();
     }
     function s9ResetOpen(email){   // [비밀번호 찾기 2026-12-23] 메일로 받은 인증번호로 새 비밀번호 정하기
