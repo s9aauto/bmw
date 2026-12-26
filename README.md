@@ -40,12 +40,14 @@
 ## 수정 → 반영 순서
 1. 원본(빌더 `build_series_*.py` + 패치, 비공개 보관)에서 고치고 20개 HTML 재빌드
 2. `python3 tools/split_loader.py --out pages dist/*_v6.html`
-3. `git add pages && git commit && git push`
-4. 퍼지(캐시 비우기) — 브라우저에서 한 번씩 열기. 안 열면 최대 12시간 뒤 반영
-   - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.js`
-   - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.css`
-   - (바꾼 시리즈마다 .js/.css 둘 다 · `loader.js` 를 고쳤으면 `…/pages/loader.js` 도)
-5. 되돌리기: GitHub 에서 이전 커밋으로 revert 후 다시 퍼지
+3. `pages/versions.json` 의 버전(`v`, 바꾼 시리즈의 `series.<key>`)을 올리고 `loader.js` 의 `V`/`VS` 내장값도 같은 값으로 (로더가 매번 이 표를 읽어 `?v=` 를 붙임 → 방문자 브라우저 캐시 무효화)
+4. `git add pages && git commit && git push`
+5. 퍼지(jsDelivr 캐시 비우기) — 브라우저에서 한 번씩 열기. 안 열면 최대 12시간 뒤 반영
+   - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/versions.json`
+   - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js` (로더를 고쳤을 때)
+   - `https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/7series.js` · `…/7series.css` (바꾼 시리즈마다 .js/.css 둘 다)
+   - **`?v=` 는 방문자 브라우저 캐시만 건너뛰고 jsDelivr 캐시는 건너뛰지 못함** (2026-12-26 확인: `4series.js?v=새값` 이 이전 본으로 옴) → 바뀐 파일은 반드시 직접 퍼지
+6. 되돌리기: GitHub 에서 이전 커밋으로 revert 후 다시 퍼지
 
 ## 데이터·서버
 - Supabase 프로젝트 Edge Function: `catalog`(제원·소모품·오일·작업시간) · `labor-search` · `method-docs`(작업 매뉴얼·작업영상) · `known-issues`(트러블노트) · `catalog-prices`(가격표) · `ai-search`
