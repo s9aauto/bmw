@@ -6,6 +6,8 @@
    · 시리즈가 없으면 이 페이지 안에 차종 선택 화면(기존 bmw_select 디자인 · select.css/select.js)을 띄움 → 카드를 누르면 같은 페이지에 ?series= 가 붙어 열림
    · 그래서 /bmw_select 페이지의 코드 위젯을 이 2줄로 바꾸면 선택 화면과 20개 시리즈 제원이 한 페이지에서 동작
    수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/loader.js
+   [2026-12-26] 시리즈 파일 반영 순서: ① 번들(css/js) 커밋·푸시 → ② 그 커밋 SHA(40자)를 versions.json 의 "ref" 에, 버전은 "v"/"series" 에 적어 커밋·푸시
+     → ③ versions.json 만 퍼지. 번들은 @<커밋> 주소(영구 캐시)로 받으므로 번들 파일 퍼지가 필요 없고 예전 판이 섞여 나오지 않음.
    [2026-12-22] 버전표(pages/versions.json)를 페이지를 열 때마다 새로 읽음 — 시리즈 파일을 고치면 versions.json 의 값만 올리고 퍼지하면,
    브라우저에 이 로더가 예전 것으로 저장돼 있어도 방문자는 다음 접속부터 새 파일을 받음 (아임웹 위젯의 ?v= 를 다시 고칠 필요 없음). */
 (function(){
@@ -13,6 +15,11 @@
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
   var V='20261226g';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
   var VS={ '4series':'20261226g' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
+  // [2026-12-26] 버전표의 ref(커밋 SHA 40자)가 있으면 시리즈 번들(css/js)과 선택 화면은 @main 이 아니라 그 커밋에서 받음.
+  //   커밋 주소는 jsDelivr 가 영구 캐시(immutable)하고 처음 요청 때 GitHub 에서 그대로 가져오므로, 번들 파일은 퍼지 없이도 항상 정확한 판이 나옴
+  //   (@main 은 jsDelivr 원본 캐시가 몇 분~몇 시간 예전 판을 주는 일이 있음). 퍼지는 versions.json 하나만.
+  var REF='';
+  function base(){ return REF ? ('https://cdn.jsdelivr.net/gh/s9aauto/bmw@'+REF+'/pages/') : CDN; }
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
@@ -53,8 +60,8 @@
   function start(){
   // ── 시리즈 없음: 차종 선택 화면 (기존 bmw_select 위젯 디자인 · pages/select.css + select.js) ──
   if(!key){
-    var sl=document.createElement('link'); sl.rel='stylesheet'; sl.href=CDN+'select.css?v='+V; document.head.appendChild(sl);
-    var ss=document.createElement('script'); ss.src=CDN+'select.js?v='+V; ss.async=false;
+    var sl=document.createElement('link'); sl.rel='stylesheet'; sl.href=base()+'select.css?v='+V; document.head.appendChild(sl);
+    var ss=document.createElement('script'); ss.src=base()+'select.js?v='+V; ss.async=false;
     ss.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">차종 선택 화면을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'; };
     (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(ss, cs?cs.nextSibling:null);
     return;
@@ -64,8 +71,8 @@
   var cfg=BY[key];
   root.id='s9-bmw-'+cfg.n+'-series-page';          // 번들이 찾는 루트 id (data-token 은 같은 요소에 그대로 남음)
   root.setAttribute('data-series', key);
-  var link=document.createElement('link'); link.rel='stylesheet'; link.href=CDN+key+'.css?v='+(VS[key]||V); document.head.appendChild(link);
-  var sc=document.createElement('script'); sc.src=CDN+key+'.js?v='+(VS[key]||V); sc.async=false;
+  var link=document.createElement('link'); link.rel='stylesheet'; link.href=base()+key+'.css?v='+(VS[key]||V); document.head.appendChild(link);
+  var sc=document.createElement('script'); sc.src=base()+key+'.js?v='+(VS[key]||V); sc.async=false;
   sc.onerror=function(){ root.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:14px">정비제원 페이지를 불러오지 못했습니다 ('+key+'). 잠시 후 다시 시도해 주세요.</div>'; };
   (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(sc, cs?cs.nextSibling:null);
   }
@@ -73,7 +80,8 @@
   // ── 버전표를 새로 읽은 뒤 시작 (2.5초 안에 못 읽으면 위의 값으로 시작) ──
   var began=false;
   function go(j){ if(began) return; began=true;
-    try{ if(j&&typeof j==='object'){ if(j.v) V=String(j.v); if(j.series&&typeof j.series==='object'){ for(var k in j.series){ if(Object.prototype.hasOwnProperty.call(j.series,k)&&/^[0-9a-z]{6,20}$/i.test(String(j.series[k]))) VS[k]=String(j.series[k]); } } if(!/^[0-9a-z]{6,20}$/i.test(V)) V='20261215g'; } }catch(e){}
+    try{ if(j&&typeof j==='object'){ if(j.v) V=String(j.v); if(j.series&&typeof j.series==='object'){ for(var k in j.series){ if(Object.prototype.hasOwnProperty.call(j.series,k)&&/^[0-9a-z]{6,20}$/i.test(String(j.series[k]))) VS[k]=String(j.series[k]); } } if(!/^[0-9a-z]{6,20}$/i.test(V)) V='20261215g';
+      if(j.ref&&/^[0-9a-f]{40}$/i.test(String(j.ref))) REF=String(j.ref).toLowerCase(); } }catch(e){}
     start(); }
   try{
     var tm=setTimeout(function(){ go(null); }, 2500);
