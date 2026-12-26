@@ -1552,9 +1552,9 @@
     window.S9_AI_GET_CTX = function(){
       try{
         var c = { series:'BMW 4\uc2dc\ub9ac\uc988' };
-        if(state.gen){ var g=genOf(state.gen); if(g) c.generation=(g.codes||'')+(g.year_label?(' ('+g.year_label+')'):''); }
+        if(state.gen){ var g=genOf(state.gen); if(g) c.generation=(g.codes||'')+(g.year_label?(' ('+g.year_label+')'):''); c.generation_key=state.gen; }   // [261226] 세대 키 — AI 재검색(형제 차종)용
         if(state.view==='detail' && state.vk && DATA.variants[state.vk]){
-          var v=DATA.variants[state.vk];
+          var v=DATA.variants[state.vk]; c.variant_key=state.vk;
           c.model='BMW '+s9Model(v.model_type||''); c.engine_code=v.engine_code||''; c.fuel=v.fuel||''; c.model_year=v.model_year||'';
           c.fluids=(v.fluids||[]).map(function(f){ return { system:f.system||'', name:f.fluid_name||'',
             spec:[f.spec,f.viscosity].filter(Boolean).join(' / '),
@@ -1761,6 +1761,14 @@
       }).join('<br>').replace(/(<br>)+(<span class="li">)/g,'<br>$2').replace(/(<\/span>)<br>(<span class="li">)/g,'$1$2');
     }
     function ctx(){ try{ return (window.S9_AI_GET_CTX && window.S9_AI_GET_CTX()) || {}; }catch(e){ return {}; } }
+    // [261226] 답변 등급 배지 — 서버(ai-search v17)가 coverage 로 알려줌: data=현재 차량 등록값 · sibling=형제 차종 준용 · est=AI 추정(미검증) · none=없음
+    function covBadge(d){
+      var cv=String(d&&d.coverage||''), f=(d&&d.found)||{};
+      var map={ data:['data','\u2713 S9 \ub4f1\ub85d\uac12'], sibling:['sib','\ud615\uc81c \ucc28\uc885 \ub4f1\ub85d\uac12 \u00b7 \uc900\uc6a9 \ucc38\uace0'], est:['est','AI \ucd94\uc815 \u00b7 \ubbf8\uac80\uc99d'], none:['none','\ub4f1\ub85d \ub370\uc774\ud130 \uc5c6\uc74c'] };
+      var m=map[cv]; if(!m) return '';
+      var parts=[]; if(f.vehicle) parts.push('\ud604\uc7ac \ucc28\ub7c9 '+f.vehicle+'\uac74'); if(f.siblings) parts.push('\ud615\uc81c \ucc28\uc885 '+f.siblings+'\uac74'); if(f.engine) parts.push('\uac19\uc740 \uc5d4\uc9c4 '+f.engine+'\uac74'); if(f.manuals) parts.push('\ub9e4\ub274\uc5bc '+f.manuals+'\uac74');
+      return '<div class="s9-ai-cov '+m[0]+'"><span class="s9-ai-cov-b">'+m[1]+'</span>'+(parts.length?'<span class="s9-ai-cov-f">'+esc(parts.join(' \u00b7 '))+'</span>':'')+'</div>';
+    }
     function laborMatches(c,q){
       var L=c._labor||[];
       var toks=String(q||'').toLowerCase().split(/[\s,./()]+/).filter(function(t){return t.length>=2;});
@@ -1845,7 +1853,7 @@
         var c=ctx();
         var payload={ token:S9_AI.token, series:S9_AI.series, question:q,
           history: hist.slice(-(S9_AI.maxHistory+1),-1),
-          context:{ series:c.series, generation:c.generation||'', model:c.model||'', engine_code:c.engine_code||'',
+          context:{ series:c.series, generation:c.generation||'', generation_key:c.generation_key||'', variant_key:c.variant_key||'', model:c.model||'', engine_code:c.engine_code||'',
             fuel:c.fuel||'', model_year:c.model_year||'', fluids:c.fluids||[], consumables:c.consumables||[],
             labor_matches: laborMatches(c,q) } };
         var res=await fetch(S9_AI.functionUrl,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
@@ -1853,7 +1861,8 @@
         tip.remove();
         if(res.status===401){ addMsg('err','\uc811\uadfc \uad8c\ud55c \uc624\ub958 \u2014 \ud68c\uc6d0 \uc804\uc6a9 \uae30\ub2a5\uc785\ub2c8\ub2e4. \uad00\ub9ac\uc790\uc5d0\uac8c \ubb38\uc758\ud558\uc138\uc694.'); hist.pop(); return; }
         if(!res.ok || !data || data.error || !data.answer){ throw new Error((data&&data.error)||('HTTP '+res.status)); }
-        addMsg('ai',fmt(data.answer));
+        addMsg('ai',covBadge(data)+fmt(data.answer));
+        window.S9_AI_LAST={ question:q, answer:data.answer, coverage:data.coverage||'', found:data.found||null, draft:data.draft||null, ctx:c, at:Date.now() };   // [261226] 2단계 '담당자에게 물어보기' 접수에 첨부할 마지막 답변
         hist.push({role:'assistant',content:data.answer});
         if(hist.length>S9_AI.maxHistory*2) hist=hist.slice(-S9_AI.maxHistory*2);
       }catch(err){

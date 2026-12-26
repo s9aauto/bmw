@@ -11,8 +11,8 @@
 (function(){
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
-  var V='20261226c';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
-  var VS={ '4series':'20261226c' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
+  var V='20261226d';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
+  var VS={ '4series':'20261226d' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
   var SERIES = [
     { key:'1series', n:'1', name:'1시리즈' },
     { key:'2series', n:'2', name:'2시리즈' },
