@@ -723,8 +723,7 @@
       return esc(nm)+(tag?'<span class="s9-opcode" title="'+esc(l.job_name_full||l.job_name||'')+'">'+esc(tag)+'</span>':''); }
     function s9LaborExtrasCell(v,l){
       var text=(l.job_category||'')+' '+(l.job_name||''); var k=S9_JOBKEY_BY_CAT[l.job_category||'']; var it=k?s9MethodFor(v,k):s9MethodByJob(v,text); var vids=s9VideosByJob(v,k,text);
-      var ref=it?(it.url||('structured:'+it.id)):''; var parts=(it&&it.doc&&it.doc.parts)||[];
-      var xb=s9ExtrasBtns((it?[it]:[]).concat(vids))+(parts.length?'<a class="s9-method" href="#" data-parts="'+esc(ref)+'">부품 '+parts.length+' \u25b8</a>':'');
+      var xb=s9ExtrasBtns((it?[it]:[]).concat(vids));   // [261226] 소모품 행에서는 '부품 n' 버튼을 빼고 작업방법·특이사항만 (부품은 작업방법 문서 안에서 봄)
       if(!xb) return '<span class="s9-buy-soon">준비중</span>';
       return '<div class="s9-mbtns s9-mb2">'+xb+'</div>';
     }
