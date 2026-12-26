@@ -1348,7 +1348,7 @@
       }
       if(key==='fluids'){
         if(!v.fluids.length) return nod('등록된 오일·용량 정보가 없습니다.');
-        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
+        return `<div class="s9-table-wrap"><table class="s9-fluids"><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
           v.fluids.map((f,fi)=>`<tr><td>${esc(f.system)}</td><td>${esc(f.fluid_name)||'-'}</td>
           <td>${[f.spec,f.viscosity].filter(Boolean).map(esc).join(' / ')||'-'}</td>
           <td>${f.capacity!=null?`<span class="s9-time">${esc(f.capacity)} ${esc(f.unit)||''}</span>`:'<span class="s9-muted">-</span>'}</td>

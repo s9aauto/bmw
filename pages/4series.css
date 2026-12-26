@@ -517,6 +517,7 @@
     /* [261226b] 오일·용량 비고: 2줄까지만 보이고 누르면 전체 (마우스 올리면 전체 문구) */
     #s9-bmw-4-series-page .s9-fnote-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;cursor:default}
     #s9-bmw-4-series-page .s9-fnote-t.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+    #s9-bmw-4-series-page table.s9-fluids th:nth-child(5){width:40%}   /* 비고 칸을 넉넉히 — 함축한 비고가 한 줄에 들어가게 */
     #s9-bmw-4-series-page .s9-fbrow td:first-child{color:#374151}
     #s9-bmw-4-series-page .s9-fbtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:#fff3cd;color:#8a6d2f;border:1px solid #efd9a4;font-size:10.5px;font-family:var(--med);vertical-align:middle;white-space:nowrap}
     #s9-bmw-4-series-page .s9-fbrow .s9-time{color:#8a6d2f}
