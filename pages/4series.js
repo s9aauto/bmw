@@ -316,7 +316,7 @@
     };
     const TABS = [
       {key:'spec',label:'기본제원'},{key:'issues',label:'트러블노트'},{key:'consumables',label:'소모품'},
-      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'status',label:'데이터 현황·내 요청'},{key:'cleaning',label:'클리닝'}
+      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'cleaning',label:'클리닝'},{key:'status',label:'데이터 현황·내 요청'}
     ];   // [261226d] 작업영상 탭은 영상이 있는 차종에서만 보임(hide0) · '데이터 현황·내 요청' 탭 추가
     const root = document.getElementById('s9-bmw-4-series-page');
     const S9_VEHICLE_SELECT_URL = "https://s9a.co.kr/bmw_select";
@@ -599,6 +599,7 @@
       if((x=c('[data-aisum-pick]'))){ e.preventDefault(); s9SumGo(x.getAttribute('data-pn'), x.getAttribute('data-ph')); return; }   // [261226c] AI 요약 추천 행으로 이동
       if(c('[data-aisum-ask]')){ e.preventDefault(); s9AskAiAboutLabor(); return; }
       if(c('[data-st-reload]')){ e.preventDefault(); var sv=DATA.variants[state.vk]; if(sv) s9StatusLoad(sv,true); return; }   // [261226d]
+      if(c('[data-contrib-send]')){ e.preventDefault(); var cv=DATA.variants[state.vk]; if(cv) s9ContribSend(cv); return; }   // [261227] 직접 등록 제안
       if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
       if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
       if(c('[data-s9-logout]')){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
@@ -1166,11 +1167,11 @@
     function s9VideoFilter(q){ q=s9Norm(q); root.querySelectorAll('.s9-vpanel .s9-vcard').forEach(function(c){ c.classList.toggle('s9-hide', !!q && (c.getAttribute('data-q')||'').indexOf(q)<0); }); }
     function s9VideoBadge(v){ var n=s9VideoItems(v).length; var tb=root.querySelector('.s9-tab[data-t="videos"]');
       if(!tb){ if(!n) return;   // [261226d] 영상이 뒤늦게 확인되면 숨겨 두었던 탭·패널을 '데이터 현황' 앞에 끼워 넣음
-        var anchor=root.querySelector('.s9-tab[data-t="status"]'), tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return;
+        var anchor=root.querySelector('.s9-tab[data-t="cleaning"]'), tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return;
         tb=document.createElement('button'); tb.className='s9-tab'+(s9TabLock('videos',v)?' s9-tab-lock':''); tb.setAttribute('data-t','videos'); tb.innerHTML='작업영상';
         if(anchor) tabs.insertBefore(tb,anchor); else tabs.appendChild(tb);
         var pn=document.createElement('div'); pn.className='s9-panel'; pn.setAttribute('data-p','videos'); pn.innerHTML=panelHTML('videos',v);
-        var ap=panels.querySelector('.s9-panel[data-p="status"]'); if(ap) panels.insertBefore(pn,ap); else panels.appendChild(pn);
+        var ap=panels.querySelector('.s9-panel[data-p="cleaning"]'); if(ap) panels.insertBefore(pn,ap); else panels.appendChild(pn);
         tb.onclick=function(){ state.tab='videos'; tabs.querySelectorAll('.s9-tab').forEach(function(x){ x.classList.toggle('on',x.dataset.t===state.tab); }); panels.querySelectorAll('.s9-panel').forEach(function(x){ x.classList.toggle('on',x.dataset.p===state.tab); }); bindPN(); };
       }
       if(s9TabLock('videos',v)) return; var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
@@ -1189,6 +1190,20 @@
         .then(function(x){ if(x.ok&&x.d&&!x.d.error) S9_ST[g]={state:'ok',data:x.d,at:Date.now()}; else S9_ST[g]={state:'err',err:(x.st===401?'접근 권한이 없습니다 (회원 토큰 확인)':(x.d&&x.d.error)||('오류 '+x.st)),at:Date.now()}; s9StatusRender(v); })
         .catch(function(){ S9_ST[g]={state:'err',err:'현황을 불러오지 못했습니다',at:Date.now()}; s9StatusRender(v); }); }
     function s9StatusRender(v){ root.querySelectorAll('[data-stpanel]').forEach(function(p){ p.innerHTML=s9StatusPanelHTML(v); }); }
+    function s9ContribSend(v){
+      var f=root.querySelector('#s9ContribForm'); if(!f||!v) return; var msg=f.querySelector('[data-contrib-msg]'), btn=f.querySelector('[data-contrib-send]');
+      var work=(f.work.value||'').trim(), hours=parseFloat(f.hours.value), hk=f.hk.value, src=f.src.value, memo=(f.memo.value||'').trim();
+      function say(t,bad){ if(msg){ msg.textContent=t; msg.classList.toggle('bad',!!bad); } }
+      if(work.length<2){ say('작업명을 2자 이상 적어 주세요.',true); f.work.focus(); return; }
+      if(!(hours>0&&hours<=60)){ say('시간은 0.1~60 사이(h)로 적어 주세요.',true); f.hours.focus(); return; }
+      if(src==='other'&&memo.length<5){ say("근거가 '기타'이면 메모에 출처나 상황을 적어 주세요.",true); f.memo.focus(); return; }
+      if(btn){ btn.disabled=true; btn.textContent='보내는 중…'; } say('');
+      fetch(S9_STATUS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'contribute',token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,variant_key:v.variant_key,model_label:s9FbCarLabel(v),engine_code:v.engine_code||'',work_name:work,hours:hours,hours_kind:hk,source:src,memo:memo})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+        .then(function(x){ if(x.ok&&x.d&&x.d.ok){ say(x.d.message||'접수됐어요.'); setTimeout(function(){ s9StatusLoad(v,true); },900); }
+          else { say((x.d&&x.d.error)||'접수하지 못했습니다.',true); if(btn){ btn.disabled=false; btn.textContent='제안 보내기'; } } })
+        .catch(function(){ say('접수하지 못했습니다. 잠시 후 다시 시도해 주세요.',true); if(btn){ btn.disabled=false; btn.textContent='제안 보내기'; } });
+    }
     function s9StatusPanelHTML(v){
       var st=S9_ST[v.generation_key]||{state:'idle'};
       if(st.state==='idle'||st.state==='loading') return '<div class="s9-st-empty"><span class="s9-aisum-dot"></span>데이터 현황을 불러오는 중…</div>';
@@ -1212,16 +1227,32 @@
       else h+='<ul class="s9-st-list">'+sib.map(function(x){ return '<li><span class="s9-st-pri p'+(+x.priority||3)+'">'+(+x.priority||3)+'순위</span><b>'+esc(s9StLabel(x.series))+' '+esc(x.codes||x.sibling_key)+'</b>'+(x.year_label?'<span class="s9-muted">'+esc(x.year_label)+'</span>':'')+'<span>· 고장수리 '+(+x.rows||0).toLocaleString()+'행</span>'+(x.note?'<span class="s9-muted">— '+esc(x.note)+'</span>':'')+'</li>'; }).join('')+'</ul>';
       var rq=d.requests||{}, gp=d.gaps||{};
       h+='<div class="s9-st-h"><b>이 세대에 접수된 데이터 요청</b></div>';
-      h+='<div class="s9-st-req"><span class="s9-st-b new">접수 '+(+rq.new||0)+'</span><span class="s9-st-b mid">담당자 확인 중 '+(+rq.exported||0)+'</span><span class="s9-st-b ok">등록 완료 '+(+rq.registered||0)+'</span><span class="s9-st-b off">검색 공백 '+(+gp.total||0)+'개 검색어</span></div>';
+      h+='<div class="s9-st-req"><span class="s9-st-b new">접수 '+(+rq.new||0)+'</span><span class="s9-st-b mid">담당자 확인 중 '+(+rq.exported||0)+'</span><span class="s9-st-b ok">등록 완료 '+(+rq.registered||0)+'</span><span class="s9-st-b off">검색 공백 '+(+gp.total||0)+'개 검색어</span>'+((+rq.member||0)?'<span class="s9-st-b mem">회원 제안 '+(+rq.member)+(+rq.member_registered?' · 등록 '+(+rq.member_registered):'')+'</span>':'')+'</div>';
       h+='<div class="s9-st-note">AI 질문과 결과 0건 검색은 매일 아침 담당자 리포트로 나가고, 담당자가 매뉴얼·실측으로 확인한 값만 이 차량 표에 등록됩니다. 등록되면 고장수리 검색과 AI 답변에 바로 반영됩니다.</div>';
       var rc=d.recent||[];
       if(rc.length){ h+='<div class="s9-st-h"><b>최근 30일 등록·갱신</b></div><ul class="s9-st-list">'+rc.map(function(r){ return '<li><b>'+esc(r.name)+'</b><span class="s9-time">'+(r.s9_hours!=null?esc(r.s9_hours)+'h 실측':(r.hours!=null?esc(r.hours)+'h':''))+'</span>'+(r.d?'<span class="s9-muted">'+esc(s9StDate(r.d))+'</span>':'')+'</li>'; }).join('')+'</ul>'; }
-      h+='<div class="s9-st-h"><b>내 질문·검색 기록</b><span>최근 30건 · 모든 차종</span></div>';
+      // [261227] 회원 직접 등록 제안 — 검수 후 등록되면 열람권 1건 (DB 트리거)
+      h+='<div class="s9-st-h"><b>작업시간 직접 등록 제안</b><span>알고 있는 작업시간을 보내 주세요 · 검수 후 등록되면 <b>열람권 1건</b>이 추가됩니다</span></div>';
       if(d.mine_locked) h+=s9SubLockHTML('mine');
-      else { var m=d.mine||{}, qs=m.questions||[], gs=m.gaps||[];
-        if(!qs.length&&!gs.length) h+='<div class="s9-st-note">아직 기록이 없습니다. 고장수리 검색 결과가 없거나 AI에게 질문하면 여기에 쌓이고, 처리 상태가 표시됩니다.</div>';
-        else { h+='<div class="s9-table-wrap"><table class="s9-st-tbl"><thead><tr><th>날짜</th><th>차종</th><th>질문 · 검색어</th><th>AI 정리</th><th>상태</th></tr></thead><tbody>';
-          qs.forEach(function(q){ var b=s9StStatus(q); h+='<tr><td>'+esc(s9StDate(q.asked_at))+'</td><td>'+esc(q.model_label||q.generation_key||'')+'</td><td>'+esc(q.question||'')+'</td><td>'+esc(q.work_name||s9StCoverage(q.coverage))+(q.estimate_min_h!=null?'<span class="s9-muted"> · '+esc(q.estimate_min_h)+'~'+esc(q.estimate_max_h)+'h 추정</span>':'')+'</td><td><span class="s9-st-b '+b[1]+'">'+b[0]+'</span></td></tr>'; });
+      else { var mm=d.mine||{}; var used=+mm.contribs_today||0, lim=+d.contrib_day_limit||10;
+        h+='<form class="s9-ctb" id="s9ContribForm" onsubmit="return false">'
+          +'<div class="s9-ctb-car">대상 차량 <b>'+esc(s9FbCarLabel(v))+'</b>'+(gen.year_label?' <span class="s9-muted">'+esc(gen.year_label)+'</span>':'')+'</div>'
+          +'<div class="s9-ctb-row"><label>작업명<input name="work" type="text" maxlength="120" placeholder="예: 엔진 우측 마운트 교환" autocomplete="off"></label>'
+          +'<label class="s9-ctb-h">시간(h)<input name="hours" type="number" step="0.1" min="0.1" max="60" inputmode="decimal" placeholder="2.5"></label>'
+          +'<label>구분<select name="hk"><option value="std">표준시간(매뉴얼·가이드)</option><option value="measured">실측시간(직접 작업)</option></select></label>'
+          +'<label>근거<select name="src"><option value="manual">공식 매뉴얼(ISTA·KSD 등)</option><option value="measured">현장 실측</option><option value="guide">공임 가이드·견적 경험</option><option value="other">기타(메모 필수)</option></select></label></div>'
+          +'<div class="s9-ctb-row"><label class="s9-ctb-memo">메모 · 조건<input name="memo" type="text" maxlength="300" placeholder="예: xDrive 포함 · 서브프레임 내림 · ISTA 11 12 040 기준" autocomplete="off"></label>'
+          +'<button type="button" class="s9-ctb-send" data-contrib-send="1"'+(used>=lim?' disabled':'')+'>제안 보내기</button></div>'
+          +'<div class="s9-ctb-foot"><span>오늘 '+used+'/'+lim+'건 · 중복·무관한 제안은 등록되지 않고 보상도 없습니다'+(d.member?'':' · 열람권 보상은 로그인 회원에게 지급됩니다')+'</span><span class="s9-ctb-msg" data-contrib-msg></span></div>'
+          +'</form>'; }
+      if(!d.mine_locked){ var m=d.mine||{}, qs=m.questions||[], gs=m.gaps||[];
+        h+='<div class="s9-st-h"><b>내 질문·제안·검색 기록</b><span>최근 30건 · 모든 차종'+(+m.rewards?' · 기여 보상 '+(+m.rewards)+'건':'')+'</span></div>';
+        if(!qs.length&&!gs.length) h+='<div class="s9-st-note">아직 기록이 없습니다. 고장수리 검색 결과가 없거나 AI에게 질문하거나 위에서 제안을 보내면 여기에 쌓이고, 처리 상태가 표시됩니다.</div>';
+        else { h+='<div class="s9-table-wrap"><table class="s9-st-tbl"><thead><tr><th>날짜</th><th>차종</th><th>질문 · 제안 · 검색어</th><th>정리</th><th>상태</th></tr></thead><tbody>';
+          qs.forEach(function(q){ var b=s9StStatus(q); var isM=q.kind==='member';
+            h+='<tr'+(isM?' class="s9-st-mem"':'')+'><td>'+esc(s9StDate(q.asked_at))+'</td><td>'+esc(q.model_label||q.generation_key||'')+'</td><td>'+(isM?'<span class="s9-st-tag">직접 제안</span>':'')+esc(isM?(q.work_name||q.question||''):(q.question||''))+(isM&&q.basis?'<div class="s9-muted s9-st-sub">'+esc(String(q.basis).replace(/^회원 제안 · /,''))+'</div>':'')+'</td>'
+              +'<td>'+(isM?(q.estimate_min_h!=null?'<b>'+esc(q.estimate_min_h)+'h</b>':''):esc(q.work_name||s9StCoverage(q.coverage))+(q.estimate_min_h!=null?'<span class="s9-muted"> · '+esc(q.estimate_min_h)+'~'+esc(q.estimate_max_h)+'h 추정</span>':''))+'</td>'
+              +'<td><span class="s9-st-b '+b[1]+'">'+b[0]+'</span>'+(q.rewarded_at?'<span class="s9-st-b rew">열람권 +1</span>':'')+'</td></tr>'; });
           gs.forEach(function(g){ h+='<tr><td>'+esc(s9StDate(g.day))+'</td><td>'+esc(s9StLabel(g.series))+' '+esc(String(g.generation_key||'').replace(/^bmw_[a-z0-9]+_/,'').toUpperCase())+'</td><td>'+esc(g.q||'')+'</td><td><span class="s9-muted">검색 결과 0건</span></td><td><span class="s9-st-b off">리포트 대상</span></td></tr>'; });
           h+='</tbody></table></div>'; } }
       h+='</div>'; return h;
@@ -1507,7 +1538,7 @@
       const v=DATA.variants[state.vk];
       const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,status:'',cleaning:v.cleaning.length};
       const TABS_ON=TABS.filter(t=>!t.hide0||counts[t.key]>0);   // [261226d] 작업영상은 영상이 있을 때만
-      if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='status';
+      if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='labor';
       $('s9Bar').innerHTML = [`<b>BMW ${esc(s9Model(v.model_type))}</b>`, esc(v.engine_code), (FUELKR[v.fuel]||esc(v.fuel))].filter(Boolean).join(' · ');
       $('s9Tabs').innerHTML = TABS_ON.map(t=>{ const L = t.key==='issues'?'':s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠 (트러블노트는 제목·증상이 공개라 건수)
         return `<button class="s9-tab ${state.tab===t.key?'on':''}${L?' s9-tab-lock':''}" data-t="${t.key}">${t.label}${(L==='sub'||L==='over')?'<span class="c s9-lockc">\uD83D\uDD12</span>':L?'':(counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:'')}</button>`; }).join('');
