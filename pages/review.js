@@ -1,9 +1,10 @@
-/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-27 · 20261227b)
+/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-28 · 20261228a)
    아임웹 코드 위젯: <section id="s9-review"></section> + review-loader.js (버전표 key=review → 이 파일과 review.css 를 커밋 고정 주소로 받음)
    · 회원이 제안한 작업시간·AI 어시스턴트 질문 중 등록값이 없던 것을 카드로 보여 주고, 검수 직원이 [등록]/[불필요]/[보류]로 처리
    · 로그인: S9 회원 로그인(4series 페이지와 같은 계정·같은 저장 키) → 서버(review 함수)가 직원(role staff/admin)인지 확인
    · 등록을 누르면 그 자리에서 고장수리 작업시간 표에 들어가고, 회원 제안이면 제안자에게 열람권 1건이 지급됨(체크 해제 시 지급 안 함)
-   · 바로가기: /s9team?review=<질문번호>  또는 #review-<질문번호> → 그 카드로 이동·강조 */
+   · 바로가기: /s9review?review=<질문번호> (또는 #review-<번호>) → 그 카드로 이동·강조 · ?tab=changes → 변경요청 탭 · ?change=<번호> → 그 변경요청 카드
+   · [20261228a] 작업시간 변경요청 승인(/worklog_admin, labor-request 함수)을 '변경요청' 탭으로 흡수 — 승인 즉시 적용 로직은 서버 그대로, 인증만 직원 로그인으로 */
 (function(){
   'use strict';
   var ID='s9-review';
@@ -11,6 +12,7 @@
   if(!root){ root=document.createElement('section'); root.id=ID; var cs0=document.currentScript; (cs0&&cs0.parentNode?cs0.parentNode:document.body).insertBefore(root, cs0||null); }
   root.classList.add('s9-rv');
   var API='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/review';
+  var LR='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-request';   // 작업시간 변경요청(정비사·회원 제출) — list/approve/reject 를 직원 세션으로
   var BMW_PAGE='/bmw_select';
 
   // ── S9 회원 로그인 (4series 페이지의 S9Member 와 같은 계정·저장 키 — 둘 중 먼저 뜬 쪽을 씀) ──
@@ -47,8 +49,10 @@
   var M=window.S9Member;
 
   // ── 상태 ──
-  var S={ view:'loading', staff:null, data:null, tab:'pending', filter:'all', done:null, msg:'', busy:{}, results:{}, open:{}, focus:0 };
-  (function(){ try{ var q=new URLSearchParams(location.search); var v=q.get('review')||(location.hash.match(/^#review-(\d+)/)||[])[1]; S.focus=parseInt(v,10)||0; }catch(e){} })();
+  var S={ view:'loading', staff:null, data:null, tab:'pending', filter:'all', done:null, msg:'', busy:{}, results:{}, open:{}, focus:0,
+          changes:null, cresults:{}, changesDone:null, focusChange:0 };
+  (function(){ try{ var q=new URLSearchParams(location.search); var v=q.get('review')||(location.hash.match(/^#review-(\d+)/)||[])[1]; S.focus=parseInt(v,10)||0;
+    var c=q.get('change')||(location.hash.match(/^#change-(\d+)/)||[])[1]; S.focusChange=parseInt(c,10)||0; if(S.focusChange||q.get('tab')==='changes') S.tab='changes'; if(q.get('tab')==='done') S.tab='done'; }catch(e){} })();
 
   var CATS=['11 엔진','12 엔진 일렉트릭','13 연료공급 및 제어','16 연료공급','17 냉각','18 배기시스템','21 클러치','23 수동변속기','24 자동변속기','26 추진축','31 앞차축','32 조향장치','33 뒤차축','34 브레이크','36 휠/타이어','37 서스펜션','41 차체','51 차체 장비','52 시트','54 슬라이딩 루프','61 자동차 전기','63 라이트','64 히터/에어컨','65 오디오·내비게이션','66 운전자보조','67 전기식 구동장치','84 통신 시스템','99 회원문의 등록'];
   var GRADES=['표준(공식)','실측','견적 경험','회원 제안','기타'];
@@ -63,6 +67,16 @@
     var body=Object.assign({action:action, session:t}, payload||{});
     try{
       var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      var d=null; try{ d=await res.json(); }catch(e){}
+      return {ok:res.ok, status:res.status, data:d||{}};
+    }catch(e){ return {ok:false, status:0, data:{error:'network', message:'서버에 연결하지 못했어요.'}}; }
+  }
+
+  async function apiLR(action, payload){
+    var t=await M.token();
+    if(!t) return {ok:false, status:401, data:{error:'no_session'}};
+    try{
+      var res=await fetch(LR,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action, session:t}, payload||{}))});
       var d=null; try{ d=await res.json(); }catch(e){}
       return {ok:res.ok, status:res.status, data:d||{}};
     }catch(e){ return {ok:false, status:0, data:{error:'network', message:'서버에 연결하지 못했어요.'}}; }
@@ -88,11 +102,22 @@
     if(r.status===403){ S.view='notstaff'; render(); return; }
     if(!r.ok){ S.msg=(r.data&&(r.data.message||r.data.error))||'목록을 불러오지 못했어요.'; render(); return; }
     S.msg=''; S.data=r.data; S.staff=r.data.staff||S.staff; render(); focusCard();
+    loadChanges();
+  }
+  async function loadChanges(){
+    var r=await apiLR('list',{status:'pending'});
+    S.changes=r.ok?(r.data.items||[]):[]; if(!r.ok&&r.status!==401) S.cmsg='변경요청 목록을 불러오지 못했어요.'; else S.cmsg='';
+    render(); focusChangeCard();
+  }
+  function focusChangeCard(){
+    if(!S.focusChange) return; var id=S.focusChange; S.focusChange=0;
+    setTimeout(function(){ var el=root.querySelector('.s9-rv-card[data-cid="'+id+'"]'); if(!el) return; el.classList.add('s9-rv-focus'); try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); } }, 50);
   }
   async function loadDone(){
     S.doneLoading=true; render();
-    var r=await api('done'); S.doneLoading=false;
-    S.done=r.ok?(r.data.done||[]):[]; if(!r.ok) S.msg='처리 기록을 불러오지 못했어요.'; render();
+    var rs=await Promise.all([api('done'), apiLR('list',{status:'done', limit:100})]); S.doneLoading=false;
+    S.done=rs[0].ok?(rs[0].data.done||[]):[]; S.changesDone=rs[1].ok?(rs[1].data.items||[]):[];
+    if(!rs[0].ok) S.msg='처리 기록을 불러오지 못했어요.'; render();
   }
   function focusCard(){
     if(!S.focus) return; var id=S.focus; S.focus=0;
@@ -146,12 +171,15 @@
       +'<header class="s9-rv-top"><div class="s9-rv-brand"><span class="s9-rv-logo">S9</span><b>데이터 검수함</b><span class="s9-rv-sub">회원 제안·AI 질문 → 작업시간 등록</span></div>'
       +'<div class="s9-rv-me"><span class="s9-rv-who">'+who+'</span><button type="button" class="s9-rv-ib" data-act="reload" title="새로고침">↻</button><button type="button" class="s9-rv-ib" data-act="logout" title="로그아웃">⎋</button></div></header>'
       +'<div class="s9-rv-counts">'
-      +tile(c.pending||0,'대기','all')+tile(c.member||0,'회원 제안','member')+tile(c.held||0,'보류','held')+'<button type="button" class="s9-rv-tile'+(S.tab==='done'?' on':'')+'" data-act="tab" data-tab="done"><b>'+(c.done30||0)+'</b><span>30일 처리</span></button>'
+      +tile(c.pending||0,'요청 대기','all')+tile(c.member||0,'회원 제안','member')
+      +'<button type="button" class="s9-rv-tile'+(S.tab==='changes'?' on':'')+'" data-act="tab" data-tab="changes"><b>'+(S.changes?S.changes.length:'·')+'</b><span>변경요청</span></button>'
+      +'<button type="button" class="s9-rv-tile'+(S.tab==='done'?' on':'')+'" data-act="tab" data-tab="done"><b>'+(c.done30||0)+'</b><span>30일 처리</span></button>'
       +'</div>'
       +(S.msg?'<div class="s9-rv-msg">'+esc(S.msg)+'</div>':'');
     if(S.tab==='done') h+=doneHTML();
+    else if(S.tab==='changes') h+=changesHTML();
     else h+=pendingHTML();
-    h+='<footer class="s9-rv-foot">'+(d.at?'기준 '+esc(d.at)+' · ':'')+'등록하면 즉시 정비제원 페이지의 고장수리 작업시간에 반영되고, 회원 제안은 제안자에게 열람권 1건이 지급됩니다(같은 차량·작업은 한 번만 · 30일 30건). 틀린 제안은 <b>불필요</b>로.</footer></div>';
+    h+='<footer class="s9-rv-foot">'+(d.at?'기준 '+esc(d.at)+' · ':'')+'등록·승인하면 즉시 정비제원 페이지에 반영됩니다. 회원 제안은 제안자에게 열람권 1건이 지급되고(같은 차량·작업은 한 번만 · 30일 30건), 틀린 제안은 <b>불필요</b>로. 변경요청은 정비사가 작업시간 기록 화면에서 보낸 "현재 → 제안" 값이며 <b>승인</b>하면 해당 차종 행에 바로 적용됩니다.</footer></div>';
     return h;
   }
   function tile(n,label,filter){ var on=S.tab==='pending'&&S.filter===filter; return '<button type="button" class="s9-rv-tile'+(on?' on':'')+'" data-act="filter" data-filter="'+filter+'"><b>'+n+'</b><span>'+label+'</span></button>'; }
@@ -163,8 +191,10 @@
     var shown=list.filter(function(x){ var held=!!x.hold; if(f==='member') return (x.n_member|0)>0; if(f==='held') return held; if(f==='ai') return !((x.n_member|0)>0); return true; });
     // 보류는 뒤로
     shown=shown.slice().sort(function(a,b){ return (a.hold?1:0)-(b.hold?1:0); });
-    if(!shown.length) return '<div class="s9-rv-empty">'+(f==='all'?'대기 중인 요청이 없어요. 👍':'이 조건에 맞는 요청이 없어요.')+'</div>';
-    return '<div class="s9-rv-list">'+shown.map(cardHTML).join('')+'</div>';
+    var held=list.filter(function(x){ return !!x.hold; }).length;
+    var chips='<div class="s9-rv-chips">'+[['all','전체 '+list.length],['member','회원 제안'],['ai','AI 질문'],['held','보류 '+held]].map(function(x){ return '<button type="button" class="s9-rv-chip'+(f===x[0]?' on':'')+'" data-act="filter" data-filter="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    if(!shown.length) return chips+'<div class="s9-rv-empty">'+(f==='all'?'대기 중인 요청이 없어요. 👍':'이 조건에 맞는 요청이 없어요.')+'</div>';
+    return chips+'<div class="s9-rv-list">'+shown.map(cardHTML).join('')+'</div>';
   }
 
   function vehicleLine(c){
@@ -245,14 +275,61 @@
       +'<div class="s9-rv-car"><b>'+esc(V.model)+'</b> <span class="s9-rv-gen">'+esc(V.gen)+'</span> · '+esc(c.work_name||'')+'</div>'
       +'<div class="s9-rv-res">'+esc(res.text)+'</div></article>';
   }
+  // ── 변경요청(labor_change_requests) 카드 ──
+  function evCls(e){ return e==='너무 김'?'long':e==='너무 짧음'?'short':'ok'; }
+  function dstr(iso){ if(!iso) return ''; var d=new Date(iso); if(isNaN(d)) return String(iso).slice(0,16); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  function fmtH(v){ if(v==null||v==='') return '-'; var n=Number(v); if(!isFinite(n)) return String(v); return (Math.round(n*10)/10).toString()+'h'; }
+  function changesHTML(){
+    if(S.changes==null) return '<div class="s9-rv-empty">불러오는 중...</div>';
+    var L=S.changes; var h=S.cmsg?'<div class="s9-rv-msg">'+esc(S.cmsg)+'</div>':'';
+    if(!L.length) return h+'<div class="s9-rv-empty">대기 중인 작업시간 변경요청이 없어요. 👍</div>';
+    return h+'<div class="s9-rv-list">'+L.map(changeCardHTML).join('')+'</div>';
+  }
+  function changeCardHTML(r){
+    var res=S.cresults[r.id];
+    var head='<div class="s9-rv-ch"><span class="s9-rv-b chg">변경요청</span>'+(r.evaluation?'<span class="s9-rv-ev '+evCls(r.evaluation)+'">'+esc(r.evaluation)+'</span>':'')+'<span class="s9-rv-ids">#'+esc(r.id)+'</span><span class="s9-rv-when">'+esc(dstr(r.created_at))+'</span></div>'
+      +'<div class="s9-rv-car"><b>'+esc(r.model||'-')+'</b>'+(r.generation_key?' <span class="s9-rv-yrs">'+esc(r.generation_key)+'</span>':'')+'</div>'
+      +'<div class="s9-rv-car2">'+(r.category?'<span>구분 '+esc(r.category)+'</span>':'')+(r.series?'<span>'+esc(r.series)+'</span>':'')+'</div>'
+      +'<div class="s9-rv-work"><span class="s9-rv-work-t">'+esc(r.work_name||'')+'</span><span class="s9-rv-time">'+(r.proposed_hours!=null?'<s>'+esc(fmtH(r.current_hours))+'</s> → <b>'+esc(fmtH(r.proposed_hours))+'</b>':'현재 '+esc(fmtH(r.current_hours))+' <small>(제안 시간 없음)</small>')+'</span></div>'
+      +(r.comment?'<div class="s9-rv-cmt">'+esc(r.comment)+'</div>':'');
+    if(res) return '<article class="s9-rv-card s9-rv-done '+res.kind+'" data-cid="'+esc(r.id)+'">'+head+'<div class="s9-rv-res">'+esc(res.text)+'</div></article>';
+    var canApprove=r.proposed_hours!=null;
+    return '<article class="s9-rv-card is-chg" data-cid="'+esc(r.id)+'" id="change-'+esc(r.id)+'">'+head
+      +'<div class="s9-rv-form"><div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-acts"><button type="button" class="s9-rv-btn s9-rv-pri" data-act="capprove"'+(canApprove?'':' disabled title="제안 시간이 없어 자동 적용할 수 없어요 — 거절하거나 요청 탭에서 직접 등록"')+'>승인 — 즉시 적용</button>'
+      +'<button type="button" class="s9-rv-btn s9-rv-warn" data-act="crejectopen">거절</button></div>'
+      +'<div class="s9-rv-holdbox" hidden><input type="text" name="reject_memo" maxlength="200" placeholder="거절 이유 (선택)"><button type="button" class="s9-rv-btn s9-rv-sm s9-rv-warn" data-act="creject">거절 확정</button></div>'
+      +'<div class="s9-rv-q-b" style="margin-top:8px">승인하면 요청 차종의 같은 작업명·같은 현재시간 행만 제안 시간으로 바뀝니다(클리닝 → 고장수리 → 매뉴얼 → 소모품 순으로 찾음). 맞는 행이 없으면 적용되지 않고 알려 드려요.</div>'
+      +'</div></article>';
+  }
+  async function doChange(cardEl, act, btn){
+    var id=cardEl.getAttribute('data-cid'); var fm=cardEl.querySelector('.s9-rv-form'); var er=fm&&fm.querySelector('.s9-rv-err'); if(er) er.textContent='';
+    if(act==='approve' && btn.getAttribute('data-armed')!=='1'){
+      btn.setAttribute('data-armed','1'); var old=btn.textContent; btn.textContent='확인: 승인하고 바로 적용'; btn.classList.add('s9-rv-armed');
+      setTimeout(function(){ if(root.contains(btn)){ btn.removeAttribute('data-armed'); btn.textContent=old; btn.classList.remove('s9-rv-armed'); } }, 5000); return;
+    }
+    var memo=''; if(act==='reject'){ var mi=cardEl.querySelector('[name=reject_memo]'); memo=mi?mi.value.trim():''; }
+    fm.querySelectorAll('button').forEach(function(b){ b.disabled=true; });
+    var r=await apiLR(act, {id:Number(id), memo:memo});
+    if(!r.ok){ fm.querySelectorAll('button').forEach(function(b){ b.disabled=false; }); if(er) er.textContent=(r.data&&(r.data.error||r.data.message))||'처리하지 못했어요.'; if(btn){ btn.removeAttribute('data-armed'); btn.classList.remove('s9-rv-armed'); btn.textContent=act==='approve'?'승인 — 즉시 적용':'거절'; } return; }
+    S.cresults[id]={kind:act==='approve'?'ok':'skip', text:act==='approve'?('승인 완료 · '+(r.data.note||((r.data.applied||0)+'행 적용'))+' · 정비제원 페이지에 바로 반영됐어요.'):('거절 처리했어요'+(memo?' — '+memo:'')+'.')};
+    render();   // 처리한 항목은 결과 카드로 남고, 새로고침하면 목록에서 빠짐
+  }
+  function changesDoneHTML(){
+    var L=S.changesDone||[]; if(!L.length) return '';
+    return '<h4 class="s9-rv-h4">변경요청 처리 기록</h4><table class="s9-rv-tbl"><thead><tr><th>처리</th><th>차종 · 작업</th><th>결과</th><th>처리자</th></tr></thead><tbody>'+L.map(function(x){
+      var st=x.status==='approved'?'<span class="s9-rv-b ok">승인</span>':'<span class="s9-rv-b skip">거절</span>';
+      return '<tr><td><div>'+esc(dstr(x.decided_at||x.created_at))+'</div></td><td><div><b>'+esc(x.model||'-')+'</b> · '+esc(x.work_name||'')+'</div><div class="s9-rv-q-b">'+esc(fmtH(x.current_hours))+' → '+esc(fmtH(x.proposed_hours))+(x.evaluation?' · '+esc(x.evaluation):'')+'</div></td><td>'+st+'<div class="s9-rv-q-b">'+esc(x.apply_note||'')+'</div></td><td class="s9-rv-by">'+esc(String(x.decided_by||'').split('@')[0])+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
   function doneHTML(){
     if(S.doneLoading) return '<div class="s9-rv-empty">불러오는 중...</div>';
-    var L=S.done||[]; if(!L.length) return '<div class="s9-rv-empty">최근 90일 처리 기록이 없어요.</div>';
-    return '<table class="s9-rv-tbl"><thead><tr><th>처리</th><th>차종 · 작업</th><th>결과</th><th>처리자</th></tr></thead><tbody>'+L.map(function(x){
+    var L=S.done||[]; if(!L.length) return changesDoneHTML()+'<div class="s9-rv-empty">최근 90일 요청 처리 기록이 없어요.</div>';
+    return '<h4 class="s9-rv-h4">요청 처리 기록</h4><table class="s9-rv-tbl"><thead><tr><th>처리</th><th>차종 · 작업</th><th>결과</th><th>처리자</th></tr></thead><tbody>'+L.map(function(x){
       var st=x.status==='registered'?'<span class="s9-rv-b ok">등록</span>':'<span class="s9-rv-b skip">불필요</span>';
       var rw=x.kind==='member'?(x.rewarded?'<span class="s9-rv-b rew">열람권 +1</span>':'<span class="s9-rv-b mem">회원 제안</span>'):'';
       return '<tr><td><div>'+esc(x.at||'')+'</div></td><td><div><b>'+esc((x.model_label||'').replace(/\s*\(.*\)\s*$/,''))+'</b> · '+esc(x.work_name||x.question||'')+'</div><div class="s9-rv-q-b">'+esc(x.question||'')+'</div></td><td>'+st+' '+rw+'<div class="s9-rv-q-b">'+esc(x.note||'')+'</div></td><td class="s9-rv-by">'+esc((x.by||'').split('@')[0])+'</td></tr>';
-    }).join('')+'</tbody></table>';
+    }).join('')+'</tbody></table>'+changesDoneHTML();
   }
 
   // ── 동작 ──
@@ -268,8 +345,11 @@
     var act=t.getAttribute('data-act');
     if(act==='logout'){ e.preventDefault(); await M.logout(); S.staff=null; S.data=null; S.results={}; S.view='login'; render(); return; }
     if(act==='retry'){ boot(true); return; }
-    if(act==='reload'){ S.results={}; loadList(); return; }
-    if(act==='tab'){ S.tab=t.getAttribute('data-tab'); render(); if(S.tab==='done') loadDone(); return; }
+    if(act==='reload'){ S.results={}; S.cresults={}; S.changes=null; loadList(); return; }
+    if(act==='tab'){ S.tab=t.getAttribute('data-tab'); render(); if(S.tab==='done') loadDone(); if(S.tab==='changes'&&S.changes==null) loadChanges(); return; }
+    if(act==='capprove'){ await doChange(card(t),'approve',t); return; }
+    if(act==='crejectopen'){ var rb=card(t).querySelector('.s9-rv-holdbox'); if(rb){ rb.hidden=!rb.hidden; if(!rb.hidden) rb.querySelector('input').focus(); } return; }
+    if(act==='creject'){ await doChange(card(t),'reject',t); return; }
     if(act==='filter'){ S.tab='pending'; S.filter=t.getAttribute('data-filter')||'all'; render(); return; }
     if(act==='forgot'){ var f0=root.querySelector('form[data-form=login]'); var em=FV(f0,'e'); root.innerHTML=shell(resetHTML(1,em)); return; }
     if(act==='havecode'){ var f1=root.querySelector('form[data-form=reset1]'); var em1=FV(f1,'e').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em1)){ setErr(f1,'이메일 주소를 먼저 넣어 주세요.'); return; } root.innerHTML=shell(resetHTML(2,em1)); return; }

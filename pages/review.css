@@ -1,4 +1,4 @@
-/* S9 데이터 검수함 — review.css (2026-12-27 · 20261227b) · 모바일 우선, 현장에서 엄지로 처리되는 크기 */
+/* S9 데이터 검수함 — review.css (2026-12-28 · 20261228a) · 모바일 우선, 현장에서 엄지로 처리되는 크기 */
 #s9-review.s9-rv{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:#111827;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
 #s9-review *{box-sizing:border-box}
 #s9-review .s9-rv-wrap{max-width:860px;margin:0 auto;padding:12px 12px 48px}
@@ -144,3 +144,21 @@
   #s9-review .s9-rv-sim-g{white-space:normal}
   #s9-review .s9-rv-tbl th:nth-child(4),#s9-review .s9-rv-tbl td:nth-child(4){display:none}
 }
+
+/* [20261228a] 요청 탭 필터 칩 · 변경요청 카드 · 처리 기록 제목 */
+#s9-review .s9-rv-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#s9-review .s9-rv-chip{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:#374151;cursor:pointer;min-height:32px}
+#s9-review .s9-rv-chip.on{background:#111827;color:#fff;border-color:#111827}
+#s9-review .s9-rv-b.chg{background:#ede9fe;color:#5b21b6}
+#s9-review .s9-rv-card.is-chg{border-color:#ddd6fe;box-shadow:inset 4px 0 0 #7c3aed}
+#s9-review .s9-rv-ev{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+#s9-review .s9-rv-ev.long{background:#fee2e2;color:#991b1b}
+#s9-review .s9-rv-ev.short{background:#dbeafe;color:#1e40af}
+#s9-review .s9-rv-ev.ok{background:#dcfce7;color:#166534}
+#s9-review .s9-rv-time{font-size:16px;color:#374151}
+#s9-review .s9-rv-time s{color:#9ca3af;margin-right:2px}
+#s9-review .s9-rv-time b{color:#0f766e;font-size:18px}
+#s9-review .s9-rv-time small{color:#9ca3af;font-size:12px}
+#s9-review .s9-rv-cmt{font-size:14px;color:#374151;background:#fafafa;border-radius:10px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
+#s9-review .s9-rv-h4{margin:14px 0 8px;font-size:13px;color:#6b7280;font-weight:700}
+#s9-review .s9-rv-card.is-chg .s9-rv-acts .s9-rv-pri{flex:2}
