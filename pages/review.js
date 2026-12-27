@@ -1,4 +1,4 @@
-/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-27 · 20261227a)
+/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-27 · 20261227b)
    아임웹 코드 위젯: <section id="s9-review"></section> + review-loader.js (버전표 key=review → 이 파일과 review.css 를 커밋 고정 주소로 받음)
    · 회원이 제안한 작업시간·AI 어시스턴트 질문 중 등록값이 없던 것을 카드로 보여 주고, 검수 직원이 [등록]/[불필요]/[보류]로 처리
    · 로그인: S9 회원 로그인(4series 페이지와 같은 계정·같은 저장 키) → 서버(review 함수)가 직원(role staff/admin)인지 확인
@@ -54,7 +54,7 @@
   var GRADES=['표준(공식)','실측','견적 경험','회원 제안','기타'];
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function h1(v){ v=Number(v); return isFinite(v)?(Math.round(v*10)/10).toString():''; }
+  function h1(v){ v=Number(v); return (isFinite(v)&&v>0)?(Math.round(v*10)/10).toString():''; }   // 0·빈값은 표시하지 않음
   function hRange(a,b){ var x=h1(a), y=h1(b); if(!x&&!y) return ''; if(!y||x===y) return (x||y)+'h'; return x+'~'+y+'h'; }
 
   async function api(action, payload){
