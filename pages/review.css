@@ -1,0 +1,145 @@
+/* S9 데이터 검수함 — review.css (2026-12-27 · 20261227a) · 모바일 우선, 현장에서 엄지로 처리되는 크기 */
+#s9-review.s9-rv{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:#111827;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+#s9-review *{box-sizing:border-box}
+#s9-review .s9-rv-wrap{max-width:860px;margin:0 auto;padding:12px 12px 48px}
+#s9-review .s9-rv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0 12px}
+#s9-review .s9-rv-brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#s9-review .s9-rv-brand b{font-size:20px;letter-spacing:-.02em}
+#s9-review .s9-rv-logo{display:inline-block;background:#111827;color:#fff;font-weight:800;font-size:12px;padding:3px 7px;border-radius:6px;letter-spacing:.04em}
+#s9-review .s9-rv-sub{font-size:12px;color:#6b7280}
+#s9-review .s9-rv-me{display:flex;align-items:center;gap:6px}
+#s9-review .s9-rv-who{font-size:12px;color:#374151;background:#f3f4f6;padding:4px 10px;border-radius:999px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s9-review .s9-rv-ib{width:36px;height:36px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;font-size:17px;cursor:pointer;color:#374151}
+#s9-review .s9-rv-ib:hover{background:#f9fafb}
+
+#s9-review .s9-rv-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+#s9-review .s9-rv-tile{border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#374151}
+#s9-review .s9-rv-tile b{font-size:22px;line-height:1;color:#111827}
+#s9-review .s9-rv-tile span{font-size:12px;color:#6b7280}
+#s9-review .s9-rv-tile.on{border-color:#111827;box-shadow:inset 0 0 0 1px #111827}
+#s9-review .s9-rv-tile:nth-child(2).on{border-color:#15803d;box-shadow:inset 0 0 0 1px #15803d}
+#s9-review .s9-rv-tile:nth-child(3).on{border-color:#b45309;box-shadow:inset 0 0 0 1px #b45309}
+
+#s9-review .s9-rv-msg{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+#s9-review .s9-rv-empty{padding:40px 12px;text-align:center;color:#6b7280;font-size:15px}
+#s9-review .s9-rv-foot{margin-top:24px;font-size:12px;color:#6b7280;line-height:1.6;border-top:1px solid #f3f4f6;padding-top:12px}
+
+/* 로그인·안내 상자 */
+#s9-review .s9-rv-box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px 16px;max-width:460px;margin:12px auto}
+#s9-review .s9-rv-h{display:block;font-size:18px;margin-bottom:6px}
+#s9-review .s9-rv-p{font-size:14px;color:#4b5563;margin:0 0 12px}
+#s9-review .s9-rv-box label{display:block;font-size:13px;color:#374151;margin:10px 0}
+#s9-review .s9-rv-box input{display:block;width:100%;margin-top:4px;height:44px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:16px}
+#s9-review .s9-rv-err{min-height:18px;color:#b91c1c;font-size:13px;margin:6px 0}
+#s9-review .s9-rv-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* 버튼 */
+#s9-review .s9-rv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #d1d5db;background:#fff;color:#111827;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+#s9-review .s9-rv-btn:hover{background:#f9fafb}
+#s9-review .s9-rv-btn:disabled{opacity:.55;cursor:default}
+#s9-review .s9-rv-pri{background:#0f766e;border-color:#0f766e;color:#fff}
+#s9-review .s9-rv-pri:hover{background:#115e59}
+#s9-review .s9-rv-warn{background:#fff;border-color:#fca5a5;color:#b91c1c}
+#s9-review .s9-rv-warn:hover{background:#fef2f2}
+#s9-review .s9-rv-ghost{background:transparent;border-color:#e5e7eb;color:#374151;font-weight:500}
+#s9-review .s9-rv-sm{min-height:38px;padding:0 12px;font-size:14px}
+#s9-review .s9-rv-armed{outline:3px solid #fde68a;animation:s9rvpulse 1s ease-in-out infinite}
+@keyframes s9rvpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,119,6,.35)}50%{box-shadow:0 0 0 6px rgba(217,119,6,0)}}
+
+/* 카드 */
+#s9-review .s9-rv-list{display:flex;flex-direction:column;gap:14px}
+#s9-review .s9-rv-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px 14px 12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+#s9-review .s9-rv-card.is-mem{border-color:#bbf7d0;box-shadow:inset 4px 0 0 #16a34a}
+#s9-review .s9-rv-card.is-held{opacity:.86;border-style:dashed}
+#s9-review .s9-rv-card.s9-rv-focus{border-color:#111827;box-shadow:0 0 0 3px #fde68a}
+#s9-review .s9-rv-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#s9-review .s9-rv-ids{font-size:12px;color:#9ca3af;font-family:ui-monospace,Menlo,monospace}
+#s9-review .s9-rv-when{margin-left:auto;font-size:12px;color:#9ca3af}
+#s9-review .s9-rv-b{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f3f4f6;color:#374151}
+#s9-review .s9-rv-b.mem{background:#dcfce7;color:#166534}
+#s9-review .s9-rv-b.ai{background:#e0f2fe;color:#075985}
+#s9-review .s9-rv-b.hold{background:#fef3c7;color:#92400e}
+#s9-review .s9-rv-b.ok{background:#ccfbf1;color:#115e59}
+#s9-review .s9-rv-b.skip{background:#fee2e2;color:#991b1b}
+#s9-review .s9-rv-b.rew{background:#fef9c3;color:#854d0e}
+#s9-review .s9-rv-car{font-size:17px;line-height:1.35}
+#s9-review .s9-rv-car b{font-size:19px}
+#s9-review .s9-rv-gen{color:#374151;font-weight:600}
+#s9-review .s9-rv-yrs{color:#6b7280;font-size:14px}
+#s9-review .s9-rv-car2{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:#4b5563;margin-top:2px}
+#s9-review .s9-rv-work{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 6px;padding:10px 12px;background:#f9fafb;border-radius:10px}
+#s9-review .s9-rv-work-t{font-size:20px;font-weight:800;letter-spacing:-.01em}
+#s9-review .s9-rv-est{font-size:14px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:2px 8px;border-radius:6px}
+#s9-review .s9-rv-holdmemo{font-size:13px;color:#92400e;background:#fffbeb;border:1px dashed #fcd34d;border-radius:8px;padding:6px 10px;margin:4px 0 6px}
+
+#s9-review .s9-rv-sec{margin:12px 0 0;padding-top:10px;border-top:1px solid #f3f4f6}
+#s9-review .s9-rv-sec h4,#s9-review .s9-rv-form h4{margin:0 0 8px;font-size:13px;color:#6b7280;font-weight:700;letter-spacing:.02em}
+#s9-review .s9-rv-sec h4 small{font-weight:400;color:#9ca3af;margin-left:6px}
+#s9-review .s9-rv-qs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#s9-review .s9-rv-qs li{background:#fafafa;border-radius:10px;padding:8px 10px;font-size:14px}
+#s9-review .s9-rv-q-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:#e5e7eb;color:#374151;margin-right:6px;vertical-align:1px}
+#s9-review .s9-rv-q-tag.mem{background:#dcfce7;color:#166534}
+#s9-review .s9-rv-q-at{font-size:12px;color:#9ca3af}
+#s9-review .s9-rv-q-t{margin-top:2px;font-weight:600;word-break:keep-all}
+#s9-review .s9-rv-q-b{font-size:13px;color:#4b5563;margin-top:2px}
+#s9-review .s9-rv-more{color:#9ca3af;font-size:13px}
+#s9-review .s9-rv-sim{width:100%;border-collapse:collapse;font-size:14px}
+#s9-review .s9-rv-sim td{padding:6px 6px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+#s9-review .s9-rv-sim tr:last-child td{border-bottom:0}
+#s9-review .s9-rv-rel{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap}
+#s9-review .s9-rv-rel.r0{background:#111827;color:#fff}
+#s9-review .s9-rv-rel.r1{background:#fef3c7;color:#92400e}
+#s9-review .s9-rv-rel.r2{background:#e0e7ff;color:#3730a3}
+#s9-review .s9-rv-rel.r3{background:#f3f4f6;color:#6b7280}
+#s9-review .s9-rv-sim-g{white-space:nowrap;color:#374151;font-size:13px}
+#s9-review .s9-rv-sim-g em{font-style:normal;color:#6b7280;font-size:12px}
+#s9-review .s9-rv-sim-n{word-break:keep-all}
+#s9-review .s9-rv-sim-h{text-align:right;white-space:nowrap}
+#s9-review .s9-rv-use{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:14px;cursor:pointer;color:#0f766e;min-height:32px}
+#s9-review .s9-rv-use:hover{background:#ccfbf1;border-color:#0f766e}
+#s9-review .s9-rv-none{font-size:13px;color:#6b7280;background:#fafafa;border-radius:8px;padding:8px 10px}
+#s9-review .s9-rv-refs{margin-top:8px;font-size:12px;color:#6b7280}
+#s9-review .s9-rv-refs pre{margin:4px 0 0;white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;background:#fafafa;border-radius:8px;padding:6px 8px;max-height:120px;overflow:auto}
+
+/* 등록 폼 */
+#s9-review .s9-rv-form{margin-top:12px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}
+#s9-review .s9-rv-form label{display:block;font-size:13px;color:#374151;margin:0 0 8px}
+#s9-review .s9-rv-form label small{color:#9ca3af;font-weight:400}
+#s9-review .s9-rv-form input[type=text],#s9-review .s9-rv-form input[type=number],#s9-review .s9-rv-form select{display:block;width:100%;margin-top:3px;height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:16px;background:#fff;color:#111827}
+#s9-review .s9-rv-row{display:flex;gap:8px;align-items:flex-end}
+#s9-review .s9-rv-row .grow{flex:1}
+#s9-review .s9-rv-row.three label,#s9-review .s9-rv-row.two label{flex:1;min-width:0}
+#s9-review .s9-rv-row .s9-rv-btn{margin-bottom:8px}
+#s9-review .s9-rv-chk{display:flex;align-items:center;gap:8px;font-size:14px;color:#374151;margin:4px 0}
+#s9-review .s9-rv-chk input{width:18px;height:18px;margin:0}
+#s9-review .s9-rv-chk small{color:#9ca3af}
+#s9-review .s9-rv-chk-rw{background:#fef9c3;border-radius:8px;padding:8px 10px}
+#s9-review .s9-rv-acts{display:flex;gap:8px;margin-top:6px}
+#s9-review .s9-rv-acts .s9-rv-pri{flex:2}
+#s9-review .s9-rv-acts .s9-rv-warn,#s9-review .s9-rv-acts .s9-rv-ghost{flex:1}
+#s9-review .s9-rv-holdbox{display:flex;gap:8px;margin-top:8px}
+#s9-review .s9-rv-holdbox input{flex:1;height:40px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:15px}
+
+/* 처리 결과 카드 */
+#s9-review .s9-rv-done{background:#f9fafb}
+#s9-review .s9-rv-done.ok{border-color:#99f6e4}
+#s9-review .s9-rv-done.skip{border-color:#fecaca}
+#s9-review .s9-rv-res{font-size:14px;color:#374151;margin-top:4px}
+
+/* 처리 기록 표 */
+#s9-review .s9-rv-tbl{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+#s9-review .s9-rv-tbl th{text-align:left;font-size:12px;color:#6b7280;font-weight:700;padding:8px 10px;background:#f9fafb;border-bottom:1px solid #e5e7eb}
+#s9-review .s9-rv-tbl td{padding:8px 10px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+#s9-review .s9-rv-by{color:#6b7280;font-size:13px;white-space:nowrap}
+
+@media (max-width:640px){
+  #s9-review .s9-rv-wrap{padding:8px 8px 40px}
+  #s9-review .s9-rv-counts{gap:6px}
+  #s9-review .s9-rv-tile b{font-size:20px}
+  #s9-review .s9-rv-row.three{flex-wrap:wrap}
+  #s9-review .s9-rv-row.three label{flex:1 1 45%}
+  #s9-review .s9-rv-acts{flex-wrap:wrap}
+  #s9-review .s9-rv-acts .s9-rv-pri{flex:1 1 100%}
+  #s9-review .s9-rv-sim-g{white-space:normal}
+  #s9-review .s9-rv-tbl th:nth-child(4),#s9-review .s9-rv-tbl td:nth-child(4){display:none}
+}

@@ -1,0 +1,384 @@
+/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-27 · 20261227a)
+   아임웹 코드 위젯: <section id="s9-review"></section> + review-loader.js (버전표 key=review → 이 파일과 review.css 를 커밋 고정 주소로 받음)
+   · 회원이 제안한 작업시간·AI 어시스턴트 질문 중 등록값이 없던 것을 카드로 보여 주고, 검수 직원이 [등록]/[불필요]/[보류]로 처리
+   · 로그인: S9 회원 로그인(4series 페이지와 같은 계정·같은 저장 키) → 서버(review 함수)가 직원(role staff/admin)인지 확인
+   · 등록을 누르면 그 자리에서 고장수리 작업시간 표에 들어가고, 회원 제안이면 제안자에게 열람권 1건이 지급됨(체크 해제 시 지급 안 함)
+   · 바로가기: /s9team?review=<질문번호>  또는 #review-<질문번호> → 그 카드로 이동·강조 */
+(function(){
+  'use strict';
+  var ID='s9-review';
+  var root=document.getElementById(ID);
+  if(!root){ root=document.createElement('section'); root.id=ID; var cs0=document.currentScript; (cs0&&cs0.parentNode?cs0.parentNode:document.body).insertBefore(root, cs0||null); }
+  root.classList.add('s9-rv');
+  var API='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/review';
+  var BMW_PAGE='/bmw_select';
+
+  // ── S9 회원 로그인 (4series 페이지의 S9Member 와 같은 계정·저장 키 — 둘 중 먼저 뜬 쪽을 씀) ──
+  (function(){
+    if(window.S9Member) return;
+    var SB='https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY='sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS='s9_member_session_v1';
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ return null; } }
+    function save(x){ try{ if(x) localStorage.setItem(LS, JSON.stringify(x)); else localStorage.removeItem(LS); }catch(e){} }
+    function keep(j){ if(!j||!j.access_token) return null; var x={a:j.access_token, r:j.refresh_token, e:Math.floor(Date.now()/1000)+(j.expires_in||3600), m:(j.user&&j.user.email)||''}; save(x); return x; }
+    async function auth(path, body){
+      var res=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(body)});
+      var j={}; try{ j=await res.json(); }catch(e){}
+      return {ok:res.ok, j:j, st:res.status};
+    }
+    var busy=null;
+    async function token(){
+      var x=load(); if(!x||!x.a) return '';
+      if(x.e-60 > Date.now()/1000) return x.a;
+      if(!busy) busy=(async function(){ var r=await auth('token?grant_type=refresh_token',{refresh_token:x.r}); busy=null; if(r.ok){ var y=keep(r.j); if(y&&!y.m){ y.m=x.m; save(y); } return y?y.a:''; } save(null); return ''; })();
+      return busy;
+    }
+    window.S9Member={
+      token: token,
+      email: function(){ var x=load(); return x&&x.m||''; },
+      signedIn: function(){ var x=load(); return !!(x&&x.a); },
+      mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
+      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)){ try{ if(String(pw)==='1234') localStorage.setItem('s9_member_mustpw','1'); else localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      recover: async function(email){ var r=await auth('recover',{email:String(email||'').trim().toLowerCase()}); if(r.ok) return {ok:true}; var c=String((r.j&&(r.j.error_code||r.j.code))||''); return {ok:false, code:c, msg:(c==='email_address_not_authorized')?'지금은 이 주소로 메일을 보낼 수 없어요.':(r.st===429||/rate_limit/.test(c))?'메일을 너무 자주 요청했어요. 잠시 후 다시 해 주세요.':'메일을 보내지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      verifyCode: async function(email,code){ var r=await auth('verify',{type:'recovery', email:String(email||'').trim().toLowerCase(), token:String(code||'').replace(/\D/g,'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:'인증번호가 맞지 않거나 시간이 지났어요. 다시 받아 주세요.'}; },
+      logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
+    };
+  })();
+  var M=window.S9Member;
+
+  // ── 상태 ──
+  var S={ view:'loading', staff:null, data:null, tab:'pending', filter:'all', done:null, msg:'', busy:{}, results:{}, open:{}, focus:0 };
+  (function(){ try{ var q=new URLSearchParams(location.search); var v=q.get('review')||(location.hash.match(/^#review-(\d+)/)||[])[1]; S.focus=parseInt(v,10)||0; }catch(e){} })();
+
+  var CATS=['11 엔진','12 엔진 일렉트릭','13 연료공급 및 제어','16 연료공급','17 냉각','18 배기시스템','21 클러치','23 수동변속기','24 자동변속기','26 추진축','31 앞차축','32 조향장치','33 뒤차축','34 브레이크','36 휠/타이어','37 서스펜션','41 차체','51 차체 장비','52 시트','54 슬라이딩 루프','61 자동차 전기','63 라이트','64 히터/에어컨','65 오디오·내비게이션','66 운전자보조','67 전기식 구동장치','84 통신 시스템','99 회원문의 등록'];
+  var GRADES=['표준(공식)','실측','견적 경험','회원 제안','기타'];
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function h1(v){ v=Number(v); return isFinite(v)?(Math.round(v*10)/10).toString():''; }
+  function hRange(a,b){ var x=h1(a), y=h1(b); if(!x&&!y) return ''; if(!y||x===y) return (x||y)+'h'; return x+'~'+y+'h'; }
+
+  async function api(action, payload){
+    var t=await M.token();
+    if(!t) return {ok:false, status:401, data:{error:'no_session'}};
+    var body=Object.assign({action:action, session:t}, payload||{});
+    try{
+      var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      var d=null; try{ d=await res.json(); }catch(e){}
+      return {ok:res.ok, status:res.status, data:d||{}};
+    }catch(e){ return {ok:false, status:0, data:{error:'network', message:'서버에 연결하지 못했어요.'}}; }
+  }
+
+  // ── 시작: 로그인 상태 → 직원 확인 → 목록 ──
+  async function boot(fresh){
+    if(!M.signedIn()){ S.view='login'; render(); return; }
+    S.view='loading'; render();
+    var r=await api('me', fresh?{fresh:true}:{});
+    if(r.status===401||r.data.error==='no_session'){ S.view='login'; render(); return; }
+    if(r.status===403&&r.data.error==='staff_only'){ S.view='notstaff'; render(); return; }
+    if(!r.ok){ S.view='error'; S.msg=(r.data&&(r.data.message||r.data.error))||'확인하지 못했어요.'; render(); return; }
+    S.staff=r.data.staff||null;
+    if(S.staff&&S.staff.must_change_pw){ S.view='mustpw'; render(); return; }
+    await loadList();
+  }
+  async function loadList(){
+    S.view='main'; S.loading=true; render();
+    var r=await api('list');
+    S.loading=false;
+    if(r.status===403&&r.data.error==='must_change_pw'){ S.view='mustpw'; render(); return; }
+    if(r.status===403){ S.view='notstaff'; render(); return; }
+    if(!r.ok){ S.msg=(r.data&&(r.data.message||r.data.error))||'목록을 불러오지 못했어요.'; render(); return; }
+    S.msg=''; S.data=r.data; S.staff=r.data.staff||S.staff; render(); focusCard();
+  }
+  async function loadDone(){
+    S.doneLoading=true; render();
+    var r=await api('done'); S.doneLoading=false;
+    S.done=r.ok?(r.data.done||[]):[]; if(!r.ok) S.msg='처리 기록을 불러오지 못했어요.'; render();
+  }
+  function focusCard(){
+    if(!S.focus) return; var id=S.focus; S.focus=0;
+    setTimeout(function(){ var el=root.querySelector('.s9-rv-card[data-ids~="'+id+'"]'); if(!el) return; el.classList.add('s9-rv-focus'); S.open[el.getAttribute('data-key')]=true; try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); } }, 50);
+  }
+
+  // ── 화면 ──
+  function render(){
+    var v=S.view, html='';
+    if(v==='loading') html=shell('<div class="s9-rv-empty">확인 중...</div>');
+    else if(v==='login') html=shell(loginHTML());
+    else if(v==='notstaff') html=shell('<div class="s9-rv-box"><b class="s9-rv-h">검수 직원 계정이 아니에요</b><p class="s9-rv-p">지금 로그인한 계정: <b>'+esc(M.email()||'-')+'</b><br>검수함은 지정된 직원 계정으로만 열립니다. 다른 계정으로 로그인해 주세요.</p><div class="s9-rv-btns"><button type="button" class="s9-rv-btn" data-act="logout">다른 계정으로 로그인</button><a class="s9-rv-btn s9-rv-ghost" href="'+BMW_PAGE+'">정비제원 페이지로</a></div></div>');
+    else if(v==='mustpw') html=shell(pwHTML());
+    else if(v==='error') html=shell('<div class="s9-rv-box"><b class="s9-rv-h">잠깐 문제가 있어요</b><p class="s9-rv-p">'+esc(S.msg)+'</p><div class="s9-rv-btns"><button type="button" class="s9-rv-btn" data-act="retry">다시 시도</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="logout">로그아웃</button></div></div>');
+    else html=mainHTML();
+    root.innerHTML=html;
+  }
+  function shell(inner){ return '<div class="s9-rv-wrap"><header class="s9-rv-top"><div class="s9-rv-brand"><span class="s9-rv-logo">S9</span><b>데이터 검수함</b><span class="s9-rv-sub">회원 제안·AI 질문 → 작업시간 등록</span></div></header>'+inner+'</div>'; }
+
+  function loginHTML(){
+    return '<form class="s9-rv-box s9-rv-login" novalidate data-form="login"><b class="s9-rv-h">검수 직원 로그인</b>'
+      +'<p class="s9-rv-p">S9 회원 로그인과 같은 계정이에요(사이트 비밀번호와는 따로). 처음이면 비밀번호는 <b>1234</b>이고, 로그인하면 바로 새 비밀번호를 정하게 됩니다.</p>'
+      +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
+      +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
+      +'<div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-btns"><button type="submit" class="s9-rv-btn s9-rv-pri">로그인</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="forgot">비밀번호 다시 정하기</button></div></form>';
+  }
+  function pwHTML(){
+    return '<form class="s9-rv-box" novalidate data-form="pw"><b class="s9-rv-h">비밀번호를 먼저 바꿔 주세요</b>'
+      +'<p class="s9-rv-p">'+esc(M.email()||'')+' 계정이 임시 비밀번호(1234) 상태예요. 검수함은 새 비밀번호를 정한 뒤 열립니다(6자 이상).</p>'
+      +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+      +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
+      +'<div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-btns"><button type="submit" class="s9-rv-btn s9-rv-pri">비밀번호 바꾸기</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="logout">다른 계정으로</button></div></form>';
+  }
+  function resetHTML(step, email){
+    if(step===1) return '<form class="s9-rv-box" novalidate data-form="reset1"><b class="s9-rv-h">비밀번호 다시 정하기</b><p class="s9-rv-p">가입 이메일로 <b>인증번호</b>를 보내 드려요. 그 번호를 넣으면 새 비밀번호를 정할 수 있어요.</p>'
+      +'<label>아이디(이메일)<input type="email" name="e" value="'+esc(email||'')+'" autocomplete="username" required></label><div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-btns"><button type="submit" class="s9-rv-btn s9-rv-pri">인증번호 메일 받기</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="havecode">번호를 이미 받았어요</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="tologin">로그인으로</button></div></form>';
+    return '<form class="s9-rv-box" novalidate data-form="reset2" data-email="'+esc(email||'')+'"><b class="s9-rv-h">인증번호와 새 비밀번호</b><p class="s9-rv-p"><b>'+esc(email||'')+'</b> 으로 보낸 메일의 숫자 인증번호를 넣고 새 비밀번호를 정해 주세요. 메일이 안 보이면 스팸함도 봐 주세요.</p>'
+      +'<label>인증번호<input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" required></label>'
+      +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+      +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label><div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-btns"><button type="submit" class="s9-rv-btn s9-rv-pri">새 비밀번호로 정하기</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="tologin">로그인으로</button></div></form>';
+  }
+
+  function mainHTML(){
+    var d=S.data||{}, c=d.counts||{}, st=S.staff||{};
+    var who=esc(st.name||'')+(st.name?' · ':'')+esc(st.email||M.email()||'');
+    var h='<div class="s9-rv-wrap">'
+      +'<header class="s9-rv-top"><div class="s9-rv-brand"><span class="s9-rv-logo">S9</span><b>데이터 검수함</b><span class="s9-rv-sub">회원 제안·AI 질문 → 작업시간 등록</span></div>'
+      +'<div class="s9-rv-me"><span class="s9-rv-who">'+who+'</span><button type="button" class="s9-rv-ib" data-act="reload" title="새로고침">↻</button><button type="button" class="s9-rv-ib" data-act="logout" title="로그아웃">⎋</button></div></header>'
+      +'<div class="s9-rv-counts">'
+      +tile(c.pending||0,'대기','all')+tile(c.member||0,'회원 제안','member')+tile(c.held||0,'보류','held')+'<button type="button" class="s9-rv-tile'+(S.tab==='done'?' on':'')+'" data-act="tab" data-tab="done"><b>'+(c.done30||0)+'</b><span>30일 처리</span></button>'
+      +'</div>'
+      +(S.msg?'<div class="s9-rv-msg">'+esc(S.msg)+'</div>':'');
+    if(S.tab==='done') h+=doneHTML();
+    else h+=pendingHTML();
+    h+='<footer class="s9-rv-foot">'+(d.at?'기준 '+esc(d.at)+' · ':'')+'등록하면 즉시 정비제원 페이지의 고장수리 작업시간에 반영되고, 회원 제안은 제안자에게 열람권 1건이 지급됩니다(같은 차량·작업은 한 번만 · 30일 30건). 틀린 제안은 <b>불필요</b>로.</footer></div>';
+    return h;
+  }
+  function tile(n,label,filter){ var on=S.tab==='pending'&&S.filter===filter; return '<button type="button" class="s9-rv-tile'+(on?' on':'')+'" data-act="filter" data-filter="'+filter+'"><b>'+n+'</b><span>'+label+'</span></button>'; }
+
+  function pendingHTML(){
+    if(S.loading&&!S.data) return '<div class="s9-rv-empty">불러오는 중...</div>';
+    var list=(S.data&&S.data.pending)||[];
+    var f=S.filter;
+    var shown=list.filter(function(x){ var held=!!x.hold; if(f==='member') return (x.n_member|0)>0; if(f==='held') return held; if(f==='ai') return !((x.n_member|0)>0); return true; });
+    // 보류는 뒤로
+    shown=shown.slice().sort(function(a,b){ return (a.hold?1:0)-(b.hold?1:0); });
+    if(!shown.length) return '<div class="s9-rv-empty">'+(f==='all'?'대기 중인 요청이 없어요. 👍':'이 조건에 맞는 요청이 없어요.')+'</div>';
+    return '<div class="s9-rv-list">'+shown.map(cardHTML).join('')+'</div>';
+  }
+
+  function vehicleLine(c){
+    var v=c.vehicle||{}; var parts=[];
+    var model=(c.model_label||'').replace(/\s*\(.*\)\s*$/,'');   // 'BMW 4 420d (G22 · B47D20B)' → 'BMW 4 420d'
+    if(!/^BMW/i.test(model)) model='BMW '+model;
+    var gen=v.gen_codes||c.gen_codes||''; var yrs=v.model_year||v.gen_years||c.gen_years||'';
+    var eng=[v.engine_code||c.engine_code||'', v.capacity_cc?(Math.round(v.capacity_cc/100)/10)+'L':'', v.fuel?({Diesel:'디젤',Petrol:'가솔린',Gasoline:'가솔린',Hybrid:'하이브리드',Electric:'전기','PHEV':'PHEV'}[v.fuel]||v.fuel):'', v.power?String(v.power).split('/')[0].trim():''].filter(Boolean).join(' ');
+    return {model:model, gen:gen, yrs:yrs, eng:eng, trans:v.transmission||'', body:v.body_type||''};
+  }
+  function cardHTML(c){
+    var key=String(c.key), ids=String(c.ids||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    var res=S.results[key]; if(res) return resultHTML(c,res);
+    var nm=c.n_member|0, isMem=nm>0, held=!!c.hold, open=S.open[key]!==false;
+    var V=vehicleLine(c);
+    var qs=c.questions||[]; var est=hRange(c.est_min,c.est_max);
+    var sim=c.similar||[];
+    // 기본값
+    var regName=cleanName(c.work_name||'');
+    var hours=h1(c.est_min)||(sim[0]?h1(sim[0].hours):'');
+    var grade=isMem?(/현장 실측/.test(c.basis||'')?'실측':/공식 매뉴얼/.test(c.basis||'')?'표준(공식)':/공임 가이드|견적/.test(c.basis||'')?'견적 경험':'회원 제안'):'표준(공식)';
+    var cat=c.ref_category||(sim[0]&&sim[0].category)||'';
+    var fam=(c.engine_family||'').toUpperCase();
+    var badge=isMem?'<span class="s9-rv-b mem">회원 제안 '+nm+'건</span>':'<span class="s9-rv-b ai">AI 질문 '+(c.n|0)+'건</span>';
+    if(held) badge+='<span class="s9-rv-b hold">보류</span>';
+    var h='<article class="s9-rv-card'+(isMem?' is-mem':'')+(held?' is-held':'')+'" data-key="'+esc(key)+'" data-ids="'+esc(ids.join(' '))+'" id="review-'+esc(ids[0]||key)+'">'
+      +'<div class="s9-rv-ch">'+badge+'<span class="s9-rv-ids">#'+esc(ids.join(', #'))+'</span><span class="s9-rv-when">'+esc(c.last_at||'')+'</span></div>'
+      +'<div class="s9-rv-car"><b>'+esc(V.model)+'</b>'+(V.gen?' <span class="s9-rv-gen">'+esc(V.gen)+'</span>':'')+(V.yrs?' <span class="s9-rv-yrs">'+esc(V.yrs)+'</span>':'')+'</div>'
+      +'<div class="s9-rv-car2">'+(V.eng?'<span>'+esc(V.eng)+'</span>':'')+(V.trans?'<span>변속기 '+esc(V.trans)+'</span>':'')+(fam?'<span>엔진계열 '+esc(fam)+'</span>':'')+'</div>'
+      +'<div class="s9-rv-work"><span class="s9-rv-work-t">'+esc(c.work_name||'')+'</span>'+(est?'<span class="s9-rv-est">'+(isMem?'제안 ':'AI 참고 ')+esc(est)+'</span>':'')+'</div>'
+      +(held?'<div class="s9-rv-holdmemo">'+esc(c.hold)+'</div>':'');
+    // 요청 내용
+    h+='<section class="s9-rv-sec"><h4>요청 내용</h4><ul class="s9-rv-qs">'+qs.slice(0,6).map(function(q){
+        var tag=q.kind==='member'?'<i class="s9-rv-q-tag mem">회원 제안</i>':(q.is_member?'<i class="s9-rv-q-tag">회원 질문</i>':'<i class="s9-rv-q-tag">질문</i>');
+        var e=hRange(q.est_min,q.est_max);
+        return '<li>'+tag+'<span class="s9-rv-q-at">'+esc(q.at||'')+'</span><div class="s9-rv-q-t">'+esc(q.question||'')+'</div>'+(q.basis?'<div class="s9-rv-q-b">근거: '+esc(q.basis)+'</div>':'')+(q.answer&&q.kind!=='member'?'<div class="s9-rv-q-b">AI 답변: '+esc(q.answer)+'</div>':'')+(e&&q.kind!=='member'?'<div class="s9-rv-q-b">AI 참고 범위 '+esc(e)+'</div>':'')+'</li>';
+      }).join('')+(qs.length>6?'<li class="s9-rv-more">외 '+(qs.length-6)+'건</li>':'')+'</ul></section>';
+    // 참고 등록값
+    h+='<section class="s9-rv-sec"><h4>참고 등록값 <small>같은 작업이 다른 차종에 어떻게 등록돼 있는지</small></h4>';
+    if(sim.length){
+      h+='<table class="s9-rv-sim"><tbody>'+sim.map(function(x){ return '<tr data-sim-h="'+esc(h1(x.hours))+'" data-sim-cat="'+esc(x.category||'')+'"><td><span class="s9-rv-rel '+relCls(x.rel)+'">'+esc(x.rel)+'</span></td><td class="s9-rv-sim-g">'+esc(x.gen||'')+(x.engine?' <em>'+esc(x.engine)+'</em>':'')+'</td><td class="s9-rv-sim-n">'+esc(x.name)+'</td><td class="s9-rv-sim-h"><button type="button" class="s9-rv-use" data-act="use" title="이 값을 표준시간에 넣기">'+esc(h1(x.hours))+'h</button></td></tr>'; }).join('')+'</tbody></table>';
+    } else h+='<div class="s9-rv-none">비슷한 이름의 등록값을 찾지 못했어요. 아래 등록 작업명을 고치고 <b>다시 찾기</b>를 눌러 보세요.</div>';
+    if(c.refs) h+='<div class="s9-rv-refs"><b>AI가 참고한 값</b><pre>'+esc(c.refs)+'</pre></div>';
+    h+='</section>';
+    // 등록 내용
+    h+='<form class="s9-rv-form" novalidate data-form="apply">'
+      +'<h4>등록 내용</h4>'
+      +'<div class="s9-rv-row"><label class="grow">등록 작업명<input type="text" name="reg_name" value="'+esc(regName)+'" maxlength="120" required></label><button type="button" class="s9-rv-btn s9-rv-ghost s9-rv-sm" data-act="similar">다시 찾기</button></div>'
+      +'<div class="s9-rv-row three"><label>표준시간(h)<input type="number" name="hours" step="0.1" min="0.1" max="60" value="'+esc(hours)+'" inputmode="decimal" required></label>'
+      +'<label>S9 실측(h) <small>선택</small><input type="number" name="s9_hours" step="0.1" min="0.1" max="60" inputmode="decimal"></label>'
+      +'<label>적용 범위<select name="scope"><option value="공통">이 세대 공통</option>'+(fam?'<option value="엔진 '+esc(fam)+'">엔진 '+esc(fam)+' 전용</option>':'')+'</select></label></div>'
+      +'<div class="s9-rv-row two"><label>카테고리<input type="text" name="category" list="s9-rv-cats" value="'+esc(cat)+'" placeholder="예: 11 엔진"></label>'
+      +'<label>출처<select name="grade">'+GRADES.map(function(g){ return '<option'+(g===grade?' selected':'')+'>'+esc(g)+'</option>'; }).join('')+'</select></label></div>'
+      +'<label>메모 <small>조건·근거(선택)</small><input type="text" name="memo" maxlength="300" placeholder="예: 하부 커버 탈거 포함"></label>'
+      +'<label class="s9-rv-chk"><input type="checkbox" name="alias" checked> 요청 표현을 등록 작업명의 동의어로 연결 <small>(표현이 다를 때만)</small></label>'
+      +(isMem?'<label class="s9-rv-chk s9-rv-chk-rw"><input type="checkbox" name="reward" checked> 제안한 회원에게 <b>열람권 1건</b> 지급 <small>(값이 틀려 담당자가 다른 값으로 등록할 때는 끄세요)</small></label>':'')
+      +'<div class="s9-rv-err" role="alert"></div>'
+      +'<div class="s9-rv-acts"><button type="button" class="s9-rv-btn s9-rv-pri" data-act="apply" data-decision="등록">등록</button>'
+      +'<button type="button" class="s9-rv-btn s9-rv-warn" data-act="apply" data-decision="불필요">불필요</button>'
+      +'<button type="button" class="s9-rv-btn s9-rv-ghost" data-act="holdopen">'+(held?'보류 메모 고치기':'보류')+'</button></div>'
+      +'<div class="s9-rv-holdbox" hidden><input type="text" name="hold_memo" maxlength="200" placeholder="보류 이유 (예: 실측 후 등록)" value="'+esc(held?String(c.hold).replace(/^보류:\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):'')+'"><button type="button" class="s9-rv-btn s9-rv-sm" data-act="hold">보류로 두기</button></div>'
+      +'<input type="hidden" name="work_name" value="'+esc(c.work_name||'')+'">'
+      +'</form></article>';
+    return h;
+  }
+  function relCls(r){ return r==='이 세대'?'r0':r==='형제 차종'?'r1':r==='같은 엔진'?'r2':'r3'; }
+  // 질문 문장이 그대로 작업명으로 온 경우 군더더기를 걷어 등록 작업명 초안으로 ('"실린더 헤드" 작업의 표준 작업시간 알려줘' → '실린더 헤드')
+  function cleanName(s){
+    var t=String(s||'').replace(/["“”'‘’?？!]/g,' ');
+    t=t.replace(/(작업의|작업시간은|작업시간|표준시간|표준|알려줘요|알려줘|알려주세요|얼마나|얼마야|얼마|걸려요|걸리나요|걸려|시간은|시간|공임|정도|몇|해줘|좀)(?=\s|$)/g,' ');
+    t=t.replace(/\s+/g,' ').trim();
+    return t.length>=2?t:String(s||'').trim();
+  }
+  function resultHTML(c,res){
+    var ids=String(c.ids||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    var V=vehicleLine(c);
+    return '<article class="s9-rv-card s9-rv-done '+(res.kind||'')+'" data-key="'+esc(String(c.key))+'" data-ids="'+esc(ids.join(' '))+'"><div class="s9-rv-ch"><span class="s9-rv-b '+(res.kind==='ok'?'ok':res.kind==='skip'?'skip':'hold')+'">'+esc(res.label)+'</span><span class="s9-rv-ids">#'+esc(ids.join(', #'))+'</span></div>'
+      +'<div class="s9-rv-car"><b>'+esc(V.model)+'</b> <span class="s9-rv-gen">'+esc(V.gen)+'</span> · '+esc(c.work_name||'')+'</div>'
+      +'<div class="s9-rv-res">'+esc(res.text)+'</div></article>';
+  }
+  function doneHTML(){
+    if(S.doneLoading) return '<div class="s9-rv-empty">불러오는 중...</div>';
+    var L=S.done||[]; if(!L.length) return '<div class="s9-rv-empty">최근 90일 처리 기록이 없어요.</div>';
+    return '<table class="s9-rv-tbl"><thead><tr><th>처리</th><th>차종 · 작업</th><th>결과</th><th>처리자</th></tr></thead><tbody>'+L.map(function(x){
+      var st=x.status==='registered'?'<span class="s9-rv-b ok">등록</span>':'<span class="s9-rv-b skip">불필요</span>';
+      var rw=x.kind==='member'?(x.rewarded?'<span class="s9-rv-b rew">열람권 +1</span>':'<span class="s9-rv-b mem">회원 제안</span>'):'';
+      return '<tr><td><div>'+esc(x.at||'')+'</div></td><td><div><b>'+esc((x.model_label||'').replace(/\s*\(.*\)\s*$/,''))+'</b> · '+esc(x.work_name||x.question||'')+'</div><div class="s9-rv-q-b">'+esc(x.question||'')+'</div></td><td>'+st+' '+rw+'<div class="s9-rv-q-b">'+esc(x.note||'')+'</div></td><td class="s9-rv-by">'+esc((x.by||'').split('@')[0])+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
+
+  // ── 동작 ──
+  function card(el){ return el.closest('.s9-rv-card'); }
+  function F(fm,name){ return fm&&fm.elements?fm.elements.namedItem(name):null; }
+  function FV(fm,name){ var el=F(fm,name); return el?String(el.value||''):''; }
+  function item(key){ var L=(S.data&&S.data.pending)||[]; for(var i=0;i<L.length;i++) if(String(L[i].key)===String(key)) return L[i]; return null; }
+  function setErr(form,msg){ var e=form&&form.querySelector('.s9-rv-err'); if(e) e.textContent=msg||''; }
+  function lock(form,on,label){ if(!form) return; form.querySelectorAll('button').forEach(function(b){ b.disabled=!!on; }); if(label){ var b=form.querySelector('[data-act=apply][data-decision="등록"]'); if(b) b.textContent=label; } }
+
+  root.addEventListener('click', async function(e){
+    var t=e.target.closest('[data-act]'); if(!t||!root.contains(t)) return;
+    var act=t.getAttribute('data-act');
+    if(act==='logout'){ e.preventDefault(); await M.logout(); S.staff=null; S.data=null; S.results={}; S.view='login'; render(); return; }
+    if(act==='retry'){ boot(true); return; }
+    if(act==='reload'){ S.results={}; loadList(); return; }
+    if(act==='tab'){ S.tab=t.getAttribute('data-tab'); render(); if(S.tab==='done') loadDone(); return; }
+    if(act==='filter'){ S.tab='pending'; S.filter=t.getAttribute('data-filter')||'all'; render(); return; }
+    if(act==='forgot'){ var f0=root.querySelector('form[data-form=login]'); var em=FV(f0,'e'); root.innerHTML=shell(resetHTML(1,em)); return; }
+    if(act==='havecode'){ var f1=root.querySelector('form[data-form=reset1]'); var em1=FV(f1,'e').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em1)){ setErr(f1,'이메일 주소를 먼저 넣어 주세요.'); return; } root.innerHTML=shell(resetHTML(2,em1)); return; }
+    if(act==='tologin'){ S.view='login'; render(); return; }
+    if(act==='use'){ var fm=card(t).querySelector('form[data-form=apply]'); var tr=t.closest('tr'); if(fm&&tr){ F(fm,'hours').value=tr.getAttribute('data-sim-h')||''; if(!FV(fm,'category')) F(fm,'category').value=tr.getAttribute('data-sim-cat')||''; F(fm,'hours').focus(); } return; }
+    if(act==='holdopen'){ var hb=card(t).querySelector('.s9-rv-holdbox'); if(hb){ hb.hidden=!hb.hidden; if(!hb.hidden) hb.querySelector('input').focus(); } return; }
+    if(act==='similar'){ await reSimilar(card(t)); return; }
+    if(act==='hold'){ await doHold(card(t)); return; }
+    if(act==='apply'){ await doApply(card(t), t.getAttribute('data-decision'), t); return; }
+  });
+
+  root.addEventListener('submit', async function(e){
+    var f=e.target; if(!f||!f.getAttribute) return; var kind=f.getAttribute('data-form'); if(!kind||kind==='apply'){ e.preventDefault(); return; }
+    e.preventDefault(); setErr(f,'');
+    var b=f.querySelector('[type=submit]'); var old=b.textContent; b.disabled=true; b.textContent='확인 중...';
+    try{
+      if(kind==='login'){
+        var r=await M.login(FV(f,'e'), FV(f,'p'));
+        if(!r.ok){ setErr(f, r.msg+' 사이트 비밀번호와는 다른 비밀번호예요(처음은 1234).'); return; }
+        await boot(true); return;
+      }
+      if(kind==='pw'){
+        var p=FV(f,'p'); if(p.length<6){ setErr(f,'6자 이상으로 정해 주세요.'); return; } if(p==='1234'){ setErr(f,'임시 비밀번호와 다른 비밀번호로 정해 주세요.'); return; } if(p!==FV(f,'q')){ setErr(f,'두 번 넣은 비밀번호가 달라요.'); return; }
+        var r2=await M.setPassword(p); if(!r2.ok){ setErr(f, r2.msg); return; }
+        await new Promise(function(res){ setTimeout(res, 600); });   // 서버가 임시 비밀번호 표시를 지울 시간
+        await boot(true); return;
+      }
+      if(kind==='reset1'){
+        var em=FV(f,'e').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ setErr(f,'이메일 주소를 확인해 주세요.'); return; }
+        var r3=await M.recover(em); if(!r3.ok){ setErr(f, r3.msg); return; }
+        root.innerHTML=shell(resetHTML(2,em)); return;
+      }
+      if(kind==='reset2'){
+        var em2=f.getAttribute('data-email'); var p2=FV(f,'p');
+        if(p2.length<6){ setErr(f,'6자 이상으로 정해 주세요.'); return; } if(p2!==FV(f,'q')){ setErr(f,'두 번 넣은 비밀번호가 달라요.'); return; }
+        var r4=await M.verifyCode(em2, FV(f,'c')); if(!r4.ok){ setErr(f, r4.msg); return; }
+        var r5=await M.setPassword(p2); if(!r5.ok){ setErr(f, r5.msg); return; }
+        await new Promise(function(res){ setTimeout(res, 600); });
+        await boot(true); return;
+      }
+    } finally { if(b&&root.contains(b)){ b.disabled=false; b.textContent=old; } }
+  });
+
+  async function reSimilar(cardEl){
+    var c=item(cardEl.getAttribute('data-key')); var fm=cardEl.querySelector('form[data-form=apply]'); if(!c||!fm) return;
+    var name=FV(fm,'reg_name').trim(); if(name.length<2){ setErr(fm,'작업명을 2자 이상 넣어 주세요.'); return; }
+    var btn=fm.querySelector('[data-act=similar]'); btn.disabled=true; btn.textContent='찾는 중...';
+    var r=await api('similar',{generation_key:c.generation_key, engine_family:c.engine_family||'', name:name});
+    btn.disabled=false; btn.textContent='다시 찾기';
+    if(!r.ok){ setErr(fm,'참고값을 찾지 못했어요.'); return; }
+    c.similar=r.data.similar||[]; S.open[c.key]=true;
+    var html=cardHTML(c); var tmp=document.createElement('div'); tmp.innerHTML=html; var fresh=tmp.firstElementChild;
+    // 입력 중이던 값 유지
+    var keep={}; ['reg_name','hours','s9_hours','scope','category','grade','memo'].forEach(function(n){ if(F(fm,n)) keep[n]=FV(fm,n); });
+    cardEl.replaceWith(fresh); var f2=fresh.querySelector('form[data-form=apply]'); Object.keys(keep).forEach(function(n){ if(F(f2,n)) F(f2,n).value=keep[n]; });
+    if(!c.similar.length) setErr(f2,'"'+name+'" 과 비슷한 등록값이 없어요. 다른 표현으로 다시 찾아보세요.');
+  }
+
+  async function doHold(cardEl){
+    var c=item(cardEl.getAttribute('data-key')); var fm=cardEl.querySelector('form[data-form=apply]'); if(!c||!fm) return;
+    var memo=FV(fm,'hold_memo').trim();
+    lock(fm,true);
+    var r=await api('hold',{ids:c.ids, memo:memo});
+    lock(fm,false);
+    if(!r.ok){ setErr(fm,(r.data&&(r.data.message||r.data.error))||'보류 처리에 실패했어요.'); return; }
+    S.results[c.key]={kind:'hold', label:'보류', text:'보류로 두었어요'+(memo?' — '+memo:'')+'. 대기 목록 맨 아래에 남고, 새로고침하면 메모가 보여요.'};
+    render();
+  }
+
+  async function doApply(cardEl, decision, btn){
+    var c=item(cardEl.getAttribute('data-key')); var fm=cardEl.querySelector('form[data-form=apply]'); if(!c||!fm) return;
+    setErr(fm,'');
+    var reg=FV(fm,'reg_name').trim(), hours=parseFloat(FV(fm,'hours')), s9h=FV(fm,'s9_hours')?parseFloat(FV(fm,'s9_hours')):null;
+    if(decision==='등록'){
+      if(reg.length<2){ setErr(fm,'등록 작업명을 넣어 주세요.'); F(fm,'reg_name').focus(); return; }
+      if(!(hours>=0.1&&hours<=60)){ setErr(fm,'표준시간은 0.1~60 사이의 숫자(h)로 넣어 주세요.'); F(fm,'hours').focus(); return; }
+      if(s9h!=null&&!(s9h>=0.1&&s9h<=60)){ setErr(fm,'S9 실측은 0.1~60 사이로 넣어 주세요.'); F(fm,'s9_hours').focus(); return; }
+    }
+    // 두 번 눌러 확정 (잘못 누름 방지)
+    if(btn.getAttribute('data-armed')!=='1'){
+      btn.setAttribute('data-armed','1'); var old=btn.textContent;
+      btn.textContent=decision==='등록'?('확인: '+reg+' '+h1(hours)+'h 등록'):'확인: 불필요로 처리';
+      btn.classList.add('s9-rv-armed');
+      setTimeout(function(){ if(root.contains(btn)){ btn.removeAttribute('data-armed'); btn.textContent=old; btn.classList.remove('s9-rv-armed'); } }, 5000);
+      return;
+    }
+    var isMem=(c.n_member|0)>0; var reward=isMem?!!(F(fm,'reward')&&F(fm,'reward').checked):true;
+    var alias=F(fm,'alias')&&F(fm,'alias').checked&&reg&&c.work_name&&reg.replace(/\s+/g,'').toLowerCase()!==String(c.work_name).replace(/\s+/g,'').toLowerCase();
+    var payload={ ids:c.ids, decision:decision, series:c.series, generation_key:c.generation_key, engine_family:c.engine_family||'',
+      work_name:c.work_name||'', reg_name:reg, category:FV(fm,'category').trim(), scope:FV(fm,'scope'), hours:decision==='등록'?h1(hours):'', s9_hours:s9h!=null?h1(s9h):'',
+      grade:FV(fm,'grade'), memo:FV(fm,'memo').trim(), alias_from:alias?c.work_name:'', alias_to:alias?reg:'', reward:reward };
+    lock(fm,true, decision==='등록'?'등록 중...':null);
+    var r=await api('apply', payload);
+    lock(fm,false);
+    if(!r.ok){ setErr(fm,(r.data&&(r.data.message||r.data.error))||'처리하지 못했어요. 잠시 후 다시 시도해 주세요.'); btn.removeAttribute('data-armed'); btn.classList.remove('s9-rv-armed'); btn.textContent=decision; return; }
+    var res=r.data.result||{}; var errs=res.errors||[];
+    if(errs.length){ setErr(fm,'처리되지 않았어요: '+(errs[0].error||'')); btn.removeAttribute('data-armed'); btn.classList.remove('s9-rv-armed'); btn.textContent=decision; return; }
+    var line=(res.results&&res.results[0]&&res.results[0].result)||'';
+    if(decision==='등록'){
+      S.results[c.key]={kind:'ok', label:'등록 완료', text:line+(isMem?(reward?' · 제안 회원에게 열람권 1건 지급(조건 충족 시)':' · 보상 없음(검수자 선택)'):'')+' · 정비제원 페이지에 바로 반영됐어요.'};
+    } else {
+      S.results[c.key]={kind:'skip', label:'불필요 처리', text:'등록 대상이 아닌 것으로 정리했어요'+(FV(fm,'memo').trim()?' — '+FV(fm,'memo').trim():'')+'. 회원 화면에는 "등록 대상 아님"으로 보여요.'};
+    }
+    if(S.data&&S.data.counts){ var cc=S.data.counts; cc.pending=Math.max(0,(cc.pending|0)-1); if(isMem) cc.member=Math.max(0,(cc.member|0)-1); if(c.hold) cc.held=Math.max(0,(cc.held|0)-1); cc.done30=(cc.done30|0)+1; }
+    render();
+  }
+
+  // 카테고리 목록(datalist)
+  (function(){ if(document.getElementById('s9-rv-cats')) return; var dl=document.createElement('datalist'); dl.id='s9-rv-cats'; dl.innerHTML=CATS.map(function(x){ return '<option value="'+esc(x)+'">'; }).join(''); document.body.appendChild(dl); })();
+
+  boot(false);
+})();
