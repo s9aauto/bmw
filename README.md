@@ -51,3 +51,9 @@
 ## 데이터·서버
 - Supabase 프로젝트 Edge Function: `catalog`(제원·소모품·오일·작업시간) · `labor-search` · `method-docs`(작업 매뉴얼·작업영상) · `known-issues`(트러블노트) · `catalog-prices`(가격표) · `ai-search`
 - 데이터 수정은 Supabase 표에서 직접 → 페이지 즉시 반영 (페이지 파일 수정 불필요)
+
+## 시리즈 번들은 4series 에서 생성 (2026-12-28)
+- `pages/4series.js|css` 가 원본 틀. 다른 19개 시리즈는 `python3 tools/build_series.py` 로 다시 생성한다(시리즈별 상수만 각 파일에서 읽어 끼움).
+- 검증: `node tools/test_series.js` (jsdom, 20개 전부 로드·렌더·탭 확인). 그다음 커밋·푸시 → `s9_page_versions`(key `bmw`)의 `ref`/`v`/`series` 갱신 → 끝.
+- 시리즈별로 다른 것: 루트 id, 시리즈 키, 라벨, M모델 정규식, 유압 PS 세대, 기본 세대, 변속기 기본 규칙, 세대 이미지, 문구, AI 예시 질문. 그 외 코드는 전부 공통.
+- `pages/review*.js|css` 는 /s9review 데이터 검수함(직원용), 버전표 key `review`.

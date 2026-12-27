@@ -14,12 +14,12 @@
 (function(){
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@main/pages/';
-  var V='20261226k';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
-  var VS={ '4series':'20261226k' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
+  var V='20261228a';   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 v)
+  var VS={ '1series':'20261228a', '2series':'20261228a', '3series':'20261228a', '4series':'20261228a', '5series':'20261228a', '6series':'20261228a', '7series':'20261228a', '8series':'20261228a', 'x1':'20261228a', 'x2':'20261228a', 'x3':'20261228a', 'x4':'20261228a', 'x5':'20261228a', 'x6':'20261228a', 'x7':'20261228a', 'xm':'20261228a', 'z4':'20261228a', 'i3':'20261228a', 'i8':'20261228a', 'ix':'20261228a' };   // 버전표를 읽지 못했을 때 쓰는 값 (평소에는 versions.json 의 series)
   // [2026-12-26] 버전표의 ref(커밋 SHA 40자)가 있으면 시리즈 번들(css/js)과 선택 화면은 @main 이 아니라 그 커밋에서 받음.
   //   커밋 주소는 jsDelivr 가 영구 캐시(immutable)하고 처음 요청 때 GitHub 에서 그대로 가져오므로, 번들 파일은 퍼지 없이도 항상 정확한 판이 나옴
   //   (@main 은 jsDelivr 원본 캐시가 몇 분~몇 시간 예전 판을 주는 일이 있음). 퍼지는 versions.json 하나만.
-  var REF='1fc41f3e74c91997cf6d9b035a3145ce3b0ab1b9';   // 버전표를 읽지 못했을 때 쓰는 커밋 (평소에는 버전표의 ref)
+  var REF='14e1d5b7048d526aff097734192a32386364fdb9';   // 버전표를 읽지 못했을 때 쓰는 커밋 (평소에는 버전표의 ref)
   // [2026-12-26] 버전표는 Supabase(page-versions, 캐시 없음)에서 먼저 읽고, 안 되면 jsDelivr 의 versions.json, 그것도 안 되면 위 내장값.
   //   → 반영 = s9_page_versions 표의 행 갱신 (퍼지 없이 즉시). jsDelivr @main 원본 캐시가 늦어도 영향 없음
   var VER_API='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/page-versions?key=bmw';
