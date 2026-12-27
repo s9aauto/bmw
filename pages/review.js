@@ -1,10 +1,11 @@
-/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-28 · 20261228a)
+/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-28 · 20261228b)
    아임웹 코드 위젯: <section id="s9-review"></section> + review-loader.js (버전표 key=review → 이 파일과 review.css 를 커밋 고정 주소로 받음)
    · 회원이 제안한 작업시간·AI 어시스턴트 질문 중 등록값이 없던 것을 카드로 보여 주고, 검수 직원이 [등록]/[불필요]/[보류]로 처리
    · 로그인: S9 회원 로그인(4series 페이지와 같은 계정·같은 저장 키) → 서버(review 함수)가 직원(role staff/admin)인지 확인
    · 등록을 누르면 그 자리에서 고장수리 작업시간 표에 들어가고, 회원 제안이면 제안자에게 열람권 1건이 지급됨(체크 해제 시 지급 안 함)
    · 바로가기: /s9review?review=<질문번호> (또는 #review-<번호>) → 그 카드로 이동·강조 · ?tab=changes → 변경요청 탭 · ?change=<번호> → 그 변경요청 카드
-   · [20261228a] 작업시간 변경요청 승인(/worklog_admin, labor-request 함수)을 '변경요청' 탭으로 흡수 — 승인 즉시 적용 로직은 서버 그대로, 인증만 직원 로그인으로 */
+   · [20261228a] 작업시간 변경요청 승인(/worklog_admin, labor-request 함수)을 '변경요청' 탭으로 흡수 — 승인 즉시 적용 로직은 서버 그대로, 인증만 직원 로그인으로
+   · [20261228b] 브라우저 탭 제목에 대기 건수 (n) 표시 · 알림 메일(review notify, 10분 묶음)의 [검수 →] 링크 = ?review=<번호> 로 카드 바로 열기 */
 (function(){
   'use strict';
   var ID='s9-review';
@@ -134,6 +135,8 @@
     else if(v==='error') html=shell('<div class="s9-rv-box"><b class="s9-rv-h">잠깐 문제가 있어요</b><p class="s9-rv-p">'+esc(S.msg)+'</p><div class="s9-rv-btns"><button type="button" class="s9-rv-btn" data-act="retry">다시 시도</button><button type="button" class="s9-rv-btn s9-rv-ghost" data-act="logout">로그아웃</button></div></div>');
     else html=mainHTML();
     root.innerHTML=html;
+    try{ var c=(v==='main'&&S.data&&S.data.counts)||null, n=c?((c.pending|0)+((S.changes||[]).length|0)):0;   // 브라우저 탭 제목에 대기 건수
+      if(!render.t0) render.t0=document.title.replace(/^\(\d+\)\s*/,''); document.title=(n?'('+n+') ':'')+render.t0; }catch(e){}
   }
   function shell(inner){ return '<div class="s9-rv-wrap"><header class="s9-rv-top"><div class="s9-rv-brand"><span class="s9-rv-logo">S9</span><b>데이터 검수함</b><span class="s9-rv-sub">회원 제안·AI 질문 → 작업시간 등록</span></div></header>'+inner+'</div>'; }
 

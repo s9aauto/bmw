@@ -1,4 +1,4 @@
-/* S9 데이터 검수함 — review.css (2026-12-28 · 20261228a) · 모바일 우선, 현장에서 엄지로 처리되는 크기 */
+/* S9 데이터 검수함 — review.css (2026-12-28 · 20261228b) · 모바일 우선, 현장에서 엄지로 처리되는 크기 */
 #s9-review.s9-rv{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:#111827;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
 #s9-review *{box-sizing:border-box}
 #s9-review .s9-rv-wrap{max-width:860px;margin:0 auto;padding:12px 12px 48px}
