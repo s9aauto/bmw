@@ -8,7 +8,7 @@
 (function(){
   'use strict';
   var V='20261227a';
-  var REF='';   // 버전표를 읽지 못했을 때 쓰는 커밋 (평소에는 버전표의 ref) — 비어 있으면 @main
+  var REF='c08258726ae0eac848c741dcaa345262fd9dd2b2';   // 버전표를 읽지 못했을 때 쓰는 커밋 (평소에는 버전표의 ref) — 비어 있으면 @main
   var VER_API='https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/page-versions?key=review';
   function base(){ return 'https://cdn.jsdelivr.net/gh/s9aauto/bmw@'+(REF||'main')+'/pages/'; }
   var cs=document.currentScript;
