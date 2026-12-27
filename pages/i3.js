@@ -1,7 +1,7 @@
-/* S9 BMW 정비제원 페이지 — i3 (jsDelivr 로더용 · 원본 i3_261207_v6.html · 분리 2026-12-15)
+/* S9 BMW 정비제원 페이지 — i3 (jsDelivr 로더용 · 4series 틀에서 생성 20261228a · tools/build_series.py)
    아임웹 코드 위젯: <section id="s9-bmw-i3-series-page" data-token="(회원 토큰)"></section> + 같은 이름의 .css 링크 + 이 파일
-   회원 토큰은 이 파일에 없음 — 루트 요소의 data-token(또는 window.S9_MEMBER_TOKEN)에서 읽는다 (토큰 리터럴 3곳 치환)
-   수정은 원본 빌더(src)에서 → 재빌드 → tools/split_loader.py → push → https://purge.jsdelivr.net/gh/s9aauto/bmw@main/pages/i3.js */
+   회원 토큰은 이 파일에 없음 — 루트 요소의 data-token(또는 window.S9_MEMBER_TOKEN)에서 읽는다
+   수정은 pages/4series.js 에서 → tools/build_series.py 로 전 시리즈 재생성 → push → s9_page_versions(key bmw) 의 ref 갱신 */
 (function(){
   var ID="s9-bmw-i3-series-page"; var root=document.getElementById(ID);
   if(!root){ root=document.createElement('section'); root.id=ID; var cs=document.currentScript; (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(root, cs||null); }
@@ -10,6 +10,90 @@
   window.__s9Token=function(){ return (root.getAttribute('data-token')||window.S9_MEMBER_TOKEN||'').trim(); };
   if(!window.__s9Token()) console.warn('[S9] 회원 토큰이 없습니다 — <section id="'+ID+'" data-token="…"> 에 넣어 주세요');
 })();
+
+  // ── [구독자 전용 키 2026-12-22] 99,000원 정기구독 회원은 따로 로그인하지 않음 ──
+  // 아임웹에서 '구독자 그룹만 열리는 페이지'(SUB_PAGE)에 키를 둠. 그 페이지는 그룹 회원에게만 열리고 아니면 로그인 화면으로 넘어가므로,
+  // 키를 받아 오면 구독자다. 키는 이 화면이 떠 있는 동안만 기억하고 브라우저에 저장하지 않음. 서버는 키를 등급표(s9_access_tokens)로 확인함.
+  (function(){
+    if(window.S9Sub) return;
+    var SUB_PAGE='/s9_sub', NO='s9_sub_no', key='', p=null;
+    function siteIn(){ try{ if(window.IS_GUEST===false) return true; if(window.IS_GUEST===true) return false; return !!document.querySelector('a[href*="logout.cm"]'); }catch(e){ return false; } }
+    function recentNo(){ try{ var t=+sessionStorage.getItem(NO)||0; return t>0 && Date.now()-t<600000; }catch(e){ return false; } }
+    function setNo(v){ try{ if(v) sessionStorage.setItem(NO,String(Date.now())); else sessionStorage.removeItem(NO); }catch(e){} }
+    async function ask(){
+      try{
+        var res=await fetch(SUB_PAGE,{credentials:'same-origin',cache:'no-store'});
+        var path=''; try{ path=new URL(res.url, location.origin).pathname.replace(/\/+$/,''); }catch(e){}
+        if(!res.ok || path!==SUB_PAGE) return '';   // 그룹 회원이 아니면 아임웹이 로그인 화면으로 넘김
+        var t=await res.text();
+        var m=t.match(/id=["']s9-sub-key["'][^>]*\sdata-k=["']([A-Za-z0-9_\-]{24,120})["']/) || t.match(/data-k=["']([A-Za-z0-9_\-]{24,120})["'][^>]*\sid=["']s9-sub-key["']/);
+        return m?m[1]:'';
+      }catch(e){ return ''; }
+    }
+    window.S9Sub={
+      key: function(){ return key; },
+      active: function(){ return !!key; },
+      load: function(){   // 화면을 열 때 한 번. 사이트에 로그인한 사람만 확인하고, '구독자 아님'은 10분 동안 다시 묻지 않음
+        if(p) return p;
+        p=(async function(){ if(!siteIn()||recentNo()) return ''; key=await ask(); setNo(!key); return key; })();
+        return p;
+      },
+      recheck: async function(){ if(!siteIn()) return ''; setNo(false); key=await ask(); setNo(!key); p=Promise.resolve(key); return key; },   // '결제 확인'을 눌렀을 때 다시 확인
+      drop: function(){ key=''; setNo(true); p=Promise.resolve(''); }   // 서버가 키를 받아 주지 않을 때
+    };
+  })();
+  // ── [회원 로그인 2026-12-15] S9 회원 계정(아임웹과 같은 이메일, 비밀번호는 따로) ──
+  // 로그인하면 이 브라우저가 기억하고, 서버 함수 호출에 session 을 붙여 회원 이용권으로 등급을 받음. 이용권은 관리자 페이지에서 담당자가 줌.
+  (function(){
+    if(window.S9Member) return;
+    var SB='https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY='sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS='s9_member_session_v1';
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ return null; } }
+    function save(x){ try{ if(x) localStorage.setItem(LS, JSON.stringify(x)); else localStorage.removeItem(LS); }catch(e){} }
+    function keep(j){ if(!j||!j.access_token) return null; var x={a:j.access_token, r:j.refresh_token, e:Math.floor(Date.now()/1000)+(j.expires_in||3600), m:(j.user&&j.user.email)||''}; save(x); return x; }
+    async function auth(path, body){
+      var res=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(body)});
+      var j={}; try{ j=await res.json(); }catch(e){}
+      return {ok:res.ok, j:j, st:res.status};
+    }
+    var busy=null;
+    async function token(){
+      var x=load(); if(!x||!x.a) return '';
+      if(x.e-60 > Date.now()/1000) return x.a;
+      if(!busy) busy=(async function(){ var r=await auth('token?grant_type=refresh_token',{refresh_token:x.r}); busy=null; if(r.ok){ var y=keep(r.j); if(y&&!y.m) { y.m=x.m; save(y); } return y?y.a:''; } save(null); return ''; })();
+      return busy;
+    }
+    window.S9Member={
+      token: token,
+      email: function(){ var x=load(); return x&&x.m||''; },
+      signedIn: function(){ var x=load(); return !!(x&&x.a); },
+      mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
+      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)){ try{ if(String(pw)==='1234') localStorage.setItem('s9_member_mustpw','1'); else localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      // [비밀번호 찾기 2026-12-23] 가입 이메일로 인증번호를 보내고(recover), 번호가 맞으면 로그인 상태가 됨(verifyCode). 그다음 setPassword 로 새 비밀번호를 정함
+      recover: async function(email){ var r=await auth('recover',{email:String(email||'').trim().toLowerCase()}); if(r.ok) return {ok:true};
+        var c=String((r.j&&(r.j.error_code||r.j.code))||'');
+        return {ok:false, code:c, msg:(c==='email_address_not_authorized')?'지금은 이 주소로 메일을 보낼 수 없어요. 카카오톡으로 문의해 주세요.':(r.st===429||/rate_limit/.test(c))?'메일을 너무 자주 요청했어요. 잠시 후 다시 해 주세요.':'메일을 보내지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      verifyCode: async function(email,code){ var r=await auth('verify',{type:'recovery', email:String(email||'').trim().toLowerCase(), token:String(code||'').replace(/\D/g,'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:'인증번호가 맞지 않거나 시간이 지났어요. 다시 확인하거나 새로 받아 주세요.'}; },
+      logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
+    };
+    // 정비제원 서버 함수 호출에만 로그인 정보를 붙임 (다른 주소는 손대지 않음)
+    var FN=/sdzcpjogqvhqkrbvzoxx\.supabase\.co\/functions\/v1\/(catalog|method-docs|known-issues|labor-search|labor-summary|my-status|ai-search)(\?|$)/;   // [261226c] labor-summary(AI 요약 카드) · [261226d] my-status(데이터 현황) 포함
+    var of=window.fetch;
+    window.fetch=async function(u,o){
+      try{
+        var url=typeof u==='string'?u:((u&&u.url)||'');
+        var sk=(window.S9Sub&&window.S9Sub.key)?window.S9Sub.key():'';
+        if(FN.test(url) && o && typeof o.body==='string' && sk){   // 정기구독 회원: 구독자 전용 키로 요청
+          var b0=JSON.parse(o.body); if(b0 && typeof b0==='object'){ b0.token=sk; delete b0.session; o=Object.assign({},o,{body:JSON.stringify(b0)}); }
+        }
+        else if(FN.test(url) && o && typeof o.body==='string' && window.S9Member.signedIn()){
+          var t=await token();
+          if(t){ var b=JSON.parse(o.body); if(b && typeof b==='object' && !b.session){ b.session=t; o=Object.assign({},o,{body:JSON.stringify(b)}); } }
+        }
+      }catch(e){}
+      return of.apply(this, [u,o]);
+    };
+  })();
   (function(){
     // [v2] 데이터는 Supabase에서 로드 (내장 DATA/EMBED 제거)
     let DATA = { generations: [], variants: {} };
@@ -21,8 +105,8 @@
       token: (window.__s9Token ? window.__s9Token() : "")
     };
     // [폴백] Supabase에 이 시리즈 카탈로그가 아직 없을 때 표시할 내장 데이터 (null이면 미사용). 마이그레이션 완료 후 삭제 가능
-    const S9_FALLBACK_DATA = {"generations":[{"generation_key":"bmw_i3_i01","title":"i3","year_label":"2014 – 2022","codes":"I01","body_type":"Hatchback / BEV","board_url":""}],"variants":{"bmw_i3_120ah_bev":{"variant_key":"bmw_i3_120ah_bev","generation_key":"bmw_i3_i01","model_type":"120Ah","engine_code":"","fuel":"Electric","capacity_cc":null,"power":"170 HP (125 kW)","model_year":"2019 - 2022","engine_type":"싱글 전기모터 · 42.2kWh · 후륜구동","cylinders":"","consumables":[{"part_category":"에어컨,히터 필터","part_name":"마이크로필터 세트","position":null,"oem_part_no":"64 11 9 321 876","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 디스크 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 라이닝, 비석면 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 마모센서 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 디스크 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 라이닝, 비석면 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"와이퍼","part_name":"와이퍼 블레이드 세트","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""}],"fluids":[{"system":"감속기 오일","fluid_name":"Hypoid Axle Oil G1","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전기 감속기(e-Transmission) · BMW 평생무교환 분류 · 부품 83 22 2 295 532 · 마그네틱 드레인"},{"system":"냉각수","fluid_name":"부동액/냉각수","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전장·구동모터·고전압배터리 회로 냉각 · 상세 미확보"},{"system":"에어컨 냉매","fluid_name":"R134a","spec":"","viscosity":"","capacity":750,"unit":"g","service_note":"R134a · 고전압 배터리 냉각 겸용 · 히트펌프 옵션 · 충전량 후드 스티커 확인"},{"system":"브레이크액","fluid_name":"Brake Fluid","spec":"DOT 4","viscosity":"","capacity":null,"unit":"","service_note":"DOT 4 · 2년 주기 점검/교환 권장"},{"system":"배터리 (12V)","fluid_name":"AGM","spec":"12V","viscosity":"","capacity":null,"unit":"Ah","service_note":"12V 보조 배터리(소형) · 고전압 구동배터리(120Ah · 42.2kWh)와 별개 · 국내 인증 1회충전 주행 248km"}],"labor":[{"job_category":"에어컨,히터 필터","code":"","op_code":"","job_name":"마이크로필터 세트 교환/점검","wt":null,"minutes":null,"hours":0.7,"labor_time_h":0.7,"related_part_category":"에어컨,히터 필터","related_part_no":"64 11 9 321 876","method_url":""},{"job_category":"감속기","code":"","op_code":"","job_name":"감속기 오일 교환/점검","wt":null,"minutes":null,"hours":0.5,"labor_time_h":0.5,"related_part_category":"감속기","related_part_no":"83 22 2 295 532","method_url":""},{"job_category":"프론트 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (앞) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"프론트 브레이크","related_part_no":"","method_url":""},{"job_category":"리어 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (뒤) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"리어 브레이크","related_part_no":"","method_url":""}],"cleaning":[]},"bmw_i3_94ah_bev":{"variant_key":"bmw_i3_94ah_bev","generation_key":"bmw_i3_i01","model_type":"94Ah","engine_code":"","fuel":"Electric","capacity_cc":null,"power":"170 HP (125 kW)","model_year":"2017 - 2018","engine_type":"싱글 전기모터 · 33kWh · 후륜구동","cylinders":"","consumables":[{"part_category":"에어컨,히터 필터","part_name":"마이크로필터 세트","position":null,"oem_part_no":"64 11 9 321 876","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 디스크 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 라이닝, 비석면 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 마모센서 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 디스크 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 라이닝, 비석면 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"와이퍼","part_name":"와이퍼 블레이드 세트","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""}],"fluids":[{"system":"감속기 오일","fluid_name":"Hypoid Axle Oil G1","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전기 감속기(e-Transmission) · BMW 평생무교환 분류 · 부품 83 22 2 295 532 · 마그네틱 드레인"},{"system":"냉각수","fluid_name":"부동액/냉각수","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전장·구동모터·고전압배터리 회로 냉각 · 상세 미확보"},{"system":"에어컨 냉매","fluid_name":"R134a","spec":"","viscosity":"","capacity":750,"unit":"g","service_note":"R134a · 고전압 배터리 냉각 겸용 · 히트펌프 옵션 · 충전량 후드 스티커 확인"},{"system":"브레이크액","fluid_name":"Brake Fluid","spec":"DOT 4","viscosity":"","capacity":null,"unit":"","service_note":"DOT 4 · 2년 주기 점검/교환 권장"},{"system":"배터리 (12V)","fluid_name":"AGM","spec":"12V","viscosity":"","capacity":null,"unit":"Ah","service_note":"12V 보조 배터리(소형) · 고전압 구동배터리(94Ah · 33kWh)와 별개 · 국내 인증 1회충전 주행 208km"}],"labor":[{"job_category":"에어컨,히터 필터","code":"","op_code":"","job_name":"마이크로필터 세트 교환/점검","wt":null,"minutes":null,"hours":0.7,"labor_time_h":0.7,"related_part_category":"에어컨,히터 필터","related_part_no":"64 11 9 321 876","method_url":""},{"job_category":"감속기","code":"","op_code":"","job_name":"감속기 오일 교환/점검","wt":null,"minutes":null,"hours":0.5,"labor_time_h":0.5,"related_part_category":"감속기","related_part_no":"83 22 2 295 532","method_url":""},{"job_category":"프론트 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (앞) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"프론트 브레이크","related_part_no":"","method_url":""},{"job_category":"리어 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (뒤) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"리어 브레이크","related_part_no":"","method_url":""}],"cleaning":[]},"bmw_i3_60ah_bev":{"variant_key":"bmw_i3_60ah_bev","generation_key":"bmw_i3_i01","model_type":"60Ah","engine_code":"","fuel":"Electric","capacity_cc":null,"power":"170 HP (125 kW)","model_year":"2014 - 2016","engine_type":"싱글 전기모터 · 22.6kWh · 후륜구동","cylinders":"","consumables":[{"part_category":"에어컨,히터 필터","part_name":"마이크로필터 세트","position":null,"oem_part_no":"64 11 9 321 876","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 디스크 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 라이닝, 비석면 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"프론트 브레이크","part_name":"브레이크 마모센서 (앞)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 디스크 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"리어 브레이크","part_name":"브레이크 라이닝, 비석면 (뒤)","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""},{"part_category":"와이퍼","part_name":"와이퍼 블레이드 세트","position":null,"oem_part_no":"","aftermarket_part_no":"","buy_url":""}],"fluids":[{"system":"감속기 오일","fluid_name":"Hypoid Axle Oil G1","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전기 감속기(e-Transmission) · BMW 평생무교환 분류 · 부품 83 22 2 295 532 · 마그네틱 드레인"},{"system":"냉각수","fluid_name":"부동액/냉각수","spec":"","viscosity":"","capacity":null,"unit":"L","service_note":"전장·구동모터·고전압배터리 회로 냉각 · 상세 미확보"},{"system":"에어컨 냉매","fluid_name":"R134a","spec":"","viscosity":"","capacity":750,"unit":"g","service_note":"R134a · 고전압 배터리 냉각 겸용 · 히트펌프 옵션 · 충전량 후드 스티커 확인"},{"system":"브레이크액","fluid_name":"Brake Fluid","spec":"DOT 4","viscosity":"","capacity":null,"unit":"","service_note":"DOT 4 · 2년 주기 점검/교환 권장"},{"system":"배터리 (12V)","fluid_name":"AGM","spec":"12V","viscosity":"","capacity":null,"unit":"Ah","service_note":"12V 보조 배터리(소형) · 고전압 구동배터리(60Ah · 22.6kWh)와 별개 · 초기형 · 실주행 약 130~160km"}],"labor":[{"job_category":"에어컨,히터 필터","code":"","op_code":"","job_name":"마이크로필터 세트 교환/점검","wt":null,"minutes":null,"hours":0.7,"labor_time_h":0.7,"related_part_category":"에어컨,히터 필터","related_part_no":"64 11 9 321 876","method_url":""},{"job_category":"감속기","code":"","op_code":"","job_name":"감속기 오일 교환/점검","wt":null,"minutes":null,"hours":0.5,"labor_time_h":0.5,"related_part_category":"감속기","related_part_no":"83 22 2 295 532","method_url":""},{"job_category":"프론트 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (앞) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"프론트 브레이크","related_part_no":"","method_url":""},{"job_category":"리어 브레이크","code":"","op_code":"","job_name":"브레이크 디스크 (뒤) 교환/점검","wt":null,"minutes":null,"hours":0.9,"labor_time_h":0.9,"related_part_category":"리어 브레이크","related_part_no":"","method_url":""}],"cleaning":[]}}};
-    const S9_FALLBACK_REPAIR = [{"generation_key":"bmw_i3_i01","common":[{"category":"17 냉각/열관리","code":"","name":"1 디메미터를교체 한다","wt":"14","minutes":"44","hours":"0.73"},{"category":"17 냉각/열관리","code":"","name":"구울장제니각회로를 보조 냉각수펌프를탈장착/교체 한다","wt":"10","minutes":"40","hours":"0.67"},{"category":"17 냉각/열관리","code":"","name":"좌측 모듈 캐리어 탈장착/교환","wt":"28","minutes":"58","hours":"0.97"},{"category":"17 냉각/열관리","code":"","name":"측 모듈 캐리어탈장착/교환","wt":"28","minutes":"58","hours":"0.97"},{"category":"17 냉각/열관리","code":"","name":"프/- 라인를교체 한다 든낼각수 파이 : 애종 하고 우즈","wt":"12","minutes":"42","hours":"0.7"},{"category":"17 냉각/열관리","code":"17 11 000","name":"라디에이터를 탈장착한다","wt":"14","minutes":"44","hours":"0.73"},{"category":"17 냉각/열관리","code":"17 11 052","name":"좌측 28 캐리어 탈장착/교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"17 냉각/열관리","code":"17 11 054","name":"우측 모듈 캐리어 탈장착/교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"17 냉각/열관리","code":"17 11 056","name":"양쪽 모듈 캐리어 탈장착/교환","wt":"26","minutes":"56","hours":"0.93"},{"category":"17 냉각/열관리","code":"17 11 656","name":"얄쪽 모듈 캐리어 탈장착/교환","wt":"25","minutes":"55","hours":"0.92"},{"category":"17 냉각/열관리","code":"17 12 527","name":"모든 냉각수 파이프/-란인를 교체한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"22 엔진·변속기 마운트","code":"","name":"전자 시스템 및변속기용발침대를 양쪽 탈장착/교체 한다","wt":"80","minutes":"110","hours":"1.83"},{"category":"22 엔진·변속기 마운트","code":"22 11 165","name":"좌측 또는 우측 서포트 베머링를 탈장착/교체한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"22 엔진·변속기 마운트","code":"22 11 166","name":"양측 서포트 베머링를 탈장착/교체한다","wt":"21","minutes":"51","hours":"0.85"},{"category":"22 엔진·변속기 마운트","code":"22 11 655","name":"전기 기계 서포팅 브래킷을 탈장착/교체한다","wt":"76","minutes":"106","hours":"1.77"},{"category":"22 엔진·변속기 마운트","code":"22 11 657","name":"전자시스템 및 변속기용 양쪽 받침대를 탈장착/교체한다","wt":"78","minutes":"108","hours":"1.8"},{"category":"27 전기기계 변속기","code":"","name":"전기기계 변속기 교체","wt":"37","minutes":"67","hours":"1.12"},{"category":"27 전기기계 변속기","code":"27 00 515","name":"전기기계 변속기 탈장착","wt":"31","minutes":"61","hours":"1.02"},{"category":"27 전기기계 변속기","code":"27 21 915","name":"파킹 로크 액추에이터를 탈장착한다","wt":"10","minutes":"40","hours":"0.67"},{"category":"31 앞차축/전륜가이드","code":"","name":"기 33100 알 좌측 또는 우측 스프링 탈장착/교환 프릴 스트렸의 코일","wt":"14","minutes":"44","hours":"0.73"},{"category":"31 앞차축/전륜가이드","code":"","name":"베머링교 양쪽 스위블","wt":"21","minutes":"51","hours":"0.85"},{"category":"31 앞차축/전륜가이드","code":"","name":"알 양쪽 스프링 스트의코 코일 스프릴탈장착/교환","wt":"26","minutes":"56","hours":"0.93"},{"category":"31 앞차축/전륜가이드","code":"","name":"앞 양쪽 휠 베어링 교체","wt":"19","minutes":"49","hours":"0.82"},{"category":"31 앞차축/전륜가이드","code":"31 11 001","name":"앞차축 서포트 교환","wt":"30","minutes":"60","hours":"1"},{"category":"31 앞차축/전륜가이드","code":"31 12 550","name":"좌측 또는 우측 컨트롤암 탈장착","wt":"1","minutes":"31","hours":"0.52"},{"category":"31 앞차축/전륜가이드","code":"31 12 562","name":"양쪽 컨트롤암 교환","wt":"12","minutes":"42","hours":"0.7"},{"category":"31 앞차축/전륜가이드","code":"31 12 563","name":"양쪽 ego! 교환","wt":"14","minutes":"44","hours":"0.73"},{"category":"31 앞차축/전륜가이드","code":"31 12 581","name":"좌측 또는 우측 스위블 베어링 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"31 앞차축/전륜가이드","code":"31 21 508","name":"양쪽 스위블 베어링 교환","wt":"28","minutes":"58","hours":"0.97"},{"category":"31 앞차축/전륜가이드","code":"31 31 515","name":"앞 양쪽 Ame AGH 전체 탈장착","wt":"15","minutes":"45","hours":"0.75"},{"category":"31 앞차축/전륜가이드","code":"31 31 541","name":"앞쪽 좌측 또는 우측 스프링 스트 교환","wt":"16","minutes":"46","hours":"0.77"},{"category":"31 앞차축/전륜가이드","code":"31 31 990","name":"추가작업 차고 조정","wt":"12","minutes":"42","hours":"0.7"},{"category":"31 앞차축/전륜가이드","code":"31 91 000","name":"앞쪽 좌측 또는 우측 스프링 ASS 머셉블리 탈장착","wt":"10","minutes":"40","hours":"0.67"},{"category":"31 앞차축/전륜가이드","code":"31 91 051","name":"앞 양쪽 스프링 스트 교환","wt":"26","minutes":"56","hours":"0.93"},{"category":"32 조향/차륜정렬","code":"32 01 100","name":"전자기계식 파워 스티어릴 Eps) 교환하기","wt":"24","minutes":"54","hours":"0.9"},{"category":"32 조향/차륜정렬","code":"32 31 090","name":"스티머림 칼럼 탈장착","wt":"14","minutes":"44","hours":"0.73"},{"category":"33 뒤차축/후륜구동","code":"","name":"397! . 옥드라임사프트를 오일 사프트 교제 전기 기계 변속기 메서 무 : 성어고을 2757203 의","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"","name":"Ha ees 딜작착/교환","wt":"12","minutes":"42","hours":"0.7"},{"category":"33 뒤차축/후륜구동","code":"","name":"[5320 70232 기구한 3028 으 기라 위 양쪽 환","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"[9003 측출력축달작착/교환 ( 저른걸를기 꼬르 곡 2 콩으글","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"","name":"기 메서 드라이브 사프 트롬 양쪽 오일 사프트쌀 교체 전기 기계 0630 0/포한국 029 을 기준","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"","name":"뒤좌우측측 또는 코일 스프림탈장착/교환","wt":"10","minutes":"40","hours":"0.67"},{"category":"33 뒤차축/후륜구동","code":"","name":"뒤쪽 양 코일 ABA 탈장착/교체한다","wt":"20","minutes":"50","hours":"0.83"},{"category":"33 뒤차축/후륜구동","code":"","name":"뒤쪽 좌측 $2 우측 코일 스프림들 탈장착/교체한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"33 뒤차축/후륜구동","code":"","name":"뒤차축 양쪽 휠 베어링 교환","wt":"14","minutes":"44","hours":"0.73"},{"category":"33 뒤차축/후륜구동","code":"","name":"알족스티어링암달장확/알포 스티어림알될장착/교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"알쪽스티어링알탈잘착/교환 0@22 0/꾸란구 9 공 은은","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"알쪽월서스핀션 전체 호호 006","wt":"43","minutes":"73","hours":"1.22"},{"category":"33 뒤차축/후륜구동","code":"","name":"얄쪽 세미 트레윌릴알 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"","name":"얄쪽트랙션스트컷 0630 0/포한 59 고을 기준","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"양쪽 들력족탈장착/교","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"","name":"우측 스프링 스트럭 업소 뒤좌 교환 측 또는","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"좌초 둘로축탈장착/교환 70#3@ 0/꾸한구 9 고 8 을 기주","wt":"14","minutes":"44","hours":"0.73"},{"category":"33 뒤차축/후륜구동","code":"","name":"추가작업 차고 조절","wt":"10","minutes":"40","hours":"0.67"},{"category":"33 뒤차축/후륜구동","code":"","name":"코일 스 . 뒤쪽 좌 : 릴를탈장착/교체 한다 촉 혹은 우측","wt":"1","minutes":"31","hours":"0.52"},{"category":"33 뒤차축/후륜구동","code":"","name":"호오 스티어릴너클/일 캐리어 탈장착 0630 0/포하구 029 을주","wt":"12","minutes":"42","hours":"0.7"},{"category":"33 뒤차축/후륜구동","code":"33 41 670","name":"뒤차축 양쪽 휠 베머림 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"33 뒤차축/후륜구동","code":"33 52 131","name":"뒤 좌측 또는 우측 스프림 ASa-seo nu 교환","wt":"10","minutes":"40","hours":"0.67"},{"category":"33 뒤차축/후륜구동","code":"33 52 193","name":"뒤 좌측 또는 우측 스프림 AS -eo tH 교환","wt":"12","minutes":"42","hours":"0.7"},{"category":"33 뒤차축/후륜구동","code":"33 52 575","name":"뒤 양쪽 스프링 Aea-a0)-4tH 교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"33 뒤차축/후륜구동","code":"33 53 575","name":"뒤 양쪽 코일 Ame) 탈장착/교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"33 뒤차축/후륜구동","code":"33 53 576","name":"뒤쪽 양 코일 스프림들 탈장착/교체한다","wt":"18","minutes":"48","hours":"0.8"},{"category":"34 브레이크","code":"","name":"(80 4990 유의 개헌. 200 뒤얄쪽 디스: 브레미크의 브레이크 패드 달장착/교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"(80 @99590 820 권인 262 뒤우측 보호 감판달장작하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":",#0 2990 82 가인 202 뒤우측 보호 강판 달장착하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"- 아어 796 후발 브레이크 캘리떠의 양쪽 더스트 슬리브 교쳐","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"-34.99520 깨 ) 부식 브레이크 디스크 수리발법 (브레이크 디스","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"056 유알 유닛 탈거 및장착/교환 99 202:04 50 009) 7 프로 28702 요 0, 8 조이","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"720 2990 유 은) 얄쪽말 보호 강판 탈장착하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"개어 얄쪽뒤 보호 강판 달장착하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"브레 미크 서보 모터 연료압력 센서 교환 하기 해 6505 . 탈작착/","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"알 양쪽 될 브레이크 청소 개 10069 뒤 양쪽 월브레 미크 청소와 조정","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"알/위 디스크 브레미크의 브레이크 패드 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"앞/쉬 디스크 브레미크의 브레이크 패드 교환 알 1515","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"얄쪽뒤 보호 강판 달장착하기/교환하기얄쪽뒤 보호 감판달잘착하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"전동식 진공 펌프 교환 하기","wt":"16","minutes":"46","hours":"0.77"},{"category":"34 브레이크","code":"","name":"해니어알/위 디스크 브레미크의 브레이크 패드 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"해어 뒤일쪽브레 미크 디","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"","name":"히이알쪽 브레이크 백 플레이트 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"34 브레이크","code":"34 51 527","name":"DSC 유압 유닛 탈거 및 장착/교한","wt":"16","minutes":"46","hours":"0.77"},{"category":"34 브레이크","code":"34 52 516","name":"09 커트롤 유닛 탈잘착/교체","wt":"16","minutes":"46","hours":"0.77"},{"category":"36 휠/타이어","code":"","name":"-3611571 개림 교제","wt":"25","minutes":"55","hours":"0.92"},{"category":"36 휠/타이어","code":"","name":"21 림 교체","wt":"1","minutes":"31","hours":"0.52"},{"category":"36 휠/타이어","code":"","name":"뒤쪽 타미머를립 메서 틀려 조립 안쪽 오는","wt":"1","minutes":"31","hours":"0.52"},{"category":"36 휠/타이어","code":"","name":"타이머 4 개를릴 메서 들, 려 조립, 동적 밸런실나 스스 고","wt":"11","minutes":"41","hours":"0.68"},{"category":"36 휠/타이어","code":"36 10 548","name":"23 ens 월 정적 밸런싱","wt":"1","minutes":"31","hours":"0.52"},{"category":"36 휠/타이어","code":"36 11 500","name":"타미머펄크 디스플레이 초기화","wt":"1","minutes":"31","hours":"0.52"},{"category":"36 휠/타이어","code":"36 11 519","name":"1806 될 윌렉트로닉 (ape) esa","wt":"1","minutes":"31","hours":"0.52"},{"category":"36 휠/타이어","code":"36 12 565","name":"QE 또는 AF 타미머를 림메서 Sa 조립","wt":"28","minutes":"58","hours":"0.97"},{"category":"41 차체","code":"","name":"( 뚜즈두측리머 사이드 패 넣을 탈장착한다","wt":"14","minutes":"44","hours":"0.73"},{"category":"41 차체","code":"","name":"(대조 를 탈장: 양측 리머 사이드 패널: 착한다","wt":"18","minutes":"48","hours":"0.8"},{"category":"41 차체","code":"","name":"ㅁ - 러우측 마래 바깥측과안쪽를교체 한다 (30 으으 우 02 승","wt":"29","minutes":"59","hours":"0.98"},{"category":"41 차체","code":"","name":"교저 한다 일족 루프 바 무를 우프 0/우 6","wt":"10","minutes":"40","hours":"0.67"},{"category":"41 차체","code":"","name":"교쳐 한다 변혈 요수 좌측 알하","wt":"9","minutes":"39","hours":"0.65"},{"category":"41 차체","code":"","name":"교환 알 좌측 사이드 패널","wt":"11","minutes":"41","hours":"0.68"},{"category":"41 차체","code":"","name":"널를탈 : 시 5106 널를탈장착 한다 좌측 리머 사이드 패","wt":"1","minutes":"31","hours":"0.52"},{"category":"41 차체","code":"","name":"두탈장착/교환트럴크리드의 힌지","wt":"34","minutes":"64","hours":"1.07"},{"category":"41 차체","code":"","name":"두탈장착/교환트럴크리드의 힌지 두","wt":"26","minutes":"56","hours":"0.93"},{"category":"41 차체","code":"","name":"뒤 좌측 또는 우측도어 교환","wt":"32","minutes":"62","hours":"1.03"},{"category":"41 차체","code":"","name":"뒤 좌측 사이드 패널 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"41 차체","code":"","name":"뒤우측 사이드 패널 교환","wt":"14","minutes":"44","hours":"0.73"},{"category":"41 차체","code":"","name":"드 교환","wt":"18","minutes":"48","hours":"0.8"},{"category":"41 차체","code":"","name":"또는 무 : 또는 우측 로트 도어를교체 한다 좌측","wt":"25","minutes":"55","hours":"0.92"},{"category":"41 차체","code":"","name":"루프 마두터 스킨 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"","name":"를 탈장: 양측 리머 사이드 패널: 착한다을 탈장","wt":"7","minutes":"37","hours":"0.62"},{"category":"41 차체","code":"","name":"매 무기 0 전체를교 처한다","wt":"9","minutes":"39","hours":"0.65"},{"category":"41 차체","code":"","name":"소헌. 00 루프 마쿠터 스킨 교환","wt":"196","minutes":"226","hours":"3.77"},{"category":"41 차체","code":"","name":"시 1 100 더블어 교환 터스킨를 선두","wt":"186","minutes":"216","hours":"3.6"},{"category":"41 차체","code":"","name":"시 21 06 서고르로 기로 포카 좌측 보강재와 함께 & 고봉 0160 5 1922 올","wt":"12","minutes":"42","hours":"0.7"},{"category":"41 차체","code":"","name":"시 5565 알 좌측 사이드 패널 모듈 캐리어 탈장착/교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"","name":"시 5740 뒤우측 사이드 패널 교환","wt":"16","minutes":"46","hours":"0.77"},{"category":"41 차체","code":"","name":"안쪽 커버를탈잠착/교체한다 좌측 또는 우측리머도어","wt":"7","minutes":"37","hours":"0.62"},{"category":"41 차체","code":"","name":"알 Fe 사이드 패널 달장착","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"","name":"알삭란나내자니느 배들; 후부","wt":"14","minutes":"44","hours":"0.73"},{"category":"41 차체","code":"","name":"알얄쪽월하 무스 환 ( 저룡 2@ 외는 꾸 8.42/727)/프 808 구 증가 속는 20097 죽 842/-","wt":"159","minutes":"189","hours":"3.15"},{"category":"41 차체","code":"","name":"알우측사미드 패널 교환","wt":"11","minutes":"41","hours":"0.68"},{"category":"41 차체","code":"","name":"앞도어마무터스킨를탈장착/교체 한다 좌측 혹은 우측","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"","name":"우측 도: 뒤좌 : 프론트 도어 교체 또는 및","wt":"78","minutes":"108","hours":"1.8"},{"category":"41 차체","code":"","name":"우측뒤보갈재를교체 한다 필 ,","wt":"38","minutes":"68","hours":"1.13"},{"category":"41 차체","code":"","name":"을 탈장: 좌측 리머 사이드 패널: 착한다","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"","name":"이속 노면 손상들수리 한다","wt":"28","minutes":"58","hours":"0.97"},{"category":"41 차체","code":"","name":"장착/교체 | 드및 좌측 트렁 탈거 힌지 및","wt":"25","minutes":"55","hours":"0.92"},{"category":"41 차체","code":"","name":"저 1145 로커 패널 교환 하기","wt":"56","minutes":"86","hours":"1.43"},{"category":"41 차체","code":"","name":"저어 어 5 번릴요수우측알하하부를교 처한다 하부를교","wt":"49","minutes":"79","hours":"1.32"},{"category":"41 차체","code":"","name":"좌측 또는 우측 프론트 도어를교체 한다","wt":"20","minutes":"50","hours":"0.83"},{"category":"41 차체","code":"","name":"좌측 마래 바깔측과안족를교체 한다 (80 트 @ 가은 은기 @ 1","wt":"29","minutes":"59","hours":"0.98"},{"category":"41 차체","code":"","name":"좌측 마래 바깥측 [ 필러를교체 한다","wt":"29","minutes":"59","hours":"0.98"},{"category":"41 차체","code":"","name":"좌측 서포트 캐리어 전제 0@2@ 0/포 0 쿠 022 흘 기후","wt":"39","minutes":"69","hours":"1.15"},{"category":"41 차체","code":"","name":"좌측 휠 하우스 알 사이드 멜버를교체 한다 ( 자크정르 제육\" 을 4) ( 고 08- 주 327. 2812 427","wt":"197","minutes":"227","hours":"3.78"},{"category":"41 차체","code":"","name":"줄알 컨버터블 바무 교제 : 프 0/우 6 스키 를거 을)","wt":"10","minutes":"40","hours":"0.67"},{"category":"41 차체","code":"","name":"차설 격벽 알 사이드 멜버를우측휠히무스와 함께 교체 한다 ( 자유절로제유을 42) ( 고 09- 주 3 기의공응윤 227.","wt":"149","minutes":"179","hours":"2.98"},{"category":"41 차체","code":"","name":"차설 격벽 앞 사이드 멤버를 좌측 휠하무스와 함께 교체 한다 0@22 08 @ 을 420 ( 그 02- 수 3 기 4 22 을 420","wt":"168","minutes":"198","hours":"3.3"},{"category":"41 차체","code":"","name":"차실격벽 교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"41 차체","code":"","name":"차실격벽달 장착","wt":"20","minutes":"50","hours":"0.83"},{"category":"41 차체","code":"","name":"촉 또는 무 : 좌 : 트도어를교체한다 (을 도 온기","wt":"24","minutes":"54","hours":"0.9"},{"category":"41 차체","code":"","name":"측 전방 손상부수리 하기","wt":"45","minutes":"75","hours":"1.25"},{"category":"41 차체","code":"","name":"트럴 크리드 환","wt":"47","minutes":"77","hours":"1.28"},{"category":"41 차체","code":"","name":"트렁크 리드 우측탈장착/교체 힌지","wt":"20","minutes":"50","hours":"0.83"},{"category":"41 차체","code":"","name":"트렬 크리드 우측탈장착/교체 힌지","wt":"20","minutes":"50","hours":"0.83"},{"category":"41 차체","code":"","name":"트령 크리드 우측탈장착/교체 힌지","wt":"25","minutes":"55","hours":"0.92"},{"category":"41 차체","code":"41 00 009","name":"알 차체구조 점검","wt":"3","minutes":"33","hours":"0.55"},{"category":"41 차체","code":"41 00 009","name":"좌측 전방부 손상 수리하기","wt":"45","minutes":"75","hours":"1.25"},{"category":"41 차체","code":"41 11 555","name":"우측 로커패널 교환하기","wt":"58","minutes":"88","hours":"1.47"},{"category":"41 차체","code":"41 11 556","name":"HS 보강재와 함께 Bel 교환","wt":"7","minutes":"37","hours":"0.62"},{"category":"41 차체","code":"41 11 556","name":"딜러 우측 보갖재를 교체한다","wt":"79","minutes":"109","hours":"1.82"},{"category":"41 차체","code":"41 11 556","name":"우측 뒤 크로스멤버를 교체한다","wt":"38","minutes":"68","hours":"1.13"},{"category":"41 차체","code":"41 11 556","name":"좌측 £2 우측 알 도어 w 크래쉬 폼 소재를 교체한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"41 차체","code":"41 11 556","name":"차선 격벽 알 oF& 사이드 멤버를 필하무스와 함께 교체한다","wt":"239","minutes":"269","hours":"4.48"},{"category":"41 차체","code":"41 35 580","name":"알 양쪽 사이드 패널 탈장착","wt":"18","minutes":"48","hours":"0.8"},{"category":"41 차체","code":"41 35 582","name":"2 좌측 사이드 패널 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"41 35 582","name":"알 우측 사이드 패널 Det","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"41 35 605","name":"S125 사이드 패널 교환","wt":"16","minutes":"46","hours":"0.77"},{"category":"41 차체","code":"41 35 605","name":"뒤 좌측 사이드 때널 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"41 차체","code":"41 51 540","name":"좌측 혹은 우측 앞 도어 마무터스킨을 탈장착/교체한다 .","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"41 61 500","name":"멘진후드 교환","wt":"12","minutes":"42","hours":"0.7"},{"category":"41 차체","code":"41 62 000","name":"트렁크리드 탈장착","wt":"19","minutes":"49","hours":"0.82"},{"category":"41 차체","code":"41 62 001","name":"트렁크리드 교환","wt":"29","minutes":"59","hours":"0.98"},{"category":"41 차체","code":"41 62 043","name":"좌측 트렁크리드 힌지 탈거 및 장착/교체","wt":"32","minutes":"62","hours":"1.03"},{"category":"41 차체","code":"41 62 515","name":"트럴크리드 우측 힌지 탈잠착/교체","wt":"32","minutes":"62","hours":"1.03"},{"category":"41 차체","code":"41 62 517","name":"(드릉크리드 BH) R","wt":"20","minutes":"50","hours":"0.83"},{"category":"41 차체","code":"41 62 539","name":"트럴크리드의 두 힌지 탈잠착/교환","wt":"32","minutes":"62","hours":"1.03"},{"category":"41 차체","code":"41 62 540","name":"oe Easel 히지 탈거 및 잠착/교체","wt":"22","minutes":"52","hours":"0.87"},{"category":"41 차체","code":"41 62 540","name":"양쪽 트럴크리드 힌지 탈거 및 장착/교체","wt":"22","minutes":"52","hours":"0.87"},{"category":"41 차체","code":"41 62 540","name":"양쪽 트렁크리드 힌지 탈거 및 장착/교체","wt":"22","minutes":"52","hours":"0.87"},{"category":"41 차체","code":"41 62 545","name":"트렁크리드 우측 힌지 탈장착/교체","wt":"31","minutes":"61","hours":"1.02"},{"category":"41 차체","code":"41 63 100","name":"고전압 출전 연결부 커버 헤드 교체","wt":"16","minutes":"46","hours":"0.77"},{"category":"41 차체","code":"41 63 590","name":"충전 연결부 플랩 탈거 및 장착","wt":"1","minutes":"31","hours":"0.52"},{"category":"51 차체 장비","code":"","name":"-5192.656 앞 양쪽 도어 윈도우듀리탈장착/교환","wt":"29","minutes":"59","hours":"0.98"},{"category":"51 차체 장비","code":"","name":"51 스커트름양트림패널를탈장착/교체 한다","wt":"18","minutes":"48","hours":"0.8"},{"category":"51 차체 장비","code":"","name":"더 22202 루측잃 : 고 절식 도어 뮤리를탈장착한다노","wt":"28","minutes":"58","hours":"0.97"},{"category":"51 차체 장비","code":"","name":"더 27156 할알쪽 도어 원달장착/교환우류무 유리 토","wt":"38","minutes":"68","hours":"1.13"},{"category":"51 차체 장비","code":"","name":"더인 29 뒷뮤리일릴","wt":"1","minutes":"31","hours":"0.52"},{"category":"51 차체 장비","code":"","name":"러이 009 알뮤리탈장착","wt":"36","minutes":"66","hours":"1.1"},{"category":"51 차체 장비","code":"","name":"알 좌측 또는 할얄쪽 도어 원","wt":"1","minutes":"31","hours":"0.52"},{"category":"51 차체 장비","code":"","name":"알뮤리 교환","wt":"35","minutes":"65","hours":"1.08"},{"category":"51 차체 장비","code":"","name":"양쪽 리어 도어 스릅달장착/교체","wt":"38","minutes":"68","hours":"1.13"},{"category":"51 차체 장비","code":"","name":"우측 앞쪽 고정식 도어 듀리를달장작 한다","wt":"29","minutes":"59","hours":"0.98"},{"category":"51 차체 장비","code":"","name":"위끄보블너 교환","wt":"14","minutes":"44","hours":"0.73"},{"category":"51 차체 장비","code":"","name":"좌측 또는 우측 루프 프레임 커버를교져 한다","wt":"13","minutes":"43","hours":"0.72"},{"category":"51 차체 장비","code":"","name":"좌측 및 우측 전방 도어룡 모서리 보호 커버를교체 한다","wt":"10","minutes":"40","hours":"0.67"},{"category":"51 차체 장비","code":"","name":"좌측 앞쪽 고정식 도어듀리를달장작 한다","wt":"22","minutes":"52","hours":"0.87"},{"category":"51 차체 장비","code":"","name":"좌측 트럴크롬 - 월하 무스트럿림 탈장착/교환 ㅜ 족브를러눔 ' 하주스트될블쌈삭/새완","wt":"13","minutes":"43","hours":"0.72"},{"category":"51 차체 장비","code":"","name":"크룸 좌측 또는 우측패널을탈장착한다/교환한다","wt":"16","minutes":"46","hours":"0.77"},{"category":"51 차체 장비","code":"","name":"터 2406 양측 도어 로크 아래쪽를탈장착/교제한다","wt":"38","minutes":"68","hours":"1.13"},{"category":"51 차체 장비","code":"","name":"허 1512. 얄 촉의 뒤쪽 바깥측 루프 트림 퍼널를교제 한다 프레임","wt":"15","minutes":"45","hours":"0.75"},{"category":"51 차체 장비","code":"51 22 005","name":"좌측 또는 24 아래 도어 로크 탈장착/교쳐","wt":"19","minutes":"49","hours":"0.82"},{"category":"51 차체 장비","code":"51 22 907","name":"모든 도어 238 탈장착/교환한다","wt":"39","minutes":"69","hours":"1.15"},{"category":"51 차체 장비","code":"51 31 511","name":"알 Ral 교환","wt":"34","minutes":"64","hours":"1.07"},{"category":"51 차체 장비","code":"51 32 670","name":"좌측 앞쪽 고정식 도어 유리를 탈장착한다","wt":"20","minutes":"50","hours":"0.83"},{"category":"51 차체 장비","code":"51 43 751","name":"위 좌측 또는 우측 루프 필러의 트림 틸장착/교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"51 차체 장비","code":"51 47 656","name":"트럴크룸 좌측 또는 우측 WSS 탈장착한다/교환한다","wt":"14","minutes":"44","hours":"0.73"},{"category":"51 차체 장비","code":"51 47 658","name":"트럴크룸의 더스트 몰딩 탈장착하기/교환하기","wt":"24","minutes":"54","hours":"0.9"},{"category":"51 차체 장비","code":"51 47 670","name":"양쪽 트럴크품-월하우스트럿림 탈장착/교환","wt":"7","minutes":"37","hours":"0.62"},{"category":"51 차체 장비","code":"51 47 940","name":"뒤쪽 카펫 탈장착/교체","wt":"24","minutes":"54","hours":"0.9"},{"category":"51 차체 장비","code":"51 71 949","name":"스커트름 양 트림패널를 탈장착/교체한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"51 차체 장비","code":"51 72 005","name":"양쪽 프론트 도어의 모서리 보호 커버 교체","wt":"17","minutes":"47","hours":"0.78"},{"category":"52 시트","code":"","name":"알 양쪽 시트의 로크 제기구탈장착/교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"52 시트","code":"","name":"우측 시트 등받이 커버 교환 앞 좌측 또는","wt":"1","minutes":"31","hours":"0.52"},{"category":"52 시트","code":"","name":"우측 시트 등받이 프레임 앞 좌측 또는 탈장착/교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"52 시트","code":"","name":"우측 시트 앞 좌측 또는 패딩 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"52 시트","code":"","name":"우측시트의 시트 커버 교환 앞 좌측 또는","wt":"19","minutes":"49","hours":"0.82"},{"category":"52 시트","code":"","name":"우측시트의 시트 프레임 앞 좌측 또는 탈장착/교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"52 시트","code":"52 13 020","name":"앞 좌측 또는 우측 NSO 시트 프레임 탈장착/교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"52 시트","code":"52 13 090","name":"알 좌측 또는 우측 시트 등받이 프레임 탈장착/교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"52 시트","code":"52 13 410","name":"앞 좌측 또는 우측 시트의 시트 AWS 등받이 커버 교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"52 시트","code":"52 13 415","name":"Fas 또는 SS 시트 패딩 교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"52 시트","code":"52 13 905","name":"앞 좌측 또는 우측 시트 Sttol AW 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"52 시트","code":"52 13 910","name":"앞 좌측 또는 PS 시트의 시트 AWS Sol AW 교환","wt":"18","minutes":"48","hours":"0.8"},{"category":"52 시트","code":"52 13 911","name":"앞 좌측 또는 PS 시트의 시트 AWS 등받이 커버 교환","wt":"22","minutes":"52","hours":"0.87"},{"category":"54 선루프","code":"","name":"교체 한다 류닛들선 루프 컨트롤","wt":"19","minutes":"49","hours":"0.82"},{"category":"54 선루프","code":"","name":"및선 루프 컨트롤 뮤닛을장착 한다 탈거","wt":"19","minutes":"49","hours":"0.82"},{"category":"54 선루프","code":"54 12 997","name":"글래스 선루프의 AS 디플렉터를 탈장착/교체한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"54 선루프","code":"54 13 161","name":"선루프 컨트롤 뮤닛를 교체한다","wt":"15","minutes":"45","hours":"0.75"},{"category":"54 선루프","code":"54 13 660","name":"선루프 컨트롤 Fle 탈거 및 장착한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"61 일반 전기 시스템","code":"","name":"+ 하도어의외이머릴 리어 스트 관측 또는 우측 교저 한다 하니. 촉 또는","wt":"1","minutes":"31","hours":"0.52"},{"category":"61 일반 전기 시스템","code":"","name":"+ 하되 안전를 배터리 단자의 배터리 (> 배선들교체 한다","wt":"19","minutes":"49","hours":"0.82"},{"category":"61 일반 전기 시스템","code":"","name":"2 타 차게 트럴크리드의와이머릴하니스 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"61 일반 전기 시스템","code":"","name":"「 타우측교저 한다 도어의와이머림하니 스플 좌측 또는","wt":"16","minutes":"46","hours":"0.77"},{"category":"61 일반 전기 시스템","code":"","name":"개고 70027 기게바그늘 단절","wt":"15","minutes":"45","hours":"0.75"},{"category":"61 일반 전기 시스템","code":"","name":"안전를 배터리 단자의빼 터리 (+> 배선들교체 한다","wt":"19","minutes":"49","hours":"0.82"},{"category":"61 일반 전기 시스템","code":"","name":"절점하기고안시 스텔 기","wt":"1","minutes":"31","hours":"0.52"},{"category":"61 일반 전기 시스템","code":"","name":"허 알포 뻐 터리 0) 배션배전기즐될장작/교 처한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"61 일반 전기 시스템","code":"61 12 061","name":"충전 박스 20 및 장척/교제","wt":"20","minutes":"50","hours":"0.83"},{"category":"63 라이트","code":"","name":"-6312.804 양쪽 전조를 교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"","name":"[309 얄쪽 미러 보조 방향지시등랄장착하기/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"","name":"양측 160 전조를 교제","wt":"22","minutes":"52","hours":"0.87"},{"category":"63 라이트","code":"","name":"우측 160 전조등 달 장착","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"","name":"조등 들: 우측 160 전. 장착","wt":"19","minutes":"49","hours":"0.82"},{"category":"63 라이트","code":"","name":"좌측 160 전조등 교체","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"","name":"좌측 전조등 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"63 라이트","code":"63 10 535","name":"NS 주간 SWISS 컨트롤 뮤닛 교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"63 10 535","name":"좌측 전조등 탈장착","wt":"16","minutes":"46","hours":"0.77"},{"category":"63 라이트","code":"63 12 646","name":"양측 60 전조등 달장착","wt":"1","minutes":"31","hours":"0.52"},{"category":"63 라이트","code":"63 13 755","name":"얄쪽 미러 보조 방향지시등 탈장착하기/교환하기","wt":"10","minutes":"40","hours":"0.67"},{"category":"64 히터/에어컨","code":"","name":"다 전기 히터를 탈장","wt":"1","minutes":"31","hours":"0.52"},{"category":"64 히터/에어컨","code":"","name":"랑그 전기 히터를교체 한다","wt":"11","minutes":"41","hours":"0.68"},{"category":"64 히터/에어컨","code":"","name":"착/교환히터/메머컨용블로머탈","wt":"19","minutes":"49","hours":"0.82"},{"category":"64 히터/에어컨","code":"","name":"히터/메머컨용 블로어 탈장착/교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"64 히터/에어컨","code":"64 21 545","name":"전기 히터-히터 mol 낼각수 호스를 교제한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"64 히터/에어컨","code":"64 21 545","name":"전좋식 냉각수 펌프-보상 탤크 냄각수 호스를 교체한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"64 히터/에어컨","code":"64 21 545","name":"히턴 코어 - 보상 탱크 냄각수 호스를 교체한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"65 오디오/내비게이션/정보","code":"","name":"메머백 컨트롤 뮤닛탈장착","wt":"19","minutes":"49","hours":"0.82"},{"category":"65 오디오/내비게이션/정보","code":"65 20 150","name":"백업 안테나 탈장착/교환","wt":"37","minutes":"67","hours":"1.12"},{"category":"65 오디오/내비게이션/정보","code":"65 75 556","name":"HOY 컨트롤 File 교체한다","wt":"12","minutes":"42","hours":"0.7"},{"category":"65 오디오/내비게이션/정보","code":"65 77 720","name":"좌측 6-필러 메어백센서 탈잠착","wt":"10","minutes":"40","hours":"0.67"},{"category":"66 주차/정속주행/카메라","code":"","name":"탈장착 후진 카메라","wt":"19","minutes":"49","hours":"0.82"},{"category":"66 주차/정속주행/카메라","code":"66 12 610","name":"원격조절잘치 교체","wt":"1","minutes":"31","hours":"0.52"},{"category":"66 주차/정속주행/카메라","code":"66 20 522","name":"전방 초를파 센서 한개 탈잠착/교체","wt":"1","minutes":"31","hours":"0.52"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"","name":"선루프 - 조 작용 구동 모터 기머 장치 교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"","name":"선루프 - 조작룡구동 모터 기어 장치 탈장착","wt":"19","minutes":"49","hours":"0.82"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 11 510","name":"앞 좌측 또는 SS 도어잡금장치용 맥추에이터 탈장착/교환","wt":"25","minutes":"55","hours":"0.92"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 11 520","name":"앞 도어잠금장치의 양쪽 액추에이터 탈장착/교환","wt":"50","minutes":"80","hours":"1.33"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 11 520","name":"충전 HAS 액추에이터 교체","wt":"15","minutes":"45","hours":"0.75"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 61 005","name":"선루프 조작용 구동모터 기어장치 탈장착","wt":"15","minutes":"45","hours":"0.75"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 62 000","name":"앞 좌측 또는 우측 윈도우 레귤레이터용 플랫 모터 탈장착/교환","wt":"16","minutes":"46","hours":"0.77"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 62 010","name":"SASS 레귤레이터의 양쪽 플랫 모터 탈장착/교환","wt":"31","minutes":"61","hours":"1.02"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 62 500","name":"앞 좌측 또는 7S 윈도우 레귤레이터용 플랫 모터 탈장착/교환","wt":"15","minutes":"45","hours":"0.75"},{"category":"67 전기식 구동장치(차체 액추에이터)","code":"67 62 510","name":"앞 윈도우 레귤레이터의 양쪽 플랫 모터 탈장착/교환","wt":"29","minutes":"59","hours":"0.98"},{"category":"72 차체 구성품/액세서리","code":"","name":"동반자측메머백 보들 탈장착/교환 모듈","wt":"36","minutes":"66","hours":"1.1"},{"category":"72 차체 구성품/액세서리","code":"","name":"모든 뒤안전 벨트 탈장착/교환","wt":"29","minutes":"59","hours":"0.98"},{"category":"72 차체 구성품/액세서리","code":"","name":"앞 양쪽 안전 벨트 탈장착/교환","wt":"19","minutes":"49","hours":"0.82"},{"category":"72 차체 구성품/액세서리","code":"","name":"앞 양쪽 하부 벨트 탈장착/교환는","wt":"1","minutes":"31","hours":"0.52"},{"category":"72 차체 구성품/액세서리","code":"","name":"우측 시트 사미드 - 메머백앞 좌측 또는 탈장착/교환","wt":"1","minutes":"31","hours":"0.52"},{"category":"72 차체 구성품/액세서리","code":"","name":"우측안전 벨트 탈장착/교환앞 좌측 또는","wt":"14","minutes":"44","hours":"0.73"},{"category":"72 차체 구성품/액세서리","code":"72 11 032","name":"Sos 안전벨트 탈장착/교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"72 차체 구성품/액세서리","code":"72 11 100","name":"뒤 좌측 또는 우측 안전벨트 탈장착/교환","wt":"18","minutes":"48","hours":"0.8"},{"category":"72 차체 구성품/액세서리","code":"72 11 530","name":"앞 좌측 또는 우측 안전벨트 탈장착/교환","wt":"12","minutes":"42","hours":"0.7"},{"category":"72 차체 구성품/액세서리","code":"72 11 532","name":"앞 얄족 안전벨트 탈장착/교환","wt":"22","minutes":"52","hours":"0.87"},{"category":"72 차체 구성품/액세서리","code":"72 11 543","name":"앞 양쪽 하부벨트 탈장착/교환","wt":"10","minutes":"40","hours":"0.67"},{"category":"72 차체 구성품/액세서리","code":"72 11 600","name":"동반자측 메머백 모듈 탈장착/교환","wt":"40","minutes":"70","hours":"1.17"},{"category":"72 차체 구성품/액세서리","code":"72 12 060","name":"좌측 또는 우측 매리 메어백 탈잠착/교환","wt":"24","minutes":"54","hours":"0.9"},{"category":"72 차체 구성품/액세서리","code":"72 12 061","name":"좌측 또는 우측 매리 메어백 탈장착/교환","wt":"26","minutes":"56","hours":"0.93"},{"category":"72 차체 구성품/액세서리","code":"72 12 560","name":"좌측 또는 2S 매리 메어백 탈잠착/교환","wt":"22","minutes":"52","hours":"0.87"},{"category":"84 통신 시스템","code":"","name":"058 허브 탈장착/교체","wt":"19","minutes":"49","hours":"0.82"},{"category":"84 통신 시스템","code":"84 31 556","name":"동반자측 핸즈프리 시스템용 마이크로폰 탈장착/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"84 통신 시스템","code":"84 91 521","name":"문전자측 핸즈프리 시스템용 마이크로폰 탈장착/교환하기","wt":"1","minutes":"31","hours":"0.52"},{"category":"99 페인팅","code":"","name":"ede 위한 우측 프론트 사미드 패널 분해 및 설치작업","wt":"16","minutes":"46","hours":"0.77"},{"category":"99 페인팅","code":"","name":"ede 위해 프론트 도어 좌측 또는 우측 탈부착 작업","wt":"1","minutes":"31","hours":"0.52"},{"category":"99 페인팅","code":"","name":"도장를 위한 좌측 프론트 사이드 패널 분해 및 설치작업","wt":"16","minutes":"46","hours":"0.77"},{"category":"99 페인팅","code":"","name":"만부콕펙인 도어 좌도잘를 또는 우측 위해 프론트","wt":"19","minutes":"49","hours":"0.82"},{"category":"99 페인팅","code":"","name":"우측 뒤 사미드 패널 철거 및 장착작업시 도장한다","wt":"15","minutes":"45","hours":"0.75"},{"category":"99 페인팅","code":"","name":"우측뒤 | 사미드우측뒤및장착작업시도장 한다 패널 철거","wt":"19","minutes":"49","hours":"0.82"},{"category":"99 페인팅","code":"","name":"좌측 뒤 MOIS 패널 철거 및 장착작업시 도장한다","wt":"1","minutes":"31","hours":"0.52"},{"category":"99 페인팅","code":"","name":"좌측 뒤사미드및장착작업시도장 한다 패널 철거","wt":"19","minutes":"49","hours":"0.82"}],"engines":[]}];   // 내장 고장수리 작업시간(선택)
+    const S9_FALLBACK_DATA = null;
+    const S9_FALLBACK_REPAIR = null;   // 내장 고장수리 작업시간(선택)
     // M모델 판별 (M-ZF8HP / M-DCT 가격·작업시간 분기): 모델명 정규식 + M엔진(S55/S58/S63/S68…) 코드
     var S9_M_RE = /\bi3\s*M\b/;
     var S9_HYD_PS = {};   // 유압식 파워스티어링 세대(파워스티어링 오일 소모품 표시)   // bmw_i3: 전기차(EPS)
@@ -35,6 +119,7 @@
     var S9_METHOD_DOCS_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/method-docs"; // 작업 매뉴얼(PDF·양식 문서) 조회
     var S9_MD={};   // variant_key → {loading, items, synonyms, at}
     var S9_LABOR_SEARCH_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-search"; // 고장수리 서버 검색
+    var S9_LABOR_SUMMARY_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/labor-summary"; // [261226c] 2층: 검색 결과 AI 요약 카드 (결과 표 안의 값만 정리 · 회원 전용 · 캐시)
     var S9_LABOR_OK=false;
     function s9ApplyLabor(L){
       try{
@@ -230,14 +315,293 @@
     };
     const TABS = [
       {key:'spec',label:'기본제원'},{key:'issues',label:'트러블노트'},{key:'consumables',label:'소모품'},
-      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'cleaning',label:'클리닝'}
-    ];
+      {key:'fluids',label:'오일·용량'},{key:'labor',label:'작업시간·매뉴얼'},{key:'videos',label:'작업영상',hide0:true},{key:'cleaning',label:'클리닝'},{key:'status',label:'데이터 현황·내 요청'}
+    ];   // [261226d] 작업영상 탭은 영상이 있는 차종에서만 보임(hide0) · '데이터 현황·내 요청' 탭 추가
     const root = document.getElementById('s9-bmw-i3-series-page');
     const S9_VEHICLE_SELECT_URL = "https://s9a.co.kr/bmw_select";
     const $ = id => document.getElementById(id);
     const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const SHOP_SEARCH_URL = "/search?q=";
     const METHOD_URL = "/search?q=";
+    // ── [구독 R&D 2026-12-21] 4시리즈만: 구독자 전용 탭 잠금 안내 · 구독 결제 옆 창 · 구독자 로그인 · 결제 확인 ──
+    const S9_PAY_URL = 'https://s9a.co.kr/1532/?idx=440';       // 구독 결제 페이지 (5시리즈 화면과 같은 주소)
+    const S9_ASK_URL = 'https://pf.kakao.com/_xnmmjxj/chat';    // 카카오톡 문의
+    const S9_PAY_CHECK_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/s9-pay';   // 결제 확인 (아임웹 주문 조회 → 이용권)
+    const S9_SUB_TABS = {issues:'트러블노트의 원인·해결은 회원 전용이에요', labor:'작업시간 검색은 회원 전용이에요', videos:'작업영상은 회원 전용이에요', cleaning:'클리닝은 회원 전용이에요', mine:'내 질문·검색 기록과 처리 상태는 회원 전용이에요'};
+    const S9_SUB_ITEMS = [['issues','트러블노트','차종별로 알려진 문제의 원인과 해결'],['labor','작업시간·매뉴얼','표준 작업시간 검색과 작업 매뉴얼'],['mine','데이터 현황·내 요청','내 질문·0건 검색이 접수되어 등록되는 과정 확인'],['cleaning','클리닝','클리닝 작업 내용과 작업시간']];
+    var S9_TIER = null;          // 서버가 알려 준 등급 (free · basic · full). 모르면 잠금으로 봄
+    var S9_MEMBER = null;        // 서버가 알려 준 회원 상태 {status:'active'|'no_pass', expires_at}
+    var S9_VIEW_MODE = null;     // 'per_variant' = 구독자: 차종을 하나씩 열 때 열람 한도를 셈
+    var S9_VIEW = {};            // variant_key → {state:'loading'|'ok'|'confirm'|'over'|'err', msg, bal, reached}
+    var S9_CREDIT = null;        // [열람권 2026-12-22] 열람권 회원: {balance, day_used, day_limit, until, days_left, expired} (서버가 알려 준 값)
+    function s9CreditSet(cv){ if(cv&&cv.credit) S9_CREDIT={balance:cv.balance|0, day_used:cv.day_used|0, day_limit:cv.day_limit|0,
+      until:(typeof cv.valid_until==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(cv.valid_until))?cv.valid_until:'', days_left:(cv.days_left==null?null:(cv.days_left|0)), expired:!!cv.expired}; }
+    // [유효기간 2026-12-22] 열람권은 결제 후 30일(그날 밤까지). 날짜는 서버가 알려 준 값만 씀
+    function s9UntilText(){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((S9_CREDIT&&S9_CREDIT.until)||''); return m?(m[1]+'.'+m[2]+'.'+m[3]):''; }
+    function s9CreditBarHTML(){   // 회원 줄에 붙는 열람권 표시
+      if(!S9_CREDIT) return '';
+      var u=s9UntilText(), n=S9_CREDIT.balance|0, dl=S9_CREDIT.days_left;
+      if(S9_CREDIT.expired) return ' · <b>열람권 유효기간이 지났습니다</b>'+(u?' ('+u+'까지)':'');
+      return ' · 열람권 <b>'+n+'건</b>'+((u&&n>0)?' · '+u+'까지'+((dl!=null&&dl>=0&&dl<=7)?(dl===0?' (오늘까지)':' ('+dl+'일 남음)'):''):'');
+    }
+    function s9SubLocked(){ return S9_TIER!=='basic' && S9_TIER!=='full'; }                 // 구독 등급이 아님
+    function s9PerVariant(){ return !s9SubLocked() && S9_VIEW_MODE==='per_variant'; }       // 구독자: 차종을 하나씩 엶
+    function s9VarState(v){ var st=v&&S9_VIEW[v.variant_key]; return st?st.state:''; }
+    function s9TabLock(key,v){   // '' 열림 · 'sub' 구독 안내 · 'wait' 여는 중 · 'confirm' 열람권 1건 사용 확인 · 'over' 열람권 소진·한도 · 'err' 실패
+      if(!S9_SUB_TABS[key]) return '';
+      if(s9SubLocked()) return 'sub';
+      if(s9PerVariant()){ var st=s9VarState(v); return st==='ok'?'':(st==='over'||st==='err'||st==='confirm')?st:'wait'; }
+      return '';
+    }
+    function s9AskHref(){ return S9_ASK_URL || ('mailto:'+S9_FIX_EMAIL); }
+    function s9SubLockHTML(key){
+      return '<button type="button" class="s9-sub-lock" data-s9-sub="'+esc(key)+'"><span class="s9-sub-ic">\uD83D\uDD12</span><span class="s9-sub-tx"><b>'+esc(S9_SUB_TABS[key]||'회원 전용이에요')+'</b><small>여기를 누르면 구독 안내 창이 열립니다</small></span><span class="s9-sub-go">구독 안내 보기 \u203A</span></button>';
+    }
+    function s9SubStateHTML(lk,v){   // 구독자가 차종을 여는 중 · 열람 한도 · 실패
+      var vk=(v&&v.variant_key)||'', st=S9_VIEW[vk]||{};
+      if(lk==='confirm'){   // [열람권] 차감하기 전에 남은 건수를 보여 주고 한 번 확인받음
+        var bal=st.bal|0;
+        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 1건을 사용해 이 차종을 엽니다</b><p>남은 열람권 '+bal+'건 \u2192 '+(bal-1)+'건<br>오늘 하루 동안은 다시 보셔도 차감되지 않습니다.'+(s9UntilText()?'<br>열람권 유효기간: '+s9UntilText()+'까지':'')+'</p><button type="button" class="s9-sub-statebtn" data-use-vk="'+esc(vk)+'">1건 사용해 열기</button></div></div>';
+      }
+      if(lk==='over'){
+        if(st.reached==='expired') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권 유효기간이 지났어요</b><p>'+(s9UntilText()?s9UntilText()+'까지 쓸 수 있는 열람권이었습니다.<br>':'')+'더 보시려면 열람권을 결제해 주세요.</p><a class="s9-sub-statebtn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">열람권 결제하기</a></div></div>';
+        if(st.reached==='balance') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>열람권을 모두 사용했어요</b><p>더 보시려면 열람권을 결제해 주세요.</p><a class="s9-sub-statebtn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">열람권 결제하기</a></div></div>';
+        return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>'+(st.reached==='day'?'오늘 열람 한도를 모두 사용했어요':'열람 한도를 모두 사용했어요')+'</b><p>'+esc(st.msg||'더 이용하시려면 문의해 주세요.')+'</p><a class="s9-sub-statebtn" href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a></div></div>';
+      }
+      if(lk==='err') return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>이 차종을 열지 못했어요</b><p>잠시 후 다시 눌러 주세요.</p><button type="button" class="s9-sub-statebtn" data-open-vk="'+esc(vk)+'">다시 열기</button></div></div>';
+      return '<div class="s9-sub-wrap"><div class="s9-sub-state"><b>이 차종을 여는 중이에요</b><p>잠시만 기다려 주세요.</p></div></div>';
+    }
+    // 구독자: 차종 하나를 열람 한도 안에서 엶 (5시리즈 화면과 같은 방식)
+    async function s9OpenVariant(vk,use){   // use=true: 확인을 받은 뒤 열람권 1건 사용. 없으면 확인만(오늘 이미 연 차종은 바로 열림)
+      var v=DATA.variants[vk]; if(!v||!s9PerVariant()) return;
+      var st=S9_VIEW[vk]; if(st&&(st.state==='loading'||st.state==='ok')) return;
+      S9_VIEW[vk]={state:'loading'};
+      try{
+        var res=await fetch(S9_CATALOG.functionUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s9GetToken(),series:S9_CATALOG.series,variant_key:vk,use:!!use})});
+        var p=await res.json(); if(!res.ok||p.error) throw new Error(p.error||('HTTP '+res.status));
+        var cv=p.view||{}; s9CreditSet(cv);
+        if(!cv.ok){ S9_VIEW[vk]=(cv.credit&&cv.need_confirm)?{state:'confirm',bal:cv.balance|0}:{state:'over',msg:cv.message||'',reached:cv.reached||''}; }
+        else {
+          var fresh=p.data&&p.data.variants&&p.data.variants[vk];
+          if(fresh&&!fresh.locked){   // 이 차종만 따로 후처리(고장수리 작업시간 병합 등)
+            var all=DATA.variants; DATA.variants={}; DATA.variants[vk]=fresh;
+            try{ s9PostProcess(p.repair_labor||[]); } finally { all[vk]=DATA.variants[vk]; DATA.variants=all; }
+            index=null;
+          }
+          S9_VIEW[vk]={state:'ok'};
+          delete S9_MD[vk]; s9LoadMethods(DATA.variants[vk]);
+          s9LoadIssuesFor(DATA.variants[vk]);
+        }
+      }catch(err){ console.warn('[S9] 차종 열기 실패', err); S9_VIEW[vk]={state:'err'}; }
+      s9MemberBar();
+      if(state.view==='detail'&&state.vk===vk) renderDetail();
+    }
+    async function s9LoadIssuesFor(v){   // 연 차종: 그 세대 트러블노트의 원인·해결을 받아 바꿔 끼움
+      try{
+        var res=await fetch(S9_ISSUES_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s9GetToken(),series:S9_CATALOG.series,variant_key:v.variant_key})});
+        var p=await res.json(); if(!res.ok||p.error) throw new Error(p.error||('HTTP '+res.status));
+        var byId={}; (p.items||[]).forEach(function(it){ if(!it.locked) byId[it.id]=it; });
+        S9_ISSUES=S9_ISSUES.map(function(it){ return byId[it.id]||it; });
+        index=null; if(state.view==='detail'&&state.vk===v.variant_key) renderDetail();
+      }catch(err){ console.warn('[S9] 트러블노트(원인·해결) 로드 실패', err); }
+    }
+    // ── 구독자 로그인 창 · 비밀번호 바꾸기 · 회원 상태 줄 (5시리즈 화면에서 그대로 가져옴) ──
+    function s9MemberBar(){   // 화면 맨 위: 지금 어떤 상태로 보고 있는지
+      var M=window.S9Member; if(!M) return;
+      var bar=root.querySelector('.s9-mbar');
+      if(window.S9Sub&&window.S9Sub.active()&&!s9SubLocked()){   // 정기구독 회원(구독자 전용 키): 로그인 없이 전체 자료
+        if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
+        bar.innerHTML='<span class="s9-mbar-tx"><b>정기구독 회원</b> · 전체 자료를 보고 계십니다</span>'; return;
+      }
+      if(!M.signedIn() && S9_TIER!=='free'){ if(bar) bar.remove(); return; }   // 지금처럼 공용 토큰으로 다 보이는 페이지에는 줄을 띄우지 않음
+      if(!bar){ bar=document.createElement('div'); bar.className='s9-mbar'; root.insertBefore(bar, root.firstChild); }
+      var h;
+      if(!M.signedIn()) h='<span class="s9-mbar-tx"><b>공개 자료</b>를 보고 계십니다 · 구독 회원은 로그인해 주세요</span><button type="button" class="s9-mbar-btn" data-s9-login>구독자 로그인</button>';
+      else if(M.mustChange&&M.mustChange()) h='<span class="s9-mbar-tx">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다</span><button type="button" class="s9-mbar-btn" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
+      else if(S9_MEMBER&&S9_MEMBER.status==='active'){ var d=S9_MEMBER.expires_at?String(S9_MEMBER.expires_at).slice(0,10):''; h='<span class="s9-mbar-tx"><b>S9 구독자</b> '+esc(M.email())+(d?' · '+esc(d)+'까지':'')+s9CreditBarHTML()+'</span><button type="button" class="s9-mbar-out" data-s9-pw>비밀번호 바꾸기</button><button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>'; }
+      else h='<span class="s9-mbar-tx">'+esc(M.email())+' · 구독 전입니다</span>'+(S9_PAY_URL?'<a class="s9-mbar-btn" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 안내</a>':'')+'<button type="button" class="s9-mbar-out" data-s9-logout>로그아웃</button>';
+      bar.innerHTML=h;
+    }
+    function s9PwOpen(){   // 회원이 임시 비밀번호(1234)를 사이트와 같은 비밀번호로 바꾸기
+      var must=!!(window.S9Member.mustChange&&window.S9Member.mustChange());
+      var w=root.querySelector('.s9-mpw'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
+      w=document.createElement('div'); w.className='s9-mlogin s9-mpw';
+      w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">비밀번호 바꾸기</b>'
+        +'<p class="s9-mlogin-p">'+(must?'처음 오셨네요. 사이트 로그인과 같은 비밀번호로 바꾸시면 구독 자료가 열립니다.':'사이트 로그인과 같은 비밀번호로 맞춰 두시면 편합니다.')+'</p>'
+        +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+        +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
+        +'<div class="s9-mlogin-err" role="alert"></div>'
+        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">비밀번호 바꾸기</button>'+(must?'':'<button type="button" class="s9-lock-ask" data-s9-close>닫기</button>')+'</div></form>';
+      root.appendChild(w);
+      var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
+      f.addEventListener('submit', async function(e){
+        e.preventDefault(); er.textContent='';
+        var p=f.p.value;
+        if(p.length<6){ er.textContent='6자 이상으로 정해 주세요.'; return; }
+        if(p==='1234'){ er.textContent='임시 비밀번호와 다른 비밀번호로 정해 주세요.'; return; }
+        if(p!==f.q.value){ er.textContent='두 번 넣은 비밀번호가 달라요.'; return; }
+        var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='바꾸는 중...';
+        var r=await window.S9Member.setPassword(p);
+        if(r.ok){ f.innerHTML='<b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">이제 구독 자료를 보실 수 있습니다. 다음부터는 새 비밀번호로 로그인해 주세요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-pay" data-s9-reload>확인</button></div>'; return; }
+        er.textContent=r.msg; b.disabled=false; b.textContent='비밀번호 바꾸기';
+      });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-reload]')){ location.reload(); return; } if(must) return; if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 배경 클릭으로는 닫히지 않음 — '닫기' 버튼으로만
+      f.p.focus();
+    }
+    var s9payRechecked=false;
+    async function s9LoginAfterPayCheck(email,pw,b,r){   // [261226] 로그인이 안 되면 결제 확인을 한 번 돌리고(방금 결제 → 열람권·계정 생성) 다시 로그인. 페이지당 한 번만
+      if(s9payRechecked) return r; s9payRechecked=true;
+      if(b) b.textContent='결제 확인 중...';
+      try{ var res=await fetch(S9_PAY_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
+        var d=null; try{ d=await res.json(); }catch(e){}
+        if(res.ok&&d&&d.ok&&!d.throttled){ if(b) b.textContent='다시 로그인 중...'; var r2=await window.S9Member.login(email,pw); if(r2.ok) return r2; }
+      }catch(e){}
+      return r;
+    }
+    function s9LoginOpen(){
+      var w=root.querySelector('.s9-mlogin'); if(w){ w.hidden=false; var i=w.querySelector('input'); if(i) i.focus(); return; }
+      w=document.createElement('div'); w.className='s9-mlogin';
+      w.innerHTML='<form class="s9-mlogin-box" novalidate><b class="s9-mlogin-h">S9 구독자 로그인</b>'
+        +'<p class="s9-mlogin-p">사이트에 가입하신 이메일을 넣어 주세요. <b>비밀번호는 사이트 비밀번호와 따로</b>입니다.<br>처음 비밀번호는 가입하신 <b>휴대폰 번호 뒤 네 자리</b>이고, 로그인하면 바로 비밀번호를 바꾸는 창이 나옵니다.<br><small>담당자에게 임시 비밀번호를 안내받으셨으면 그 번호를 넣어 주세요.</small></p>'
+        +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
+        +'<label>비밀번호<input type="password" name="p" autocomplete="current-password" required></label>'
+        +'<div class="s9-mlogin-err" role="alert"></div>'
+        +'<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">로그인</button><button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'
+        +'<p class="s9-mlogin-help">비밀번호가 기억나지 않으면 <button type="button" class="s9-mlogin-link" data-s9-forgot>메일 인증으로 다시 정하기</button> · <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡 문의</a></p></form>';
+      root.appendChild(w);
+      var f=w.querySelector('form'), er=w.querySelector('.s9-mlogin-err');
+      f.addEventListener('submit', async function(e){
+        e.preventDefault(); er.textContent='';
+        var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
+        var r=await window.S9Member.login(f.e.value, f.p.value);
+        if(!r.ok&&/맞지 않아요/.test(r.msg)) r=await s9LoginAfterPayCheck(f.e.value, f.p.value, b, r);   // [261226] 방금 결제한 분이면 결제 확인 뒤 자동으로 다시 로그인
+        if(r.ok){ if(window.S9Member.mustChange&&window.S9Member.mustChange()){ w.remove(); s9MemberBar(); s9PwOpen(); return; } location.reload(); return; }
+        er.textContent=r.msg+(/맞지 않아요/.test(r.msg)?' 사이트 비밀번호와는 다른 비밀번호예요(처음은 휴대폰 번호 뒤 네 자리). 방금 결제하셨다면 1분 뒤 다시 시도해 주시고, 기억나지 않으면 아래 "메일 인증으로 다시 정하기"를 눌러 주세요.':''); b.disabled=false; b.textContent='로그인';
+      });
+      w.addEventListener('click', function(e){ if(e.target.closest&&e.target.closest('[data-s9-forgot]')){ var ie=f.querySelector('input[name=e]'); w.hidden=true; s9ResetOpen(ie?ie.value:''); return; } if(e.target.closest&&e.target.closest('[data-s9-close]')) w.hidden=true; });   // [261226] 어두운 배경을 눌러도 닫히지 않음 — '닫기' 버튼으로만 (넣던 아이디·비밀번호가 사라지지 않게)
+      f.e.focus();
+    }
+    function s9ResetOpen(email){   // [비밀번호 찾기 2026-12-23] 메일로 받은 인증번호로 새 비밀번호 정하기
+      var old=root.querySelector('.s9-mreset'); if(old) old.remove();
+      var w=document.createElement('div'); w.className='s9-mlogin s9-mreset'; root.appendChild(w);
+      var M=window.S9Member, addr=String(email||'').trim().toLowerCase(), verified=false, done=false;
+      var btns=function(main,sub){ return '<div class="s9-lock-btns"><button type="submit" class="s9-lock-pay">'+main+'</button>'+(sub||'')+'<button type="button" class="s9-lock-ask" data-s9-close>닫기</button></div>'; };
+      var help='<p class="s9-mlogin-help">메일이 보이지 않으면 스팸함을 확인해 주세요. 그래도 없으면 <a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</p>';
+      function step1(){
+        w.innerHTML='<form class="s9-mlogin-box" novalidate data-step="1"><b class="s9-mlogin-h">비밀번호 다시 정하기</b>'
+          +'<p class="s9-mlogin-p">구독자 로그인에 쓰는 이메일로 <b>인증번호</b>를 보내 드립니다. 그 번호를 넣으면 새 비밀번호를 정할 수 있습니다.</p>'
+          +'<label>아이디(이메일)<input type="email" name="e" autocomplete="username" required></label>'
+          +'<div class="s9-mlogin-err" role="alert"></div>'
+          +btns('인증번호 메일 받기','<button type="button" class="s9-lock-ask" data-s9-havecode>인증번호를 이미 받았어요</button>')+help+'</form>';
+        var f=w.querySelector('form'), er=f.querySelector('.s9-mlogin-err'), ie=f.querySelector('input[name=e]'); ie.value=addr;
+        var good=function(){ addr=String(ie.value||'').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)){ er.textContent='이메일 주소를 확인해 주세요.'; return false; } return true; };
+        f.addEventListener('submit', async function(e){ e.preventDefault(); er.textContent=''; if(!good()) return;
+          var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='보내는 중...';
+          var r=await M.recover(addr);
+          if(r.ok){ step2(true); return; }
+          er.textContent=r.msg; b.disabled=false; b.textContent='인증번호 메일 받기'; });
+        f.querySelector('[data-s9-havecode]').addEventListener('click', function(){ er.textContent=''; if(good()) step2(false); });
+        ie.focus();
+      }
+      function step2(sent){
+        w.innerHTML='<form class="s9-mlogin-box" novalidate data-step="2"><b class="s9-mlogin-h">인증번호와 새 비밀번호</b>'
+          +'<p class="s9-mlogin-p"><b>'+esc(addr)+'</b> '+(sent?'로 인증번호를 보냈습니다. 구독자 로그인에 등록된 주소가 아니면 메일이 가지 않습니다.':'로 받은 인증번호를 넣어 주세요.')+'</p>'
+          +'<label>인증번호 (메일로 받은 숫자)<input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></label>'
+          +'<label>새 비밀번호<input type="password" name="p" autocomplete="new-password" required></label>'
+          +'<label>한 번 더<input type="password" name="q" autocomplete="new-password" required></label>'
+          +'<div class="s9-mlogin-err" role="alert"></div>'
+          +btns('비밀번호 바꾸기','<button type="button" class="s9-lock-ask" data-s9-again>인증번호 다시 받기</button>')+help+'</form>';
+        var f=w.querySelector('form'), er=f.querySelector('.s9-mlogin-err'), q=function(n){ return f.querySelector('input[name='+n+']'); };
+        f.addEventListener('submit', async function(e){ e.preventDefault(); er.textContent='';
+          var code=String(q('c').value||'').replace(/\D/g,''), p=q('p').value;
+          if(code.length<6){ er.textContent='메일로 받은 인증번호를 넣어 주세요.'; return; }
+          if(p.length<6){ er.textContent='새 비밀번호는 6자 이상으로 정해 주세요.'; return; }
+          if(p==='1234'){ er.textContent='임시 비밀번호와 다른 비밀번호로 정해 주세요.'; return; }
+          if(p!==q('q').value){ er.textContent='두 번 넣은 비밀번호가 달라요.'; return; }
+          var b=f.querySelector('[type=submit]'); b.disabled=true; b.textContent='확인 중...';
+          if(!verified){ var v=await M.verifyCode(addr, code); if(!v.ok){ er.textContent=v.msg; b.disabled=false; b.textContent='비밀번호 바꾸기'; return; } verified=true; }   // 인증번호는 한 번만 쓸 수 있어, 확인된 뒤에는 다시 묻지 않음
+          var r=await M.setPassword(p);
+          if(r.ok){ done=true; w.innerHTML='<div class="s9-mlogin-box"><b class="s9-mlogin-h">비밀번호를 바꿨어요</b><p class="s9-mlogin-p">로그인된 상태입니다. 다음부터는 새 비밀번호로 로그인해 주세요.</p><div class="s9-lock-btns"><button type="button" class="s9-lock-pay" data-s9-reload>확인</button></div></div>'; return; }
+          er.textContent=r.msg; b.disabled=false; b.textContent='비밀번호 바꾸기'; });
+        f.querySelector('[data-s9-again]').addEventListener('click', function(){ if(!verified) step1(); });
+        q('c').focus();
+      }
+      // 바깥을 눌러도 닫히지 않음(넣던 내용이 사라지지 않게). 인증만 하고 비밀번호를 정하지 않은 채 닫으면 로그인 상태를 남기지 않음
+      w.addEventListener('click', function(e){ var t=e.target; if(!t.closest) return; if(t.closest('[data-s9-reload]')){ location.reload(); return; }
+        if(t.closest('[data-s9-close]')){ if(verified&&!done){ M.logout(); } w.remove(); } });
+      step1();
+    }
+    // ── 구독 안내 옆 창 ──
+    var s9subEl=null;
+    function s9SubFootHTML(){
+      var M=window.S9Member, inn=!!(M&&M.signedIn()), must=!!(inn&&M.mustChange&&M.mustChange()), h='';
+      if(must){
+        h+='<p class="s9-sub-me">'+esc(M.email())+' · 비밀번호를 바꾸시면 구독 자료가 열립니다.</p>'
+          +'<button type="button" class="s9-sub-pay" data-sub-act="pw">비밀번호 바꾸기</button>';
+      } else {
+        if(inn) h+='<p class="s9-sub-me">'+esc(M.email())+' 계정은 아직 구독 전입니다.</p>';
+        h+='<a class="s9-sub-pay" href="'+esc(S9_PAY_URL)+'" target="_blank" rel="noopener">구독 결제하기</a>'
+          +'<button type="button" class="s9-sub-ask" data-sub-act="check">결제했어요 · 결제 확인</button>';
+        if(!inn) h+='<button type="button" class="s9-sub-ask" data-sub-act="login">구독자 로그인</button>';
+      }
+      h+='<p class="s9-sub-msg" data-submsg role="status"></p>'
+        +'<p class="s9-sub-links"><a href="'+esc(s9AskHref())+'" target="_blank" rel="noopener">카카오톡으로 문의하기</a>'+(inn?'<button type="button" data-sub-act="logout">로그아웃</button>':'')+'</p>'
+        +'<p class="s9-sub-note">결제가 확인되면 사이트 가입 이메일로 로그인해 보실 수 있습니다.</p>';
+      return h;
+    }
+    function s9SubEnsure(){ if(s9subEl) return s9subEl;
+      s9subEl=document.createElement('div'); s9subEl.className='s9-sub-ov';
+      s9subEl.innerHTML='<aside class="s9-sub-drawer" role="dialog" aria-modal="true" aria-label="S9 구독 안내">'
+        +'<div class="s9-sub-head"><span class="s9-sub-eyebrow">S9 MEMBERSHIP</span><button type="button" class="s9-sub-x" data-subx="1" aria-label="닫기">\u00d7</button></div>'
+        +'<div class="s9-sub-body"><h3 class="s9-sub-ttl" data-subttl></h3><p class="s9-sub-lead">S9 구독 회원이 되시면 아래 자료를 보실 수 있습니다.</p>'
+        +'<ul class="s9-sub-list">'+S9_SUB_ITEMS.map(function(it){ return '<li data-subitem="'+it[0]+'"><b>'+esc(it[1])+'</b><span>'+esc(it[2])+'</span></li>'; }).join('')+'</ul></div>'
+        +'<div class="s9-sub-foot" data-subfoot></div></aside>';
+      s9subEl.addEventListener('click',function(e){ var t=e.target; if(t===s9subEl||(t.getAttribute&&t.getAttribute('data-subx'))){ s9SubClose(); return; }
+        var a=t.closest&&t.closest('[data-sub-act]'); if(!a) return; e.preventDefault(); var act=a.getAttribute('data-sub-act');
+        if(act==='login'){ s9SubClose(); s9LoginOpen(); }
+        else if(act==='pw'){ s9SubClose(); s9PwOpen(); }
+        else if(act==='logout'){ window.S9Member.logout().then(function(){ location.reload(); }); }
+        else if(act==='check'){ s9PayCheck(a); } });
+      document.addEventListener('keydown',function(e){ if((e.key==='Escape'||e.key==='Esc')&&s9subEl.classList.contains('on')) s9SubClose(); });
+      document.body.appendChild(s9subEl); return s9subEl; }
+    function s9SubOpen(key){ var el=s9SubEnsure();
+      el.querySelector('[data-subttl]').textContent=S9_SUB_TABS[key]||'구독자 전용 자료입니다';
+      el.querySelectorAll('[data-subitem]').forEach(function(li){ li.classList.toggle('on', li.getAttribute('data-subitem')===key); });
+      el.querySelector('[data-subfoot]').innerHTML=s9SubFootHTML();
+      el.classList.add('on'); document.body.classList.add('s9-pm-open');
+      setTimeout(function(){ el.classList.add('in'); var x=el.querySelector('.s9-sub-pay'); if(x&&x.focus) try{ x.focus({preventScroll:true}); }catch(e){} },20); }
+    function s9SubClose(){ if(!s9subEl) return; s9subEl.classList.remove('in'); document.body.classList.remove('s9-pm-open');
+      setTimeout(function(){ if(!s9subEl.classList.contains('in')) s9subEl.classList.remove('on'); },230); }
+    // 결제 확인: 서버가 아임웹 주문을 조회해, 결제가 확인된 주문의 계정에 이용권을 줌. 누구의 결제인지는 화면에 알려 주지 않음
+    var s9payBusy=false;
+    async function s9PayCheck(btn){
+      if(s9payBusy) return; s9payBusy=true;
+      var msg=s9subEl&&s9subEl.querySelector('[data-submsg]'), old=btn?btn.textContent:'';
+      function say(t){ if(msg) msg.textContent=t; }
+      if(btn){ btn.disabled=true; btn.textContent='결제를 확인하는 중...'; } say('');
+      try{
+        if(window.S9Sub&&window.S9Sub.recheck){ var sk2=''; try{ sk2=await window.S9Sub.recheck(); }catch(e){}
+          if(sk2){ say('정기구독이 확인됐습니다. 화면을 새로 불러옵니다...'); setTimeout(function(){ location.reload(); },1200); if(btn){ btn.disabled=false; btn.textContent=old; } s9payBusy=false; return; } }
+        var res=await fetch(S9_PAY_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
+        var d=null; try{ d=await res.json(); }catch(e){}
+        if(!res.ok||!d||d.error||d.ready===false) say('결제 자동 확인은 준비 중입니다. 담당자가 결제를 확인한 뒤 열어 드립니다.');
+        else if(window.S9Member&&window.S9Member.signedIn()){ say('결제 내역을 확인했습니다. 화면을 새로 불러옵니다...'); setTimeout(function(){ location.reload(); },1200); }
+        else say('결제 내역을 확인했습니다. 결제가 확인된 계정은 사이트 가입 이메일로 로그인하실 수 있습니다.');
+      }catch(e){ say('지금은 확인하지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+      if(btn){ btn.disabled=false; btn.textContent=old; } s9payBusy=false;
+    }
+    root.addEventListener('click',function(e){ var c=function(sel){ return e.target&&e.target.closest&&e.target.closest(sel); }, x;
+      if((x=c('[data-s9-sub]'))){ e.preventDefault(); e.stopPropagation(); s9SubOpen(x.getAttribute('data-s9-sub')); return; }
+      if((x=c('[data-use-vk]'))){ e.preventDefault(); e.stopPropagation(); if(x.disabled) return; x.disabled=true; x.textContent='여는 중...'; s9OpenVariant(x.getAttribute('data-use-vk'),true); return; }
+      if((x=c('[data-open-vk]'))){ e.preventDefault(); e.stopPropagation(); var k=x.getAttribute('data-open-vk'); delete S9_VIEW[k]; s9OpenVariant(k); return; }
+      if((x=c('.s9-fnote-t'))){ x.classList.toggle('open'); return; }   // [261226b] 오일·용량 비고: 2줄까지만 보이고, 누르면 전체
+      if((x=c('[data-aisum-pick]'))){ e.preventDefault(); s9SumGo(x.getAttribute('data-pn'), x.getAttribute('data-ph')); return; }   // [261226c] AI 요약 추천 행으로 이동
+      if(c('[data-aisum-ask]')){ e.preventDefault(); s9AskAiAboutLabor(); return; }
+      if(c('[data-st-reload]')){ e.preventDefault(); var sv=DATA.variants[state.vk]; if(sv) s9StatusLoad(sv,true); return; }   // [261226d]
+      if(c('[data-contrib-send]')){ e.preventDefault(); var cv=DATA.variants[state.vk]; if(cv) s9ContribSend(cv); return; }   // [261227] 직접 등록 제안
+      if(c('[data-s9-login]')){ e.preventDefault(); s9LoginOpen(); return; }
+      if(c('[data-s9-pw]')){ e.preventDefault(); s9PwOpen(); return; }
+      if(c('[data-s9-logout]')){ e.preventDefault(); window.S9Member.logout().then(function(){ location.reload(); }); return; } });
     // ── 오일·용량 "수정요청" 수신 설정 ──  URL이 있으면 URL 우선(쿼리로 차량/항목 전달), 없으면 이메일(mailto)
     const S9_FIX_URL   = "";                 // 예: "https://s9academy.imweb.me/inquiry"
     const S9_FIX_EMAIL = "bae6461@naver.com";   // 수신 이메일
@@ -388,10 +752,7 @@
       }
       return rows;
     }
-    function dataPills(v){
-      const p=(label,n)=>`<span class="s9-pill ${n?'has':'no'}">${label} ${n||0}</span>`;
-      return '<span class="s9-pills">'+p('소모품',v.consumables.length)+p('오일',v.fluids.length)+p('작업',v.labor.length)+p('클리닝',v.cleaning.length)+'</span>';
-    }
+    function dataPills(v){ return ''; }   // [구독 R&D 2026-12-21] 모델 이름 아래 소모품·오일·작업·클리닝 건수 표시는 뺌
     function renderBrowse(){
       const rows = filteredVariants();
       s9RenderIssueStrip();
@@ -494,6 +855,21 @@
       if(!s9PriceMatch(v,f)) return '<span class="s9-buy-soon">준비중</span>';
       return '<button class="s9-price" data-vk="'+esc(v.variant_key)+'" data-fi="'+fi+'">가격표 ▸</button>';
     }
+    // [2026-12-22] 가격표는 작업시간·매뉴얼 탭의 표준시간 옆에 둠 (오일·용량 탭에서는 뺌). 작업 분류 → 같은 작업 키의 오일·용량 행을 찾아 그 가격표를 엶
+    var S9_NOPRICE='<span class="s9-muted">-</span>';
+    // [2026-12-22] 작업방법 칸과 특이사항 칸을 한 칸으로: 버튼(작업방법·영상·특이사항·부품)은 그대로 따로, 둘 다 없을 때만 '준비중' 하나
+    function s9OneCell(a,b){ var S='<span class="s9-buy-soon">준비중</span>';
+      var ps=[a,b].map(function(x){ return String(x==null?'':x).split(S).join('').replace(/<div class="s9-mbtns(?: s9-mb2)?"><\/div>/g,''); }).filter(function(x){ return x.replace(/\s+/g,'')!==''; });
+      return ps.length?('<div class="s9-mcell">'+ps.join('')+'</div>'):S; }
+    var S9_PRICE_JOB={engine_oil:'엔진오일 교환',atf:'자동변속기 오일 교환',transfer:'트랜스퍼 케이스 오일 교환',front_diff:'앞 디퍼런셜 오일 교환',rear_diff:'뒤 디퍼런셜 오일 교환',coolant:'냉각수 교환',refrigerant:'에어컨 냉매 충전',battery:'배터리 교환'};
+    function s9FluidJobKey(f){ return S9_JOBKEY_BY_CAT[(f&&f.system)||'']||S9_JOBKEY_BY_CAT[(f&&f._system_raw)||'']||''; }
+    function s9FluidIdxByJob(v,key){ if(!key) return -1; var F=(v&&v.fluids)||[]; for(var i=0;i<F.length;i++){ if(s9FluidJobKey(F[i])===key) return i; } return -1; }
+    function s9LaborPriceCell(v,l,used){ var fi=s9FluidIdxByJob(v,S9_JOBKEY_BY_CAT[l.job_category||'']);
+      if(fi<0||(used&&used[fi])) return S9_NOPRICE;   // 가격표가 없는 작업(필터·브레이크 등)이나 같은 가격표를 이미 보인 행은 '-'
+      if(used) used[fi]=1; return priceCellFluid(v,v.fluids[fi],fi); }
+    // 작업시간 행은 없지만 가격표가 있는 항목(냉각수·에어컨 냉매·배터리 등, 작업시간이 아직 등록되지 않은 차종의 오일류)
+    function s9PriceOnlyItems(v){ var cov={}; (v.labor||[]).forEach(function(l){ if(laborMajorOf(l)!=='somo') return; var fi=s9FluidIdxByJob(v,S9_JOBKEY_BY_CAT[l.job_category||'']); if(fi>=0) cov[fi]=1; });
+      var out=[]; (v.fluids||[]).forEach(function(f,fi){ if(cov[fi]) return; var k=s9FluidJobKey(f); if(!k||!S9_PRICE_JOB[k]||!s9PriceMatch(v,f)) return; out.push({fi:fi,f:f,key:k,name:S9_PRICE_JOB[k]}); }); return out; }
     function s9DocEmbed(url){ if(!url) return '';
       var m=url.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
       m=url.match(/docs\.google\.com\/(presentation|document|spreadsheets)\/d\/([^\/?#]+)/); if(m) return 'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview';
@@ -628,14 +1004,111 @@
     function s9GojangSearch(v,q){
       var my=++S9_LB.seq;
       fetch(S9_LABOR_SEARCH_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,engine_code:v.engine_code,q:q})})
+        body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,engine_code:v.engine_code,variant_key:v.variant_key,q:q})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,st:r.status,d:d};});})
       .then(function(x){ if(my!==S9_LB.seq) return;
         S9_LB.loading=false;
-        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':(x.d&&x.d.error)||('오류 '+x.st)); }
-        else { S9_LB.remote=x.d.items||[]; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; }
+        if(!x.ok||!x.d||x.d.error){ S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=!!(x.d&&x.d.locked); S9_LB.rerr=(x.st===429?'요청이 너무 많습니다. 잠시 후 다시 시도해주세요.':S9_LB.rlock?((x.d.need_open&&x.d.error)||S9_SUB_TABS.labor):(x.d&&x.d.error)||('오류 '+x.st)); s9SumReset(); }
+        else { S9_LB.remote=x.d.items||[]; S9_LB.fb=x.d.fallback||null; S9_LB.rq=q; S9_LB.rerr=''; S9_LB.rcount=x.d.count||S9_LB.remote.length; S9_LB.rtrunc=!!x.d.truncated; s9SumSchedule(v,q); }   // [261226] fallback: 현재 세대에 없을 때 형제 차종·같은 엔진 결과(준용 참고) · [261226c] 결과가 오면 AI 요약 예약
         laborRefresh(v); })
-      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); laborRefresh(v); });
+      .catch(function(e){ if(my!==S9_LB.seq) return; S9_LB.loading=false; S9_LB.remote=[]; S9_LB.fb=null; S9_LB.rlock=false; S9_LB.rerr='검색 실패: '+(e&&e.message?e.message:e); s9SumReset(); laborRefresh(v); });
+    }
+    // ── [261226c] 2층: 검색 결과 AI 요약 카드 ──
+    //   결과(현재 차량·준용·같은 엔진)가 온 뒤 0.6초 입력이 없으면 labor-summary 에 "그 결과 표"를 보내 2~3문장 요약·추천 행(picks)을 받아 표 맨 위에 띄움.
+    //   AI 는 표 안의 값만 정리(추정 금지). 회원 전용(403 이면 조용히 숨김) · 같은 결과는 서버 캐시 · 한도(429)면 한 줄 안내.
+    var S9_SUM={q:'',gen:'',st:'idle',data:null,err:'',timer:null,seq:0};
+    function s9SumReset(){ if(S9_SUM.timer){ clearTimeout(S9_SUM.timer); S9_SUM.timer=null; } S9_SUM.seq++; S9_SUM.st='idle'; S9_SUM.data=null; S9_SUM.err=''; S9_SUM.q=''; }
+    function s9SumHasResults(){ var FB=S9_LB.fb||{}; return !!((S9_LB.remote||[]).length || (FB.siblings||[]).length || (FB.engine||[]).length); }
+    function s9SumSchedule(v,q){
+      q=(q||'').trim();
+      if(S9_SUM.timer){ clearTimeout(S9_SUM.timer); S9_SUM.timer=null; }
+      if(!v||q.length<2||!s9SumHasResults()){ s9SumReset(); return; }
+      if(S9_SUM.q===q && S9_SUM.gen===v.generation_key && (S9_SUM.st==='done'||S9_SUM.st==='loading'||S9_SUM.st==='off')) return;   // 같은 검색이면 그대로
+      S9_SUM.q=q; S9_SUM.gen=v.generation_key; S9_SUM.st='wait'; S9_SUM.data=null; S9_SUM.err='';
+      S9_SUM.timer=setTimeout(function(){ S9_SUM.timer=null; s9SumFetch(v,q); }, 600);
+    }
+    function s9SumFetch(v,q){
+      var my=++S9_SUM.seq; S9_SUM.st='loading'; s9SumRender(v);
+      var FB=S9_LB.fb||{};
+      var slim=function(it){ return {category:it.category||'', name:it.name||'', hours:(it.hours!=null?it.hours:null), s9_hours:(it.s9_hours!=null?it.s9_hours:null), ref:it.ref?{series_label:it.ref.series_label||'', codes:it.ref.codes||'', engine:it.ref.engine||''}:undefined}; };
+      var payload={ token:S9_CATALOG.token, series:S9_CATALOG.series, generation_key:v.generation_key, variant_key:v.variant_key, engine_code:v.engine_code||'', model_label:s9FbCarLabel(v), q:q,
+        items:(S9_LB.remote||[]).slice(0,12).map(slim), fallback:{ siblings:(FB.siblings||[]).slice(0,10).map(slim), engine:(FB.engine||[]).slice(0,6).map(slim), vehicle_rows:(FB.vehicle_rows!=null?FB.vehicle_rows:null) } };
+      fetch(S9_LABOR_SUMMARY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; }); })
+        .then(function(x){ if(my!==S9_SUM.seq) return;
+          if(x.ok&&x.d&&x.d.summary){ S9_SUM.st='done'; S9_SUM.data=x.d; }
+          else if(x.st===429&&x.d&&x.d.error){ S9_SUM.st='err'; S9_SUM.err=x.d.error; }
+          else { S9_SUM.st='off'; S9_SUM.data=null; }   // 회원 아님(403)·결과 없음·오류 → 카드 숨김
+          s9SumRender(v); })
+        .catch(function(){ if(my!==S9_SUM.seq) return; S9_SUM.st='off'; s9SumRender(v); });
+    }
+    function s9SumRowHTML(){
+      if(S9_LB.major!=='gojang') return '';
+      if(S9_SUM.st==='loading'||S9_SUM.st==='wait') return '<tr class="s9-aisum ld" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><span class="s9-aisum-t"><span class="s9-aisum-dot"></span>검색 결과를 정리하는 중…</span></div></td></tr>';
+      if(S9_SUM.st==='err') return '<tr class="s9-aisum ld" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><span class="s9-aisum-t">'+esc(S9_SUM.err)+'</span></div></td></tr>';
+      if(S9_SUM.st!=='done'||!S9_SUM.data) return '';
+      var d=S9_SUM.data, picks=(d.picks||[]).filter(function(p){ return p&&p.name; });
+      var chips=picks.map(function(p){ return '<button type="button" class="s9-aisum-p'+(p.kind==='data'?'':' sib')+'" data-aisum-pick="1" data-pn="'+esc(p.name)+'" data-ph="'+esc(p.hours!=null?p.hours:'')+'" title="'+esc(p.kind==='data'?'현재 차량 등록값':(p.kind==='sibling'?'형제 차종 준용값':'같은 엔진 참고값')+(p.src?' · '+p.src:''))+'">'+esc(p.name)+(p.hours!=null?' <b>'+esc(p.hours)+'h</b>':'')+'</button>'; }).join('');
+      var cov=d.coverage==='data'?'':(d.coverage==='sibling'?'<span class="s9-aisum-cov">형제 차종 준용값 기준</span>':'<span class="s9-aisum-cov">같은 엔진 참고값 기준</span>');
+      return '<tr class="s9-aisum" id="s9SumRow"><td colspan="5"><div class="s9-aisum-box"><span class="s9-aisum-i">AI</span><div class="s9-aisum-b">'
+        +'<div class="s9-aisum-t">'+cov+esc(d.summary)+'</div>'
+        +(d.caution?'<div class="s9-aisum-c">\u26a0 '+esc(d.caution)+'</div>':'')
+        +'<div class="s9-aisum-r">'+chips+'<button type="button" class="s9-aisum-more" data-aisum-ask="1">AI에게 더 물어보기 \u203a</button><span class="s9-aisum-n">결과 표 안의 값만 정리한 요약입니다 · 공임 산정은 표의 값으로</span></div>'
+        +'</div></div></td></tr>';
+    }
+    function s9SumRender(v){ var b=$('s9LaborBody'); if(!b) return; var html=s9SumRowHTML(); var row=b.querySelector('#s9SumRow');
+      if(row){ if(html){ var t=document.createElement('tbody'); t.innerHTML=html; row.replaceWith(t.firstElementChild); } else row.remove(); }
+      else if(html && S9_LB.major==='gojang' && !S9_LB.loading && !S9_LB.rerr){ var t2=document.createElement('tbody'); t2.innerHTML=html; var first=b.firstElementChild; if(first) b.insertBefore(t2.firstElementChild, first); else b.appendChild(t2.firstElementChild); }
+      s9SumMark(); }
+    function s9SumRows(){ var b=$('s9LaborBody'); return b?[].slice.call(b.querySelectorAll('tr.s9-lrow')):[]; }
+    function s9SumFindRow(name,hours){ name=String(name||'').trim(); hours=String(hours==null?'':hours); var rows=s9SumRows(), best=null;
+      rows.forEach(function(tr){ if(best) return; var td=tr.querySelector('td'); var tx=td?(td.childNodes[0]&&td.childNodes[0].nodeType===3?td.childNodes[0].textContent:td.textContent):''; tx=String(tx||'').trim();
+        var tc=tr.querySelector('.s9-time'); var th=tc?String(tc.textContent||'').trim():''; if(tx===name && (!hours||th.indexOf(hours+'h')===0)) best=tr; });
+      if(!best) rows.forEach(function(tr){ if(best) return; var td=tr.querySelector('td'); if(td&&String(td.textContent||'').indexOf(name)===0) best=tr; });
+      return best; }
+    function s9SumMark(){ s9SumRows().forEach(function(tr){ tr.classList.remove('s9-pick'); }); if(S9_SUM.st!=='done'||!S9_SUM.data) return;
+      (S9_SUM.data.picks||[]).forEach(function(p){ var tr=s9SumFindRow(p.name,p.hours); if(tr) tr.classList.add('s9-pick'); }); }
+    function s9SumGo(name,hours){ var tr=s9SumFindRow(name,hours); if(!tr) return; tr.scrollIntoView({block:'center',behavior:'smooth'}); tr.classList.remove('s9-flash'); void tr.offsetWidth; tr.classList.add('s9-flash'); setTimeout(function(){ tr.classList.remove('s9-flash'); },1700); }
+    function s9AskAiAboutLabor(){
+      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12).concat(((S9_LB.fb&&S9_LB.fb.siblings)||[]).slice(0,8).map(function(it){ var r=it.ref||{}; return {category:'[준용 '+(r.series_label||'')+' '+String(r.codes||'').split(' / ')[0]+'] '+(it.category||''), name:it.name, hours:it.hours}; }));
+      var q=(S9_LB.q||'').trim();
+      window.S9_AI_ASK&&window.S9_AI_ASK(q?('"'+q+'" 작업의 표준 작업시간 알려줘'):'');
+    }
+    // [261226] 1층 — 현재 차량 등록값이 없을 때 형제 차종(같은 플랫폼)·같은 엔진 계열 등록값을 '준용 참고'로 표에 그대로 보여줌 (labor-search v5 fallback)
+    function s9FbRow(v,it){
+      var r=it.ref||{}; var code=String(r.codes||'').split(' / ')[0]; var lab=(r.series_label||'')+(code?' '+code:'')+(r.engine?' \u00b7 '+r.engine:'');
+      return '<tr class="s9-lrow s9-fbrow"><td>'+esc(it.name)+' <span class="s9-fbtag" title="'+esc(((r.series_label||'')+' '+(r.codes||'')+' '+(r.years||'')).trim())+'">준용 '+esc(lab)+'</span></td>'
+        +'<td class="s9-time">'+(it.hours!=null?esc(it.hours)+'h':'-')+(it.s9_hours!=null?'<span class="s9-s9h" title="S9 실측값">실측 '+esc(it.s9_hours)+'h</span>':'')+'</td>'
+        +'<td>'+s9OneCell(s9GojangMethodCell(v,it),s9GojangExtrasCell(v,it))+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
+        +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.category||''),(it.name||''),(it.hours!=null?it.hours:''))+'</td></tr>';
+    }
+    // [261226b] 준용 구간 머리말 — ① "현재 차량에는 없다"를 크게, ② 그 다음에 "아래는 형제 차종 값을 준용한 근접 참고값"이라는 설명 (혼동 방지)
+    function s9FbCarLabel(v){ var gen=(v&&v.generation_key)?String(v.generation_key).replace(/^bmw_[a-z0-9]+_/,'').toUpperCase():'';
+      var sub=[gen,(v&&v.engine_code)||''].filter(Boolean).join(' \u00b7 ');
+      return ('BMW '+s9Model((v&&v.model_type)||'')+(sub?' ('+sub+')':'')).trim(); }   // 예: BMW 4 420d (F32 · N47D20)
+    function s9FbTitle(v,FB,q){
+      var car=esc(s9FbCarLabel(v));
+      var t=(FB&&FB.vehicle_rows===0)
+        ? '현재 차량 <b>'+car+'</b> 에는 등록된 고장수리 작업시간이 <u>아직 없습니다</u>'
+        : '현재 차량 <b>'+car+'</b> 에는 \u201c<b>'+esc(q)+'</b>\u201d 작업시간이 <u>등록되어 있지 않습니다</u>';
+      return '<div class="s9-fbbox-t"><span class="s9-fbbox-i" aria-hidden="true">!</span><span>'+t+'</span></div>';
+    }
+    function s9FallbackRows(v,FB,q){
+      if(!FB) return ''; var S=FB.siblings||[], E=FB.engine||[]; if(!S.length&&!E.length) return '';
+      var h='', title=s9FbTitle(v,FB,q), titled=false;
+      if(S.length){ var g=S[0].ref||{}; var first=(g.series_label||'')+(g.codes?' '+g.codes:'');
+        h+='<tr class="s9-cgrp s9-fbhead"><td colspan="5"><div class="s9-fbbox">'+title
+          +'<div class="s9-fbbox-s"><span class="s9-fbhead-t">근접 참고값 \u00b7 형제 차종 준용</span>아래 <b>'+S.length+'건</b>은 같은 플랫폼 형제 차종 <b>'+esc(first)+(g.engine?' \u00b7 '+esc(g.engine)+' 엔진':'')+'</b>의 등록값을 그대로 가져온 <b>근접 참고값</b>입니다.</div>'
+          +'<div class="s9-fbhead-n">작업 구성은 비슷하지만 차체 차이로 실제 시간이 다를 수 있습니다 \u2014 담당자 확인 전까지는 참고용으로만 보세요. 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.</div>'
+          +'</div></td></tr>'; titled=true;
+        S.forEach(function(it){ h+=s9FbRow(v,it); }); }
+      if(E.length){ var ge=E[0].ref||{};
+        h+='<tr class="s9-cgrp s9-fbhead s9-fbhead2"><td colspan="5"><div class="s9-fbbox">'+(titled?'':title)
+          +'<div class="s9-fbbox-s"><span class="s9-fbhead-t">근접 참고값 \u00b7 같은 엔진 계열</span>아래 <b>'+E.length+'건</b>은 <b>'+esc(ge.engine||'같은')+' 엔진</b>을 쓰는 다른 차종의 등록값입니다. <b>엔진 쪽 작업에만</b> 참고하세요.</div>'
+          +'<div class="s9-fbhead-n">섀시\u00b7차체 작업은 플랫폼이 달라 맞지 않을 수 있습니다.'+(titled?'':' 이 검색은 기록되어 확인 후 현재 차량 데이터로 등록됩니다.')+'</div>'
+          +'</div></td></tr>';
+        E.forEach(function(it){ h+=s9FbRow(v,it); }); }
+      return h;
     }
     function gojangAiRow(){
       return '<tr><td colspan="5" style="padding:13px 18px;background:#fafcfb"><button type="button" id="s9LaborAiBtn" class="s9-mini-btn">\uD83E\uDD16 AI 어시스턴트에게 물어보기</button><span class="s9-muted" style="font-size:12px;margin-left:10px">원하는 작업이 안 보이면 AI에게 질문해 보세요</span></td></tr>';
@@ -645,28 +1118,24 @@
       if(q.length<2) return '<tr class="s9-empty-row"><td colspan="5">작업명을 2자 이상 입력하면 해당 작업의 표준시간과 매뉴얼이 표시됩니다.<br><span class="s9-muted" style="font-size:12.5px">예: 마운트, 미미, 출력축, 워터펌프, 인젝터</span></td></tr>'+gojangAiRow();
       var MR=s9ManualRows(v,q);
       if(S9_LB.loading) return MR+'<tr class="s9-empty-row"><td colspan="5">검색 중...</td></tr>';
-      if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="5">'+esc(S9_LB.rerr)+'</td></tr>'+gojangAiRow();
-      var R=S9_LB.remote||[];
-      if(!R.length) return MR+(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>')+gojangAiRow();
-      var h=MR,byc={},order=[];
+      if(S9_LB.rerr) return '<tr class="s9-empty-row"><td colspan="5">'+(S9_LB.rlock?s9SubLockHTML('labor'):esc(S9_LB.rerr))+'</td></tr>'+gojangAiRow();
+      var R=S9_LB.remote||[]; var FBR=s9FallbackRows(v,S9_LB.fb,q); var SUM=(R.length||FBR)?s9SumRowHTML():'';   // [261226c] AI 요약 카드(결과가 있을 때만)
+      if(!R.length) return SUM+MR+(FBR||(MR?'':'<tr class="s9-empty-row"><td colspan="5">"'+esc(q)+'" 검색 결과가 없습니다.</td></tr>'))+gojangAiRow();
+      var h=SUM+MR,byc={},order=[];
       R.forEach(function(it){var c=it.category||'기타';if(!byc[c]){byc[c]=[];order.push(c);}byc[c].push(it);});
       order.forEach(function(c){
         h+='<tr class="s9-cgrp"><td colspan="5">'+esc(c)+'<span class="s9-grp-cnt">'+byc[c].length+'건</span></td></tr>';
         byc[c].forEach(function(it){
           h+='<tr class="s9-lrow"><td>'+esc(it.name)+'</td>'
             +'<td class="s9-time">'+(it.hours!=null?esc(it.hours)+'h':'-')+'</td>'
-            +'<td>'+s9GojangMethodCell(v,it)+'</td><td>'+s9GojangExtrasCell(v,it)+'</td>'
+            +'<td>'+s9OneCell(s9GojangMethodCell(v,it),s9GojangExtrasCell(v,it))+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
             +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.category||''),(it.name||''),(it.hours!=null?it.hours:''))+'</td></tr>';
         });
       });
       if(S9_LB.rtrunc) h+='<tr><td colspan="5" class="s9-muted" style="padding:8px 18px;font-size:12px">총 '+(S9_LB.rcount||R.length)+'건 중 상위 '+R.length+'건 표시 — 검색어를 더 구체적으로 입력하세요</td></tr>';
-      return h+gojangAiRow();
+      return h+FBR+gojangAiRow();
     }
-    function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){
-      window.S9_AI_EXTRA_LABOR=(S9_LB.remote||[]).slice(0,12);
-      var q=(S9_LB.q||'').trim();
-      window.S9_AI_ASK&&window.S9_AI_ASK(q?('"'+q+'" 작업의 표준 작업시간 알려줘'):'');
-    };}
+    function bindLaborAi(){var ab=$('s9LaborAiBtn');if(ab)ab.onclick=function(){ s9AskAiAboutLabor(); };}   // [261226c] 3층 연결은 s9AskAiAboutLabor (요약 카드의 '더 물어보기'와 공용)
     // ── [작업 매뉴얼] Storage PDF 목록 (Edge Function method-docs · 엔진코드+차대로 자동 매칭) ──
     function s9MethodItems(v){ var m=v&&S9_MD[v.variant_key]; return (m&&m.items)||[]; }
     function s9MethodOk(x){ return !!(x&&(x.url||x.doc)); }
@@ -696,15 +1165,97 @@
       return '<input type="search" class="s9-vq" id="s9VideoQ" placeholder="작업명·키워드로 찾기 (예: 에어 스트럿)" autocomplete="off"><div class="s9-vcards">'+items.map(s9VideoCard).join('')+'</div>'; }
     function s9VideoFilter(q){ q=s9Norm(q); root.querySelectorAll('.s9-vpanel .s9-vcard').forEach(function(c){ c.classList.toggle('s9-hide', !!q && (c.getAttribute('data-q')||'').indexOf(q)<0); }); }
     function s9VideoBadge(v){ var n=s9VideoItems(v).length; var tb=root.querySelector('.s9-tab[data-t="videos"]');
-      if(!tb){ if(!n) return;   // [261226d] 작업영상 탭은 영상이 있을 때만 — 뒤늦게 확인되면 '클리닝' 앞에 탭·패널을 끼워 넣음
-        var tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return; var anchor=tabs.querySelector('.s9-tab[data-t="cleaning"]');
-        tb=document.createElement('button'); tb.className='s9-tab'; tb.setAttribute('data-t','videos'); tb.innerHTML='작업영상';
+      if(!tb){ if(!n) return;   // [261226d] 영상이 뒤늦게 확인되면 숨겨 두었던 탭·패널을 '데이터 현황' 앞에 끼워 넣음
+        var anchor=root.querySelector('.s9-tab[data-t="cleaning"]'), tabs=$('s9Tabs'), panels=$('s9Panels'); if(!tabs||!panels) return;
+        tb=document.createElement('button'); tb.className='s9-tab'+(s9TabLock('videos',v)?' s9-tab-lock':''); tb.setAttribute('data-t','videos'); tb.innerHTML='작업영상';
         if(anchor) tabs.insertBefore(tb,anchor); else tabs.appendChild(tb);
         var pn=document.createElement('div'); pn.className='s9-panel'; pn.setAttribute('data-p','videos'); pn.innerHTML=panelHTML('videos',v);
         var ap=panels.querySelector('.s9-panel[data-p="cleaning"]'); if(ap) panels.insertBefore(pn,ap); else panels.appendChild(pn);
         tb.onclick=function(){ state.tab='videos'; tabs.querySelectorAll('.s9-tab').forEach(function(x){ x.classList.toggle('on',x.dataset.t===state.tab); }); panels.querySelectorAll('.s9-panel').forEach(function(x){ x.classList.toggle('on',x.dataset.p===state.tab); }); bindPN(); };
       }
-      var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
+      if(s9TabLock('videos',v)) return; var c=tb.querySelector('.c'); if(!c){ c=document.createElement('span'); c.className='c'; tb.appendChild(c); } c.textContent=n; }
+    // ── [261226d] "데이터 현황 · 내 요청" 탭 (작업영상 탭 자리) — my-status(세대 데이터 현황·형제 차종·요청 집계·내 기록) ──
+    var S9_STATUS_URL = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/my-status";
+    var S9_ST = {};   // generation_key → {state:'loading'|'ok'|'err', data, err, at}
+    function s9StLabel(series){ var k=String(series||'').split('_')[1]||''; if(!k) return ''; if(/^\d$/.test(k)) return k+'시리즈'; if(/^(x\d|xm|z4)$/i.test(k)) return k.toUpperCase(); if(/^i/.test(k)) return 'i'+k.slice(1).toUpperCase(); return k.toUpperCase(); }
+    function s9StDate(x){ if(!x) return ''; var d=new Date(x); if(isNaN(d)) return String(x).slice(0,10); return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'); }
+    function s9StStatus(q){ if(q.coverage==='data') return ['답변 완료','ok']; var st=q.status; return st==='registered'?['등록 완료','ok']:st==='exported'?['담당자 확인 중','mid']:st==='skipped'?['등록 대상 아님','off']:['접수','new']; }
+    function s9StCoverage(c){ return c==='data'?'등록값으로 답함':c==='sibling'?'형제 차종 준용값으로 답함':c==='est'?'AI 추정(미검증)':c==='none'?'데이터 없음':'기록됨'; }
+    function s9StatusLoad(v,force){ if(!v) return; var g=v.generation_key, st=S9_ST[g];
+      if(!force && st && (st.state==='loading' || (st.state==='ok' && Date.now()-st.at<60000))) { s9StatusRender(v); return; }
+      S9_ST[g]={state:'loading',at:Date.now()}; s9StatusRender(v);
+      fetch(S9_STATUS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:g})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; }); })
+        .then(function(x){ if(x.ok&&x.d&&!x.d.error) S9_ST[g]={state:'ok',data:x.d,at:Date.now()}; else S9_ST[g]={state:'err',err:(x.st===401?'접근 권한이 없습니다 (회원 토큰 확인)':(x.d&&x.d.error)||('오류 '+x.st)),at:Date.now()}; s9StatusRender(v); })
+        .catch(function(){ S9_ST[g]={state:'err',err:'현황을 불러오지 못했습니다',at:Date.now()}; s9StatusRender(v); }); }
+    function s9StatusRender(v){ root.querySelectorAll('[data-stpanel]').forEach(function(p){ p.innerHTML=s9StatusPanelHTML(v); }); }
+    function s9ContribSend(v){
+      var f=root.querySelector('#s9ContribForm'); if(!f||!v) return; var msg=f.querySelector('[data-contrib-msg]'), btn=f.querySelector('[data-contrib-send]');
+      var work=(f.work.value||'').trim(), hours=parseFloat(f.hours.value), hk=f.hk.value, src=f.src.value, memo=(f.memo.value||'').trim();
+      function say(t,bad){ if(msg){ msg.textContent=t; msg.classList.toggle('bad',!!bad); } }
+      if(work.length<2){ say('작업명을 2자 이상 적어 주세요.',true); f.work.focus(); return; }
+      if(!(hours>0&&hours<=60)){ say('시간은 0.1~60 사이(h)로 적어 주세요.',true); f.hours.focus(); return; }
+      if(src==='other'&&memo.length<5){ say("근거가 '기타'이면 메모에 출처나 상황을 적어 주세요.",true); f.memo.focus(); return; }
+      if(btn){ btn.disabled=true; btn.textContent='보내는 중…'; } say('');
+      fetch(S9_STATUS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'contribute',token:S9_CATALOG.token,series:S9_CATALOG.series,generation_key:v.generation_key,variant_key:v.variant_key,model_label:s9FbCarLabel(v),engine_code:v.engine_code||'',work_name:work,hours:hours,hours_kind:hk,source:src,memo:memo})})
+        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+        .then(function(x){ if(x.ok&&x.d&&x.d.ok){ say(x.d.message||'접수됐어요.'); setTimeout(function(){ s9StatusLoad(v,true); },900); }
+          else { say((x.d&&x.d.error)||'접수하지 못했습니다.',true); if(btn){ btn.disabled=false; btn.textContent='제안 보내기'; } } })
+        .catch(function(){ say('접수하지 못했습니다. 잠시 후 다시 시도해 주세요.',true); if(btn){ btn.disabled=false; btn.textContent='제안 보내기'; } });
+    }
+    function s9StatusPanelHTML(v){
+      var st=S9_ST[v.generation_key]||{state:'idle'};
+      if(st.state==='idle'||st.state==='loading') return '<div class="s9-st-empty"><span class="s9-aisum-dot"></span>데이터 현황을 불러오는 중…</div>';
+      if(st.state==='err') return '<div class="s9-st-empty">'+esc(st.err)+' <button type="button" class="s9-mini-btn" data-st-reload="1">다시 시도</button></div>';
+      function tile(n,l,sub,cls){ return '<div class="s9-st-tile'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'; }
+      var d=st.data, gen=d.generation||{}, rows=+d.repair_rows||0;
+      var somo=laborCounts(v).somo, md=s9MethodItems(v).length, issues=s9IssuesForModel(v).length;
+      var h='<div class="s9-st">';
+      h+='<div class="s9-st-h"><b>이 차량 데이터 현황</b><span>'+esc(s9FbCarLabel(v))+(gen.year_label?' · '+esc(gen.year_label):'')+'</span></div>';
+      h+='<div class="s9-st-grid">'
+        +tile(rows.toLocaleString(),'고장수리 작업시간', rows?('공통 '+(+d.repair_common||0)+' · 엔진 '+(+d.repair_engine||0)+((d.repair_engines||[]).length?' ('+d.repair_engines.slice(0,3).map(function(e){ return esc(e.engine_key); }).join('·')+')':'')):'이 세대 표 미등록 — 형제 차종 값을 준용 중', rows?'':'warn')
+        +tile(String(somo),'소모품 작업시간','엔진오일·필터·브레이크 등')
+        +tile(String(md),'작업 매뉴얼·영상','작업시간 표의 작업방법 버튼')
+        +tile(String(issues),'트러블노트','이 세대의 알려진 문제')
+        +tile(String(+d.s9_measured||0),'S9 실측값','현장 실측 시간이 붙은 작업')
+        +tile(String(+d.member_registered||0),'회원 문의로 등록','질문·요청으로 추가된 작업')
+        +'</div>';
+      var sib=d.siblings||[];
+      h+='<div class="s9-st-h"><b>'+(rows<3?'준용 중인 형제 차종':'형제 차종 (현재 값이 없을 때 준용)')+'</b></div>';
+      if(!sib.length) h+='<div class="s9-st-note">연결된 형제 차종이 없습니다. 담당자가 형제 차종을 연결하면 준용 참고가 켜집니다.</div>';
+      else h+='<ul class="s9-st-list">'+sib.map(function(x){ return '<li><span class="s9-st-pri p'+(+x.priority||3)+'">'+(+x.priority||3)+'순위</span><b>'+esc(s9StLabel(x.series))+' '+esc(x.codes||x.sibling_key)+'</b>'+(x.year_label?'<span class="s9-muted">'+esc(x.year_label)+'</span>':'')+'<span>· 고장수리 '+(+x.rows||0).toLocaleString()+'행</span>'+(x.note?'<span class="s9-muted">— '+esc(x.note)+'</span>':'')+'</li>'; }).join('')+'</ul>';
+      var rq=d.requests||{}, gp=d.gaps||{};
+      h+='<div class="s9-st-h"><b>이 세대에 접수된 데이터 요청</b></div>';
+      h+='<div class="s9-st-req"><span class="s9-st-b new">접수 '+(+rq.new||0)+'</span><span class="s9-st-b mid">담당자 확인 중 '+(+rq.exported||0)+'</span><span class="s9-st-b ok">등록 완료 '+(+rq.registered||0)+'</span><span class="s9-st-b off">검색 공백 '+(+gp.total||0)+'개 검색어</span>'+((+rq.member||0)?'<span class="s9-st-b mem">회원 제안 '+(+rq.member)+(+rq.member_registered?' · 등록 '+(+rq.member_registered):'')+'</span>':'')+'</div>';
+      h+='<div class="s9-st-note">AI 질문과 결과 0건 검색은 매일 아침 담당자 리포트로 나가고, 담당자가 매뉴얼·실측으로 확인한 값만 이 차량 표에 등록됩니다. 등록되면 고장수리 검색과 AI 답변에 바로 반영됩니다.</div>';
+      var rc=d.recent||[];
+      if(rc.length){ h+='<div class="s9-st-h"><b>최근 30일 등록·갱신</b></div><ul class="s9-st-list">'+rc.map(function(r){ return '<li><b>'+esc(r.name)+'</b><span class="s9-time">'+(r.s9_hours!=null?esc(r.s9_hours)+'h 실측':(r.hours!=null?esc(r.hours)+'h':''))+'</span>'+(r.d?'<span class="s9-muted">'+esc(s9StDate(r.d))+'</span>':'')+'</li>'; }).join('')+'</ul>'; }
+      // [261227] 회원 직접 등록 제안 — 검수 후 등록되면 열람권 1건 (DB 트리거)
+      h+='<div class="s9-st-h"><b>작업시간 직접 등록 제안</b><span>알고 있는 작업시간을 보내 주세요 · 검수 후 등록되면 <b>열람권 1건</b>이 추가됩니다</span></div>';
+      if(d.mine_locked) h+=s9SubLockHTML('mine');
+      else { var mm=d.mine||{}; var used=+mm.contribs_today||0, lim=+d.contrib_day_limit||10;
+        h+='<form class="s9-ctb" id="s9ContribForm" onsubmit="return false">'
+          +'<div class="s9-ctb-car">대상 차량 <b>'+esc(s9FbCarLabel(v))+'</b>'+(gen.year_label?' <span class="s9-muted">'+esc(gen.year_label)+'</span>':'')+'</div>'
+          +'<div class="s9-ctb-row"><label>작업명<input name="work" type="text" maxlength="120" placeholder="예: 엔진 우측 마운트 교환" autocomplete="off"></label>'
+          +'<label class="s9-ctb-h">시간(h)<input name="hours" type="number" step="0.1" min="0.1" max="60" inputmode="decimal" placeholder="2.5"></label>'
+          +'<label>구분<select name="hk"><option value="std">표준시간(매뉴얼·가이드)</option><option value="measured">실측시간(직접 작업)</option></select></label>'
+          +'<label>근거<select name="src"><option value="manual">공식 매뉴얼(ISTA·KSD 등)</option><option value="measured">현장 실측</option><option value="guide">공임 가이드·견적 경험</option><option value="other">기타(메모 필수)</option></select></label></div>'
+          +'<div class="s9-ctb-row"><label class="s9-ctb-memo">메모 · 조건<input name="memo" type="text" maxlength="300" placeholder="예: xDrive 포함 · 서브프레임 내림 · ISTA 11 12 040 기준" autocomplete="off"></label>'
+          +'<button type="button" class="s9-ctb-send" data-contrib-send="1"'+(used>=lim?' disabled':'')+'>제안 보내기</button></div>'
+          +'<div class="s9-ctb-foot"><span>오늘 '+used+'/'+lim+'건 · 중복·무관한 제안은 등록되지 않고 보상도 없습니다'+(d.member?'':' · 열람권 보상은 로그인 회원에게 지급됩니다')+'</span><span class="s9-ctb-msg" data-contrib-msg></span></div>'
+          +'</form>'; }
+      if(!d.mine_locked){ var m=d.mine||{}, qs=m.questions||[], gs=m.gaps||[];
+        h+='<div class="s9-st-h"><b>내 질문·제안·검색 기록</b><span>최근 30건 · 모든 차종'+(+m.rewards?' · 기여 보상 '+(+m.rewards)+'건':'')+'</span></div>';
+        if(!qs.length&&!gs.length) h+='<div class="s9-st-note">아직 기록이 없습니다. 고장수리 검색 결과가 없거나 AI에게 질문하거나 위에서 제안을 보내면 여기에 쌓이고, 처리 상태가 표시됩니다.</div>';
+        else { h+='<div class="s9-table-wrap"><table class="s9-st-tbl"><thead><tr><th>날짜</th><th>차종</th><th>질문 · 제안 · 검색어</th><th>정리</th><th>상태</th></tr></thead><tbody>';
+          qs.forEach(function(q){ var b=s9StStatus(q); var isM=q.kind==='member';
+            h+='<tr'+(isM?' class="s9-st-mem"':'')+'><td>'+esc(s9StDate(q.asked_at))+'</td><td>'+esc(q.model_label||q.generation_key||'')+'</td><td>'+(isM?'<span class="s9-st-tag">직접 제안</span>':'')+esc(isM?(q.work_name||q.question||''):(q.question||''))+(isM&&q.basis?'<div class="s9-muted s9-st-sub">'+esc(String(q.basis).replace(/^회원 제안 · /,''))+'</div>':'')+'</td>'
+              +'<td>'+(isM?(q.estimate_min_h!=null?'<b>'+esc(q.estimate_min_h)+'h</b>':''):esc(q.work_name||s9StCoverage(q.coverage))+(q.estimate_min_h!=null?'<span class="s9-muted"> · '+esc(q.estimate_min_h)+'~'+esc(q.estimate_max_h)+'h 추정</span>':''))+'</td>'
+              +'<td><span class="s9-st-b '+b[1]+'">'+b[0]+'</span>'+(q.rewarded_at?'<span class="s9-st-b rew">열람권 +1</span>':'')+'</td></tr>'; });
+          gs.forEach(function(g){ h+='<tr><td>'+esc(s9StDate(g.day))+'</td><td>'+esc(s9StLabel(g.series))+' '+esc(String(g.generation_key||'').replace(/^bmw_[a-z0-9]+_/,'').toUpperCase())+'</td><td>'+esc(g.q||'')+'</td><td><span class="s9-muted">검색 결과 0건</span></td><td><span class="s9-st-b off">리포트 대상</span></td></tr>'; });
+          h+='</tbody></table></div>'; } }
+      h+='</div>'; return h;
+    }
     var s9vdEl=null;
     function s9EnsureVideo(){ if(s9vdEl) return s9vdEl; s9vdEl=document.createElement('div'); s9vdEl.className='s9-vd-ov';
       s9vdEl.innerHTML='<div class="s9-vd-box"><div class="s9-vd-bar"><span class="s9-vd-ttl">작업영상</span><span class="s9-vd-r"><a class="s9-vd-open" href="#" target="_blank" rel="noopener">새 창</a><button type="button" class="s9-vd-x" data-vdx="1">\u00d7</button></span></div><div class="s9-vd-wrap"><iframe class="s9-vd-frame" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="작업영상"></iframe></div><div class="s9-vd-foot"></div></div>';
@@ -780,7 +1331,7 @@
       if(m && (m.loading || (m.items && Date.now()-m.at<50*60*1000))) return;   // 50분 캐시 (열람 주소는 1시간 유효)
       S9_MD[vk]={loading:true, items:null, at:Date.now()};
       var g=genOf(v.generation_key)||{};
-      fetch(S9_METHOD_DOCS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S9_CATALOG.token, series:S9_CATALOG.series, engine_code:v.engine_code||'', codes:g.codes||'', model_type:v.model_type||'', trans:s9TransText(v)})})
+      fetch(S9_METHOD_DOCS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:S9_CATALOG.token, series:S9_CATALOG.series, variant_key:((s9PerVariant()&&s9VarState(v)==='ok')?vk:undefined), engine_code:v.engine_code||'', codes:g.codes||'', model_type:v.model_type||'', trans:s9TransText(v)})})
         .then(function(r){ return r.ok?r.json():{items:[]}; })
         .then(function(d){ S9_MD[vk]={loading:false, items:(d&&d.items)||[], synonyms:(d&&d.synonyms)||[], at:Date.now()}; if(state.view==='detail'&&state.vk===vk) s9MethodRefresh(v); })
         .catch(function(){ S9_MD[vk]={loading:false, items:[], at:0}; });
@@ -823,7 +1374,7 @@
       var lt=it.labor_time_h; if(lt==null||lt===''){ var sp=((it.extras&&it.extras.specs)||[]).filter(function(x){ return /^작업\s*시간$/.test(String(x.name||'').trim()); })[0]; if(sp&&isFinite(parseFloat(sp.value))) lt=parseFloat(sp.value); }
       var hrs=(lt!=null&&lt!=='')?(esc(lt)+'h'):'-';
       return '<tr class="s9-lrow s9-mrow"><td>'+esc(it.title)+'<span class="s9-mbadge">'+esc((S9_MKIND[it.kind]||'매뉴얼')+(it.doc_type==='structured'?' · 자체':(it.doc_type==='video'?' · 영상':' · 캡처')))+'</span></td>'
-        +'<td class="s9-time">'+hrs+'</td><td>'+mBtn+'</td><td>'+xBtn+'</td>'
+        +'<td class="s9-time">'+hrs+'</td><td>'+s9OneCell(mBtn,xBtn)+'</td><td class="s9-pricecell">'+S9_NOPRICE+'</td>'
         +'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''),((v&&v.engine_code)||''),((v&&v.generation_key)||''),(it.job_label||'매뉴얼'),(it.title||''),(lt!=null?lt:''))+'</td></tr>'; }
     function s9ManualRows(v,q){ var items=s9MethodItems(v).filter(function(x){ return (s9MethodOk(x)||s9VideoOk(x)) && s9ManualMatch(v,x,q); }); if(!items.length) return '';
       return '<tr class="s9-mhead"><td colspan="5">'+(q?'매뉴얼 작업':'이 차량 매뉴얼 작업')+' <span class="s9-grp-cnt">'+items.length+'건</span></td></tr>'+items.map(function(x){ return s9ManualRow(v,x); }).join(''); }
@@ -833,7 +1384,7 @@
       var groups=laborGroupOrder(v,S9_LB.major), byg={};
       (v.labor||[]).forEach(function(l){if(laborMajorOf(l)!==S9_LB.major)return;var g=l.job_category||'기타';(byg[g]=byg[g]||[]).push(l);});
       function match(l){return !nq||[l.job_category,l.job_name,l.job_name_full,l.job_tag,l.related_part_category,l.related_part_no,l.code,l.op_code].filter(Boolean).join(' ').toLowerCase().replace(/\s+/g,'').indexOf(nq)>=0;}
-      var any=false,h='';
+      var any=false,h='',usedP={};
       groups.forEach(function(g){
         var items=(byg[g]||[]).filter(match); if(!items.length)return; any=true;
         var open=nq?true:((g in S9_LB.open)?S9_LB.open[g]:(S9_LB.major==='somo'));
@@ -843,16 +1394,23 @@
           var showH=(mh!=null)?mh:l.labor_time_h;   // 매뉴얼에 작업시간이 있으면 매뉴얼 값이 우선
           h+='<tr class="s9-lrow"><td>'+s9JobDisp(l)+(l.related_part_no?'<span class="s9-opcode">'+esc(l.related_part_no)+'</span>':'')+'</td>'
             +'<td class="s9-time">'+(showH!=null?esc(showH)+'h':'-')+(mh!=null?'<span class="s9-mbadge" title="매뉴얼에 적힌 작업시간'+(l.labor_time_h!=null&&String(l.labor_time_h)!==String(mh)?' (표준 '+esc(l.labor_time_h)+'h)':'')+'">매뉴얼</span>':'')+'</td>'
-            +'<td>'+s9LaborMethodCell(v,l)+'</td><td>'+s9LaborExtrasCell(v,l)+'</td>'+'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''), ((v&&v.engine_code)||''), ((v&&v.generation_key)||''), (l.job_category||''), (mh!=null?(mit.title||l.job_name||''):(l.job_name||'')), (showH!=null?showH:''))+'</td></tr>';
+            +'<td>'+s9OneCell(s9LaborMethodCell(v,l),s9LaborExtrasCell(v,l))+'</td>'
+            +'<td class="s9-pricecell">'+s9LaborPriceCell(v,l,usedP)+'</td>'+'<td class="s9-fixcell">'+window.s9TimeBtn('BMW '+s9Model((v&&v.model_type)||''), ((v&&v.engine_code)||''), ((v&&v.generation_key)||''), (l.job_category||''), (mh!=null?(mit.title||l.job_name||''):(l.job_name||'')), (showH!=null?showH:''))+'</td></tr>';
         });}
       });
+      var PG='가격표 안내', po=s9PriceOnlyItems(v).filter(function(x){ return !nq||(x.name+(x.f.system||'')+(x.f.fluid_name||'')).toLowerCase().replace(/\s+/g,'').indexOf(nq)>=0; });
+      if(po.length){ any=true; var pOpen=nq?true:((PG in S9_LB.open)?S9_LB.open[PG]:true);
+        h+='<tr class="s9-grp" data-grp="'+esc(PG)+'"><td colspan="5"><span class="s9-grp-ar">'+(pOpen?'▾':'▸')+'</span>'+esc(PG)+'<span class="s9-grp-cnt">'+po.length+'건</span></td></tr>';
+        if(pOpen){ po.forEach(function(x){ var pl={job_category:x.f.system,job_name:x.name};
+          h+='<tr class="s9-lrow s9-prow"><td>'+esc(x.name)+'</td><td class="s9-time">-</td><td>'+s9OneCell(s9LaborMethodCell(v,pl),s9LaborExtrasCell(v,pl))+'</td>'
+            +'<td class="s9-pricecell">'+priceCellFluid(v,x.f,x.fi)+'</td><td class="s9-fixcell">'+S9_NOPRICE+'</td></tr>'; }); } }
       if(!any)return '<tr class="s9-empty-row"><td colspan="5">'+((S9_LB.major==='gojang'&&!S9_LABOR_OK&&!nq)?'작업시간(고장수리) 데이터를 불러오지 못했습니다. 잠시 후 새로고침(Ctrl+F5) 해주세요.':'검색 결과가 없습니다.')+'</td></tr>';
       return h;
     }
     function bindLaborGrp(v){var p=$('s9Panels');if(!p)return;
       p.querySelectorAll('.s9-grp[data-grp]').forEach(function(tr){tr.onclick=function(){var g=tr.getAttribute('data-grp');var cur=(g in S9_LB.open)?S9_LB.open[g]:(S9_LB.major==='somo');S9_LB.open[g]=!cur;laborRefresh(v);};});}
-    function laborHead(){ return '<tr><th>작업명</th><th>표준시간</th><th>작업방법</th><th>특이사항</th><th>수정요청</th></tr>'; }
-    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();}}
+    function laborHead(){ return '<tr><th>작업명</th><th>표준시간</th><th>작업방법 · 특이사항</th><th>가격</th><th>수정요청</th></tr>'; }
+    function laborRefresh(v){var h=$('s9LaborHead');if(h)h.innerHTML=laborHead();var b=$('s9LaborBody');if(b){b.innerHTML=laborTbody(v);bindLaborGrp(v);bindPN();bindLaborAi();bindPrice();s9SumMark();}}
     function nod(m){return `<table><tbody><tr class="s9-empty-row"><td colspan="7">${m}</td></tr></tbody></table>`;}
     // ── S9 트러블노트(이 세대의 알려진 문제·해결) — known-issues Edge Function (catalog_known_issues 테이블) ──
     var S9_ISSUES_URL = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/known-issues';
@@ -873,7 +1431,8 @@
     function s9IssueUrl(it){ var u=String(it.product_url||'').trim(); if(!u) return ''; if(/^\d+$/.test(u)) return S9_ITEM_BASE+u; if(/^idx=\d+$/i.test(u)) return S9_ITEM_BASE+u.replace(/^idx=/i,''); if(/^\/?bmw_item/i.test(u)) return 'https://s9a.co.kr/'+u.replace(/^\//,''); return u; }      // 상품 버튼: 상품 주소가 있을 때만
     function s9IssuesForGen(gk){ return S9_ISSUES.filter(function(it){ return !it.generation_key||it.generation_key===gk; }); }
     function s9IssuesForModel(v){ return v?S9_ISSUES.filter(function(it){ return s9IssueApplies(it,v); }):[]; }
-    function s9IssueCard(it, v){
+    function s9IssueCard(it, v, lockMode){   // lockMode: '' 전체 · 'sub' 구독 안내 · 'var' 차종을 열면 보임 — [2026-12-22] 제목·증상은 모두에게, 원인·해결은 구독 회원에게
+      var lm=lockMode||(s9SubLocked()?'sub':it.locked?'var':'');   // 구독 등급이 아니면 항상 안내 줄(서버가 locked 표시를 빠뜨려도)
       var codes=(it.fault_codes||[]).map(function(c){ return '<span class="s9-ki-code">'+esc(c)+'</span>'; }).join('');
       var tags='';
       if(it.coding_required) tags+='<span class="s9-ki-tag cod">코딩 필요</span>';
@@ -881,8 +1440,12 @@
       if(it.source) tags+='<span class="s9-ki-tag'+(/S9/i.test(it.source)?' s9':'')+'">'+esc(it.source)+'</span>';
       var scope=[]; if((it.engine_codes||[]).length) scope.push('엔진 '+it.engine_codes.join(', ')); if(it.fuel) scope.push(FUELKR[it.fuel]||it.fuel);
       if(scope.length) tags+='<span class="s9-ki-tag">'+esc(scope.join(' · '))+'</span>';
-      var rows=[['증상',it.symptoms],['원인',it.cause],['해결',it.solution],['코딩',it.coding_required?it.coding_note:''],['비고',it.note]].filter(function(r){ return r[1]; });
+      var rows=(lm?[['증상',it.symptoms]]:[['증상',it.symptoms],['원인',it.cause],['해결',it.solution],['코딩',it.coding_required?it.coding_note:''],['비고',it.note]]).filter(function(r){ return r[1]; });
+      var lockRow=lm==='sub'?'<button type="button" class="s9-ki-lockrow" data-s9-sub="issues"><span class="tx">\uD83D\uDD12 원인 · 해결 방법은 구독 회원 전용입니다</span><span class="go">구독 안내 보기 \u203A</span></button>'
+        :lm==='var'?'<div class="s9-ki-lockrow"><span class="tx">\uD83D\uDD12 원인 · 해결 방법은 이 차종을 열면 보입니다</span></div>':'';
       var foot='';
+      if(lm) return '<div class="s9-ki-card'+(v&&s9IssueApplies(it,v)?' hit':'')+'" data-ki="'+esc(it.id)+'"><div class="s9-ki-head"><span class="s9-ki-title">'+esc(it.title)+'</span>'+codes+tags+'</div>'
+        +(rows.length?'<dl class="s9-ki-body">'+rows.map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'; }).join('')+'</dl>':'')+lockRow+'</div>';
       var url=s9IssueUrl(it);
       if(url) foot+='<a class="s9-buy" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(it.product_name||'해결 상품 보기')+' ▸</a>';
       else if(it.product_name) foot+='<span class="s9-soon" title="상품 준비중">'+esc(it.product_name)+' 준비중</span>';
@@ -892,17 +1455,18 @@
         +'<dl class="s9-ki-body">'+rows.map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'; }).join('')+'</dl>'
         +(foot?'<div class="s9-ki-foot">'+foot+'</div>':'')+'</div>';
     }
-    function s9IssuesPanel(v){
+    function s9IssuesPanel(v, lk){   // lk: 이 차종의 탭 잠금 상태('' · 'sub' · 그 밖은 열람권 회원이 아직 열지 않은 차종)
       var list=s9IssuesForModel(v);
       if(!list.length) return '<div class="s9-ki-empty">이 모델에 등록된 트러블노트가 없습니다.</div>';
-      return '<div class="s9-ki-panel">'+list.map(function(it){ return s9IssueCard(it,v); }).join('')+'</div>';
+      var lm=lk==='sub'?'sub':lk?'var':'';
+      return '<div class="s9-ki-panel">'+list.map(function(it){ return s9IssueCard(it,v,lm); }).join('')+'</div>';
     }
     function s9RenderIssueStrip(){
       var el=$('s9IssueStrip'); if(!el) return;
       var list=s9IssuesForGen(state.gen);
       if(!list.length){ el.innerHTML=''; el.classList.add('s9-hide'); return; }
-      el.classList.remove('s9-hide'); el.classList.toggle('open', S9_KI_OPEN);
       var g=(DATA.generations||[]).find(function(x){ return x.generation_key===state.gen; }); var code=g?String(g.codes||'').split(' / ')[0]:'';
+      el.classList.remove('s9-hide'); el.classList.toggle('open', S9_KI_OPEN);
       el.innerHTML='<button type="button">⚠ '+(code?esc(code)+' 트러블노트':'이 세대의 트러블노트')+' <span class="n">'+list.length+'</span><span class="ar">'+(S9_KI_OPEN?'접기 ▴':'펼치기 ▾')+'</span></button>'
         +'<div class="s9-ki-list">'+list.map(function(it){ return s9IssueCard(it,null); }).join('')+'</div>';
       el.querySelector('button').onclick=function(){ S9_KI_OPEN=!S9_KI_OPEN; s9RenderIssueStrip(); };
@@ -918,8 +1482,12 @@
       if(state.view==='browse') s9RenderIssueStrip(); else if(state.view==='detail') renderDetail();
     }
     function panelHTML(key,v){
-      if(key==='issues') return s9IssuesPanel(v);
+      var s9lk=s9TabLock(key,v);   // [구독 R&D 2026-12-21]
+      if(key==='issues') return ((s9lk&&s9lk!=='sub')?s9SubStateHTML(s9lk,v):'')+s9IssuesPanel(v,s9lk);   // [2026-12-22] 트러블노트: 제목·증상은 잠그지 않음
+      if(s9lk==='sub') return '<div class="s9-sub-wrap">'+s9SubLockHTML(key)+'</div>';
+      if(s9lk) return s9SubStateHTML(s9lk,v);
       if(key==='videos') return '<div class="s9-vpanel" data-vpanel>'+s9VideosPanelHTML(v)+'</div>';
+      if(key==='status') return '<div class="s9-stpanel" data-stpanel>'+s9StatusPanelHTML(v)+'</div>';   // [261226d]
       if(key==='spec'){
         const rows=[['모델',v.model_type],['엔진코드',v.engine_code],['연료',FUELKR[v.fuel]||v.fuel],
           ['배기량',v.capacity_cc?Number(v.capacity_cc).toLocaleString()+' cc':null],
@@ -933,12 +1501,11 @@
       }
       if(key==='fluids'){
         if(!v.fluids.length) return nod('등록된 오일·용량 정보가 없습니다.');
-        return `<div class="s9-table-wrap"><table><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>가격</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
+        return `<div class="s9-table-wrap"><table class="s9-fluids"><thead><tr><th>시스템</th><th>유종</th><th>스펙/점도</th><th>용량</th><th>비고</th><th>수정요청</th></tr></thead><tbody>${
           v.fluids.map((f,fi)=>`<tr><td>${esc(f.system)}</td><td>${esc(f.fluid_name)||'-'}</td>
           <td>${[f.spec,f.viscosity].filter(Boolean).map(esc).join(' / ')||'-'}</td>
           <td>${f.capacity!=null?`<span class="s9-time">${esc(f.capacity)} ${esc(f.unit)||''}</span>`:'<span class="s9-muted">-</span>'}</td>
-          <td style="text-align:center">${priceCellFluid(v,f,fi)}${s9FluidSlot(v,f)}</td>
-          <td class="s9-muted">${esc(f.service_note)||'-'}</td>
+          <td class="s9-muted s9-fnote">${f.service_note?`<span class="s9-fnote-t" title="${esc(f.service_note)}">${esc(f.service_note)}</span>`:'-'}</td>
           <td class="s9-fixcell">${window.s9FixBtn(v.variant_key, ("BMW "+s9Model(v.model_type)+" ("+(v.engine_code||'')+")"), f.system, (f.fluid_name||''), ([f.spec,f.viscosity].filter(Boolean).join(" / ")), (f.capacity!=null?((f.capacity+" "+(f.unit||'')).trim()):''))}</td></tr>`).join('')}</tbody></table></div>`;
       }
       if(key==='labor'){
@@ -952,7 +1519,7 @@
             ${S9_LB.major==='gojang'?'':'<div class="s9-lb-exp"><button type="button" class="s9-lb-xp" data-xp="open">전체 펼치기</button><button type="button" class="s9-lb-xp" data-xp="close">전체 접기</button></div>'}
           </div>
           <div class="s9-vlist" data-vlist>${s9VideoListHTML(v)}</div>
-          <div class="s9-table-wrap"><table class="s9-labor-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:12%"></colgroup><thead id="s9LaborHead">${laborHead()}</thead>
+          <div class="s9-table-wrap"><table class="s9-labor-tbl"><colgroup><col style="width:38%"><col style="width:11%"><col style="width:26%"><col style="width:13%"><col style="width:12%"></colgroup><thead id="s9LaborHead">${laborHead()}</thead>
           <tbody id="s9LaborBody">${laborTbody(v)}</tbody></table></div>`;
       }
       if(key==='cleaning'){
@@ -968,18 +1535,21 @@
     }
     function renderDetail(){
       const v=DATA.variants[state.vk];
-      const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,cleaning:v.cleaning.length};
-      const TABS_ON=TABS.filter(t=>!t.hide0||counts[t.key]>0); if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='spec';   // [261226d] 작업영상 탭은 영상이 있을 때만
-
+      const counts={spec:'',issues:s9IssuesForModel(v).length,consumables:v.consumables.length,fluids:v.fluids.length,labor:v.labor.length,videos:s9VideoItems(v).length,status:'',cleaning:v.cleaning.length};
+      const TABS_ON=TABS.filter(t=>!t.hide0||counts[t.key]>0);   // [261226d] 작업영상은 영상이 있을 때만
+      if(state.tab==='videos'&&!TABS_ON.some(t=>t.key==='videos')) state.tab='labor';
       $('s9Bar').innerHTML = [`<b>BMW ${esc(s9Model(v.model_type))}</b>`, esc(v.engine_code), (FUELKR[v.fuel]||esc(v.fuel))].filter(Boolean).join(' · ');
-      $('s9Tabs').innerHTML = TABS_ON.map(t=>`<button class="s9-tab ${state.tab===t.key?'on':''}" data-t="${t.key}">${t.label}${counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:''}</button>`).join('');
+      $('s9Tabs').innerHTML = TABS_ON.map(t=>{ const L = t.key==='issues'?'':s9TabLock(t.key,v);   // 잠금 탭은 건수 대신 자물쇠 (트러블노트는 제목·증상이 공개라 건수)
+        return `<button class="s9-tab ${state.tab===t.key?'on':''}${L?' s9-tab-lock':''}" data-t="${t.key}">${t.label}${(L==='sub'||L==='over')?'<span class="c s9-lockc">\uD83D\uDD12</span>':L?'':(counts[t.key]!==''?`<span class="c">${counts[t.key]}</span>`:'')}</button>`; }).join('');
       $('s9Panels').innerHTML = TABS_ON.map(t=>`<div class="s9-panel ${state.tab===t.key?'on':''}" data-p="${t.key}">${panelHTML(t.key,v)}</div>`).join('');
       $('s9Tabs').querySelectorAll('.s9-tab').forEach(b=>b.onclick=()=>{
         state.tab=b.dataset.t;
         $('s9Tabs').querySelectorAll('.s9-tab').forEach(x=>x.classList.toggle('on',x.dataset.t===state.tab));
         $('s9Panels').querySelectorAll('.s9-panel').forEach(x=>x.classList.toggle('on',x.dataset.p===state.tab));
+        if(state.tab==='status') s9StatusLoad(v);   // [261226d] 탭을 열 때 불러옴
         bindPN();
       });
+      if(state.tab==='status') s9StatusLoad(v);
       const ls=$('s9LaborSearch');
       if(ls) ls.addEventListener('input',()=>{ S9_LB.q=ls.value;
         if(S9_LB.major==='gojang'){
@@ -995,7 +1565,8 @@
       bindPN();
       bindPrice();
       bindFix();
-      s9LoadMethods(v);
+      if(s9PerVariant() && !S9_VIEW[state.vk]){ s9OpenVariant(state.vk); return; }   // [구독 R&D] 구독자: 이 차종을 열람 한도 안에서 엶 (끝나면 다시 그림)
+      if(!s9PerVariant() || s9VarState(v)==='ok') s9LoadMethods(v);
     }
     function bindPN(){
       root.querySelectorAll('.s9-pn[data-pn]').forEach(el=>{
@@ -1128,6 +1699,7 @@
       }catch(e){ console.warn('[S9] 내장 데이터 표시 실패', e); return false; }
     }
     async function s9Boot(retry){
+      if(window.S9Sub&&window.S9Sub.load){ try{ await window.S9Sub.load(); }catch(e){} }   // 정기구독 회원이면 구독자 전용 키를 먼저 받아 옴
       var token = s9GetToken();
       if(!token || token==='여기에_토큰값_입력'){ s9BootMsg('페이지 설정 오류: 관리자에게 문의하세요. (토큰 미설정)'); return; }
       var pricesP = s9LoadPrices();   // 가격표 서버본(관리자 페이지 저장분) — 카탈로그와 병렬 로드
@@ -1141,11 +1713,18 @@
         var payload = await res.json();
         if(!res.ok || payload.error){
           if(res.status === 401){
+            if(window.S9Sub&&window.S9Sub.active&&window.S9Sub.active()){ window.S9Sub.drop(); return s9Boot(retry); }   // 구독자 키가 통하지 않으면 키 없이 다시 불러옴
             throw new Error('접근 권한 오류 — 페이지 내 토큰 설정을 확인하세요.');
           }
           throw new Error(payload.error || ('HTTP '+res.status));
         }
         DATA = payload.data || { generations:[], variants:{} };
+        S9_TIER = payload.tier || null;   // [구독 R&D 2026-12-21]
+        S9_VIEW_MODE = (payload.view_mode==='per_variant') ? 'per_variant' : null;
+        S9_MEMBER = payload.member || null; if(S9_MEMBER&&S9_MEMBER.status==='active'){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} }
+        S9_CREDIT=null; s9CreditSet(payload.view);   // [열람권 2026-12-22]
+        if(S9_MEMBER&&S9_MEMBER.status==='must_change_pw'){ try{ localStorage.setItem('s9_member_mustpw','1'); }catch(e){} }   // 처음 비밀번호(휴대폰 뒤 네 자리)를 아직 안 바꿈 → 바로 바꾸기 창
+        s9MemberBar(); if(window.S9Member&&window.S9Member.mustChange&&window.S9Member.mustChange()) setTimeout(s9PwOpen,300);
         await s9PricesReady(pricesP);
         if(!DATA.generations.length || !Object.keys(DATA.variants||{}).length){
           if(!s9Fallback(payload.repair_labor)) s9BootMsg('등록된 차량 데이터가 없습니다.');
@@ -1167,9 +1746,9 @@
     window.S9_AI_GET_CTX = function(){
       try{
         var c = { series:'BMW i3' };
-        if(state.gen){ var g=genOf(state.gen); if(g) c.generation=(g.codes||'')+(g.year_label?(' ('+g.year_label+')'):''); }
+        if(state.gen){ var g=genOf(state.gen); if(g) c.generation=(g.codes||'')+(g.year_label?(' ('+g.year_label+')'):''); c.generation_key=state.gen; }   // [261226] 세대 키 — AI 재검색(형제 차종)용
         if(state.view==='detail' && state.vk && DATA.variants[state.vk]){
-          var v=DATA.variants[state.vk];
+          var v=DATA.variants[state.vk]; c.variant_key=state.vk;
           c.model='BMW '+s9Model(v.model_type||''); c.engine_code=v.engine_code||''; c.fuel=v.fuel||''; c.model_year=v.model_year||'';
           c.fluids=(v.fluids||[]).map(function(f){ return { system:f.system||'', name:f.fluid_name||'',
             spec:[f.spec,f.viscosity].filter(Boolean).join(' / '),
@@ -1376,6 +1955,14 @@
       }).join('<br>').replace(/(<br>)+(<span class="li">)/g,'<br>$2').replace(/(<\/span>)<br>(<span class="li">)/g,'$1$2');
     }
     function ctx(){ try{ return (window.S9_AI_GET_CTX && window.S9_AI_GET_CTX()) || {}; }catch(e){ return {}; } }
+    // [261226] 답변 등급 배지 — 서버(ai-search v17)가 coverage 로 알려줌: data=현재 차량 등록값 · sibling=형제 차종 준용 · est=AI 추정(미검증) · none=없음
+    function covBadge(d){
+      var cv=String(d&&d.coverage||''), f=(d&&d.found)||{};
+      var map={ data:['data','\u2713 S9 \ub4f1\ub85d\uac12'], sibling:['sib','\ud615\uc81c \ucc28\uc885 \ub4f1\ub85d\uac12 \u00b7 \uc900\uc6a9 \ucc38\uace0'], est:['est','AI \ucd94\uc815 \u00b7 \ubbf8\uac80\uc99d'], none:['none','\ub4f1\ub85d \ub370\uc774\ud130 \uc5c6\uc74c'] };
+      var m=map[cv]; if(!m) return '';
+      var parts=[]; if(f.vehicle) parts.push('\ud604\uc7ac \ucc28\ub7c9 '+f.vehicle+'\uac74'); if(f.siblings) parts.push('\ud615\uc81c \ucc28\uc885 '+f.siblings+'\uac74'); if(f.engine) parts.push('\uac19\uc740 \uc5d4\uc9c4 '+f.engine+'\uac74'); if(f.manuals) parts.push('\ub9e4\ub274\uc5bc '+f.manuals+'\uac74');
+      return '<div class="s9-ai-cov '+m[0]+'"><span class="s9-ai-cov-b">'+m[1]+'</span>'+(parts.length?'<span class="s9-ai-cov-f">'+esc(parts.join(' \u00b7 '))+'</span>':'')+'</div>';
+    }
     function laborMatches(c,q){
       var L=c._labor||[];
       var toks=String(q||'').toLowerCase().split(/[\s,./()]+/).filter(function(t){return t.length>=2;});
@@ -1460,7 +2047,7 @@
         var c=ctx();
         var payload={ token:S9_AI.token, series:S9_AI.series, question:q,
           history: hist.slice(-(S9_AI.maxHistory+1),-1),
-          context:{ series:c.series, generation:c.generation||'', model:c.model||'', engine_code:c.engine_code||'',
+          context:{ series:c.series, generation:c.generation||'', generation_key:c.generation_key||'', variant_key:c.variant_key||'', model:c.model||'', engine_code:c.engine_code||'',
             fuel:c.fuel||'', model_year:c.model_year||'', fluids:c.fluids||[], consumables:c.consumables||[],
             labor_matches: laborMatches(c,q) } };
         var res=await fetch(S9_AI.functionUrl,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
@@ -1468,7 +2055,8 @@
         tip.remove();
         if(res.status===401){ addMsg('err','\uc811\uadfc \uad8c\ud55c \uc624\ub958 \u2014 \ud68c\uc6d0 \uc804\uc6a9 \uae30\ub2a5\uc785\ub2c8\ub2e4. \uad00\ub9ac\uc790\uc5d0\uac8c \ubb38\uc758\ud558\uc138\uc694.'); hist.pop(); return; }
         if(!res.ok || !data || data.error || !data.answer){ throw new Error((data&&data.error)||('HTTP '+res.status)); }
-        addMsg('ai',fmt(data.answer));
+        addMsg('ai',covBadge(data)+fmt(data.answer));
+        window.S9_AI_LAST={ question:q, answer:data.answer, coverage:data.coverage||'', found:data.found||null, draft:data.draft||null, ctx:c, at:Date.now() };   // [261226] 2단계 '담당자에게 물어보기' 접수에 첨부할 마지막 답변
         hist.push({role:'assistant',content:data.answer});
         if(hist.length>S9_AI.maxHistory*2) hist=hist.slice(-S9_AI.maxHistory*2);
       }catch(err){
