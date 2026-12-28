@@ -208,7 +208,8 @@ def render(tpl, B, m, data, tag):
     p.rep("'<b>BMW 4</b> \\u00b7 '+esc(c.generation)", f"'<b>{js_str(m['ai_head1'])}</b> \\u00b7 '+esc(c.generation)", 1, "ai_head1")
     p.rep("'<b>BMW 4\\uc2dc\\ub9ac\\uc988</b> \\u00b7 \\ucc28\\ub7c9 \\ubbf8\\uc120\\ud0dd'", f"'<b>{js_str(m['ai_head2'])}</b> \\u00b7 \\ucc28\\ub7c9 \\ubbf8\\uc120\\ud0dd'", 1, "ai_head2")
     for k in ("ai_chips_model", "ai_chips_none"):
-        if not re.fullmatch(r"\['[^'\\\n]*'(,'[^'\\\n]*')*\]", m[k]):
+        el = r"(?:'[^'\\\n]*'|\(\(c&&c\.fuel==='Electric'\)\?'[^'\\\n]*':'[^'\\\n]*'\))"   # 문자열, 또는 전기차일 때만 다른 문구를 고르는 식(포르쉐)
+        if not re.fullmatch(r"\[" + el + r"(?:," + el + r")*\]", m[k]):
             p.die(f"{k} 형식 이상: {m[k]!r}")
     p.sub(r"^(\s*)\? \['.*'\]$", "        ? " + m["ai_chips_model"], 1, re.M, "AI 예시(차종 선택)")
     p.sub(r"^(\s*): \['.*'\];$", "        : " + m["ai_chips_none"] + ";", 1, re.M, "AI 예시(미선택)")

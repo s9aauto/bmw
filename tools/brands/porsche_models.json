@@ -1,0 +1,316 @@
+{
+ "brand": "porsche",
+ "note": "포르쉐 차종별 값 — 2026-12-17 분리본(s9aauto/porsche, 원본 261124/261129)에서 1회 추출. 이후에는 이 파일이 원본. awd = 구동방식 판별 방식(all/none/auto/map), drive = 사륜이 아닌 모델의 구동방식, mixed = 후륜·사륜이 한 줄에 적힌 모델, awd_models = 사륜으로 표기할 전기차 모델, hyd = 유압식 파워스티어링 세대.",
+ "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2250%2034%20366%20152%22%20role=%22img%22%20aria-label=%22Hatchback%20silhouette%22%3E%3Cellipse%20cx=%22232%22%20cy=%22174%22%20rx=%22180%22%20ry=%227%22%20fill=%22%230b5d3b%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M62%20146%20L60%20128%20C60%20116%2068%20110%2082%20106%20L146%2092%20C166%2066%20192%2048%20224%2046%20L308%2044%20C338%2046%20360%2056%20378%2082%20L394%20100%20C402%20106%20406%20114%20406%20126%20L404%20146%20L376%20146%20A33%2033%200%200%200%20310%20146%20L160%20146%20A33%2033%200%200%200%2094%20146%20Z%22%20fill=%22%23f3faf6%22%20stroke=%22%23073f2a%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M160%2094%20C176%2072%20198%2056%20226%2054%20L258%2053%20L258%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M266%2053%20L306%2052%20C332%2054%20350%2064%20364%2090%20L266%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M262%2096%20L262%20142%20M168%2098%20L164%20110%20M90%20118%20L398%20110%22%20fill=%22none%22%20stroke=%22%23073f2a%22%20stroke-width=%221.5%22%20opacity=%22.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M64%20116%20L90%20108%20L86%20118%20L64%20122%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cpath%20d=%22M392%20102%20L404%20110%20L405%20122%20L394%20116%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cg%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3Cg%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3C/svg%3E",
+ "models": [
+  {
+   "key": "911",
+   "root": "s9-porsche-911-page",
+   "name": "911",
+   "alias": [
+    "991",
+    "992",
+    "996",
+    "997"
+   ],
+   "series": "porsche_911",
+   "label": "911",
+   "kr": "911",
+   "awd": "auto",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (RR)",
+   "mixed": "{'porsche_911_992_30carrera_s_4s':1, 'porsche_911_991_30carrera_gts_4gts':1, 'porsche_911_991_30carrera_s_4s':1}",
+   "awd_models": "{}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_911_992",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c77c0cef72cda.png",
+     "note": "992 (2019 ~ 현재)"
+    },
+    {
+     "key": "porsche_911_991",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/94d35b5683b8f.png",
+     "note": "991 (2012 ~ 2019)"
+    },
+    {
+     "key": "porsche_911_997",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6ad33aabde18c.png",
+     "note": "997 (2005 ~ 2012)"
+    },
+    {
+     "key": "porsche_911_996",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/ab767e441c1ce.png",
+     "note": "996 (1998 ~ 2005)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · 911 · KR",
+   "html_title": "Porsche 911",
+   "html_alt": "Porsche 911",
+   "html_code": "992",
+   "html_cap": "911",
+   "ai_head1": "Porsche 911",
+   "ai_head2": "포르쉐 911",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 911 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c77c0cef72cda.png"
+  },
+  {
+   "key": "boxster",
+   "root": "s9-porsche-boxster-page",
+   "name": "박스터 (718)",
+   "alias": [
+    "718boxster",
+    "boxster718"
+   ],
+   "series": "porsche_boxster",
+   "label": "Boxster",
+   "kr": "박스터",
+   "awd": "none",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (MR)",
+   "mixed": "{}",
+   "awd_models": "{}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_boxster_982",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/da42f1a4a4421.png",
+     "note": "982 / 718 (2016 ~ 2024)"
+    },
+    {
+     "key": "porsche_boxster_981",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/1d71fe0c02665.png",
+     "note": "981 (2013 ~ 2015)"
+    },
+    {
+     "key": "porsche_boxster_987",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/67e12c878980b.png",
+     "note": "987 (2005 ~ 2012)"
+    },
+    {
+     "key": "porsche_boxster_986",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/16e99f3e9014e.png",
+     "note": "986 (1997 ~ 2004)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · BOXSTER · KR",
+   "html_title": "Porsche Boxster",
+   "html_alt": "Porsche Boxster",
+   "html_code": "982",
+   "html_cap": "BOXSTER",
+   "ai_head1": "Porsche Boxster",
+   "ai_head2": "포르쉐 박스터",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 박스터 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/da42f1a4a4421.png"
+  },
+  {
+   "key": "cayman",
+   "root": "s9-porsche-cayman-page",
+   "name": "카이맨 (718)",
+   "alias": [
+    "718cayman",
+    "cayman718"
+   ],
+   "series": "porsche_cayman",
+   "label": "Cayman",
+   "kr": "카이맨",
+   "awd": "none",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (MR)",
+   "mixed": "{}",
+   "awd_models": "{}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_cayman_982",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/80a37b2240fd7.png",
+     "note": "982 / 718 (2016 ~ 2023)"
+    },
+    {
+     "key": "porsche_cayman_981",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/80301d4a9c04b.png",
+     "note": "981 (2013 ~ 2016)"
+    },
+    {
+     "key": "porsche_cayman_987c",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/d489f55c5ca84.png",
+     "note": "987C (2006 ~ 2012)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · CAYMAN · KR",
+   "html_title": "Porsche Cayman",
+   "html_alt": "Porsche Cayman",
+   "html_code": "982",
+   "html_cap": "CAYMAN",
+   "ai_head1": "Porsche Cayman",
+   "ai_head2": "포르쉐 카이맨",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 카이맨 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/80a37b2240fd7.png"
+  },
+  {
+   "key": "panamera",
+   "root": "s9-porsche-panamera-page",
+   "name": "파나메라",
+   "alias": [
+    "970",
+    "971"
+   ],
+   "series": "porsche_panamera",
+   "label": "Panamera",
+   "kr": "파나메라",
+   "awd": "auto",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (FR)",
+   "mixed": "{'porsche_panamera_970_30s_4s_fl':1}",
+   "awd_models": "{}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_panamera_971",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/cf17de5f08ad3.png",
+     "note": "971 / G2 (2017 ~ 2024)"
+    },
+    {
+     "key": "porsche_panamera_970",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/31fd3e2075363.png",
+     "note": "970 / G1 (2009 ~ 2016)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · PANAMERA · KR",
+   "html_title": "Porsche Panamera",
+   "html_alt": "Porsche Panamera",
+   "html_code": "971",
+   "html_cap": "PANAMERA",
+   "ai_head1": "Porsche Panamera",
+   "ai_head2": "포르쉐 파나메라",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 파나메라 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/cf17de5f08ad3.png"
+  },
+  {
+   "key": "cayenne",
+   "root": "s9-porsche-cayenne-page",
+   "name": "카이엔",
+   "alias": [
+    "92a",
+    "958",
+    "9pa",
+    "9ya"
+   ],
+   "series": "porsche_cayenne",
+   "label": "Cayenne",
+   "kr": "카이엔",
+   "awd": "all",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (FR)",
+   "mixed": "{}",
+   "awd_models": "{}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_cayenne_9ya",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/42c6f9489b10e.png",
+     "note": "9YA (2019 ~ 현재)"
+    },
+    {
+     "key": "porsche_cayenne_92a",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/8b015a894885d.png",
+     "note": "92A / 958 (2010 ~ 2018)"
+    },
+    {
+     "key": "porsche_cayenne_9pa",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/7503a3be6832b.png",
+     "note": "9PA / 955 · 957 (2003 ~ 2010)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · CAYENNE · KR",
+   "html_title": "Porsche Cayenne",
+   "html_alt": "Porsche Cayenne",
+   "html_code": "9YA",
+   "html_cap": "CAYENNE",
+   "ai_head1": "Porsche Cayenne",
+   "ai_head2": "포르쉐 카이엔",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 카이엔 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/42c6f9489b10e.png"
+  },
+  {
+   "key": "macan",
+   "root": "s9-porsche-macan-page",
+   "name": "마칸",
+   "alias": [
+    "95b"
+   ],
+   "series": "porsche_macan",
+   "label": "Macan",
+   "kr": "마칸",
+   "awd": "auto",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (RWD)",
+   "mixed": "{}",
+   "awd_models": "{'porsche_macan_electric_4':1, 'porsche_macan_electric_4s':1, 'porsche_macan_electric_turbo':1, 'porsche_macan_electric_gts':1}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_macan_electric",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/f945198a23ba2.png",
+     "note": "Macan Electric (2025 ~ 현재)"
+    },
+    {
+     "key": "porsche_macan_95b",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/43c98f63f5fb5.png",
+     "note": "95B (2014 ~ 2024)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · MACAN · KR",
+   "html_title": "Porsche Macan",
+   "html_alt": "Porsche Macan",
+   "html_code": "Electric",
+   "html_cap": "MACAN",
+   "ai_head1": "Porsche Macan",
+   "ai_head2": "포르쉐 마칸",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 마칸 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/f945198a23ba2.png"
+  },
+  {
+   "key": "taycan",
+   "root": "s9-porsche-taycan-page",
+   "name": "타이칸",
+   "alias": [
+    "j1",
+    "y1a",
+    "y1b"
+   ],
+   "series": "porsche_taycan",
+   "label": "Taycan",
+   "kr": "타이칸",
+   "awd": "map",
+   "drive_awd": "사륜구동 (AWD)",
+   "drive": "후륜구동 (RWD)",
+   "mixed": "{}",
+   "awd_models": "{'porsche_taycan_j1_4s':1, 'porsche_taycan_j1_gts':1, 'porsche_taycan_j1_turbo':1, 'porsche_taycan_j1_turbo_s':1, 'porsche_taycan_j1_4s_fl':1, 'porsche_taycan_j1_gts_fl':1, 'porsche_taycan_j1_turbo_fl':1, 'porsche_taycan_j1_turbo_s_fl':1, 'porsche_taycan_j1_4_ct_fl':1, 'porsche_taycan_j1_turbo_gt_fl':1}",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "porsche_taycan_j1",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/d57a5ade4768e.png",
+     "note": "J1 (2020 ~ 현재)"
+    }
+   ],
+   "html_eyebrow": "PORSCHE · TAYCAN · KR",
+   "html_title": "Porsche Taycan",
+   "html_alt": "Porsche Taycan",
+   "html_code": "J1",
+   "html_cap": "TAYCAN",
+   "ai_head1": "Porsche Taycan",
+   "ai_head2": "포르쉐 타이칸",
+   "ai_chips_model": "[((c&&c.fuel==='Electric')?'이 차 고전압 배터리 용량 알려줘':'이 차 엔진오일 규격과 용량 알려줘'),'브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['포르쉐 타이칸 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/d57a5ade4768e.png"
+  }
+ ]
+}

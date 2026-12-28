@@ -1,4 +1,4 @@
-// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠·랜드로버 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
+// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠·랜드로버·포르쉐 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
 //   node tools/test_brand.js <brand> <pages 폴더> [차종 키…]      예) node tools/test_brand.js mb ../benz/pages
 // 차종마다 세 가지 방문자로 띄운다.
 //   ① 로그인하지 않은 방문자(무료 등급): 무료 정보는 보이고 회원 전용 탭은 잠김, 트러블노트는 제목·증상만
@@ -27,6 +27,14 @@ const EXPECT = {   // 브랜드별 기대값 · fx = 가짜 응답에 넣는 그
         fx: { v1: ['T D300 AWD', '306DT (Ingenium)', 'Diesel', 2997, 'ZF 8HP76 (8단 자동)'], v2: ['T P250 SE', 'PT204 (Ingenium)', 'Petrol', 1997, 'Aisin AWF21 (6단 자동)'], r1: /D300/, r2: /P250/,
               oil: ['STJLR.03.5006', '0W-20'], at: 'ATF (Shell L12108)', tc: ['트랜스퍼 케이스 오일', 'WSS-M2C938-A'], diff: ['디퍼런셜 오일', 'STJLR.50.5505'], coolant: 'STJLR.03.5005', oem: ['LR011279', 'LR160437'], engine: '306DT',
               atJob: 'ATF (Shell L12108) 교환/점검', diffJob: '디퍼런셜 오일 (STJLR.50.5505) 교환/점검 (뒤)', tcJob: '트랜스퍼 케이스 오일 (WSS-M2C938-A) 교환/점검' } },
+  porsche: { short: 'Porsche', eyebrow: 'PORSCHE', select: '포르쉐 차종 선택', selectPath: '/porsche_select',
+        atBadge: /PDK 8단/, atBadge2: /팁트로닉 S 8단/, brake: '브레이크액 DOT 4', atPart: 'ATF (FFL-4) · PDK (8단)',
+        diffPart: '리어 디퍼런셜 오일 (75W-90 GL-5)', specRows: ['변속기', '구동방식', '최고출력'], drive4: '사륜구동 (AWD)', priceBrand: 'porsche',
+        driveOf: (m) => (m.awd === 'none' ? m.drive : '사륜구동 (AWD)'),   // 가짜 응답에는 트랜스퍼 줄이 있어 박스터·카이맨(전 모델 후륜)만 후륜으로 나와야 함
+        oilRe: /Porsche A40/, leakRe: /교환\/점검|FFL-4/, diffBadge: /뒤 디퍼런셜 오일 교환/, tcBadge: /트랜스퍼 케이스 오일 교환/, recRow: '권장규격 (Porsche A40 0W-40)', transText: 'PDK (8단)',
+        fx: { v1: ['T Carrera 4S', 'DKK (9A2 Evo)', 'Petrol', 2981, 'PDK (8단)'], v2: ['T Turbo GT', 'MCW.AA', 'Petrol', 3996, 'Tiptronic S (8단 자동)'], r1: /Carrera 4S/, r2: /Turbo GT/,
+              oil: ['Porsche A40', '0W-40'], at: 'ATF (FFL-4)', tc: ['트랜스퍼 케이스 오일', 'Shell TF0870'], diff: ['디퍼런셜 오일', '75W-90 GL-5'], coolant: 'G12evo', oem: ['95810722210', '95B698151F'], engine: 'DKK',
+              atJob: 'ATF (FFL-4) 교환/점검', diffJob: '디퍼런셜 오일 (75W-90 GL-5) 교환/점검 (뒤)', tcJob: '트랜스퍼 케이스 오일 (Shell TF0870) 교환/점검' } },
 }[BRAND];
 const FX = EXPECT && EXPECT.fx;
 if (!EXPECT) { console.error('이 브랜드의 기대값이 없음: ' + BRAND); process.exit(2); }
@@ -149,7 +157,7 @@ async function runModel(m, deep) {
     const rows = [...root.querySelectorAll('tr.s9-clickable')]; const r1 = rows.find(r => FX.r1.test(txt(r))) || rows[0];
     ok(rows.length === 2, '차종 행 ' + rows.length + '개');
     if (r1) { r1.click(); await tick(220);
-      const sp = txt(panel(root, 'spec')); ok(sp.includes(EXPECT.transText) && sp.includes(EXPECT.drive4) && sp.includes('194HP'), '제원표 값(변속기·구동방식·출력): ' + sp.slice(0, 160));
+      const sp = txt(panel(root, 'spec')); ok(sp.includes(EXPECT.transText) && sp.includes(EXPECT.driveOf ? EXPECT.driveOf(m) : EXPECT.drive4) && sp.includes('194HP'), '제원표 값(변속기·구동방식·출력): ' + sp.slice(0, 160));
       tabOf(root, 'labor').click(); await tick(120);
       const lp = panel(root, 'labor'), lt = txt(lp);
       ok(!lp.querySelector('button.s9-sub-lock'), '구독 회원인데 작업시간 탭이 잠김');
@@ -166,7 +174,7 @@ async function runModel(m, deep) {
       const st = tabOf(root, 'status'); if (st) { st.click(); await tick(200); ok(calls.some(c => /my-status/.test(c.u) && c.b.series === m.series), '현황 탭이 서버를 부르지 않음'); } else fail('데이터 현황 탭 없음');
       ok(!/BMW/.test(txt(d.body)), '화면에 BMW 글자(구독): ' + (txt(d.body).match(/.{0,30}BMW.{0,30}/) || [''])[0]);
       root.querySelector('#s9BackBtn').click(); await tick(80);
-      const r2 = [...root.querySelectorAll('tr.s9-clickable')].find(r => FX.r2.test(txt(r))); if (r2) { r2.click(); await tick(200); tabOf(root, 'labor').click(); await tick(100); ok(EXPECT.atBadge2.test(txt(panel(root, 'labor'))), '둘째 차종 변속기 배지: ' + (txt(panel(root, 'labor')).match(/.{0,30}자동변속기.{0,60}/) || [''])[0]); tabOf(root, 'spec').click(); await tick(40); ok(txt(panel(root, 'spec')).includes(m.drive), '구동방식 기본값(' + m.drive + ') 없음'); }
+      const r2 = [...root.querySelectorAll('tr.s9-clickable')].find(r => FX.r2.test(txt(r))); if (r2) { r2.click(); await tick(200); tabOf(root, 'labor').click(); await tick(100); ok(EXPECT.atBadge2.test(txt(panel(root, 'labor'))), '둘째 차종 변속기 배지: ' + (txt(panel(root, 'labor')).match(/.{0,30}자동변속기.{0,60}/) || [''])[0]); tabOf(root, 'spec').click(); await tick(40); ok(txt(panel(root, 'spec')).includes(EXPECT.driveOf ? EXPECT.driveOf(m) : m.drive), '구동방식 기본값(' + m.drive + ') 없음'); }
     }
     ok(calls.some(c => /catalog-prices/.test(c.u) && c.b.brand === EXPECT.priceBrand), '가격표를 브랜드 ' + EXPECT.priceBrand + ' 로 부르지 않음');
     ok(calls.filter(c => /\/catalog$/.test(c.u)).every(c => c.b.series === m.series), '카탈로그 시리즈 키가 다름');
