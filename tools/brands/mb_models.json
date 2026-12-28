@@ -1,0 +1,897 @@
+{
+ "brand": "mb",
+ "note": "벤츠 차종별 값 — 2026-12-15 분리본(s9aauto/benz)에서 1회 추출. 이후에는 이 파일이 원본(차종 추가·세대 이미지 교체는 여기서).",
+ "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2250%2034%20366%20152%22%20role=%22img%22%20aria-label=%22Hatchback%20silhouette%22%3E%3Cellipse%20cx=%22232%22%20cy=%22174%22%20rx=%22180%22%20ry=%227%22%20fill=%22%230b5d3b%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M62%20146%20L60%20128%20C60%20116%2068%20110%2082%20106%20L146%2092%20C166%2066%20192%2048%20224%2046%20L308%2044%20C338%2046%20360%2056%20378%2082%20L394%20100%20C402%20106%20406%20114%20406%20126%20L404%20146%20L376%20146%20A33%2033%200%200%200%20310%20146%20L160%20146%20A33%2033%200%200%200%2094%20146%20Z%22%20fill=%22%23f3faf6%22%20stroke=%22%23073f2a%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M160%2094%20C176%2072%20198%2056%20226%2054%20L258%2053%20L258%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M266%2053%20L306%2052%20C332%2054%20350%2064%20364%2090%20L266%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M262%2096%20L262%20142%20M168%2098%20L164%20110%20M90%20118%20L398%20110%22%20fill=%22none%22%20stroke=%22%23073f2a%22%20stroke-width=%221.5%22%20opacity=%22.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M64%20116%20L90%20108%20L86%20118%20L64%20122%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cpath%20d=%22M392%20102%20L404%20110%20L405%20122%20L394%20116%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cg%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3Cg%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3C/svg%3E",
+ "models": [
+  {
+   "key": "a_class",
+   "root": "s9-mb-a-class-page",
+   "name": "A클래스",
+   "alias": [
+    "a"
+   ],
+   "series": "mb_a",
+   "label": "A-Class",
+   "kr": "A클래스",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_a_w177",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6596103589b0d.png",
+     "note": "W177 / V177 (2019 ~ 현재)"
+    },
+    {
+     "key": "mb_a_w176",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c93b7a1604916.png",
+     "note": "W176 (2013 ~ 2018)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · A-CLASS · KR",
+   "html_title": "Benz A-Class",
+   "html_alt": "Mercedes-Benz A-Class",
+   "html_code": "W177",
+   "html_cap": "A-CLASS",
+   "ai_head1": "Benz A-Class",
+   "ai_head2": "벤츠 A클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 A클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6596103589b0d.png"
+  },
+  {
+   "key": "b_class",
+   "root": "s9-mb-b-class-page",
+   "name": "B클래스",
+   "alias": [
+    "b"
+   ],
+   "series": "mb_b",
+   "label": "B-Class",
+   "kr": "B클래스",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_b_w246",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/730864a379f56.png",
+     "note": "W246 (2012 ~ 2018)"
+    },
+    {
+     "key": "mb_b_w245",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/ca9ceeb746b2c.png",
+     "note": "W245 · My B (2007 ~ 2011)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · B-CLASS · KR",
+   "html_title": "Benz B-Class",
+   "html_alt": "Mercedes-Benz B-Class",
+   "html_code": "W246",
+   "html_cap": "B-CLASS",
+   "ai_head1": "Benz B-Class",
+   "ai_head2": "벤츠 B클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 B클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/730864a379f56.png"
+  },
+  {
+   "key": "c_class",
+   "root": "s9-mb-c-class-page",
+   "name": "C클래스",
+   "alias": [
+    "c"
+   ],
+   "series": "mb_c",
+   "label": "C-Class",
+   "kr": "C클래스",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_c_w206",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e51fa7be0ba4e.png",
+     "note": "W206 (2022 ~ 현재)"
+    },
+    {
+     "key": "mb_c_w205",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/3fe60686f67e8.png",
+     "note": "W205 (2014 ~ 2021)"
+    },
+    {
+     "key": "mb_c_w204",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/18e54ca0d4d3d.png",
+     "note": "W204 (2007 ~ 2014)"
+    },
+    {
+     "key": "mb_c_w203",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/112d50fba07a7.png",
+     "note": "W203 (2000 ~ 2007)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · C-CLASS · KR",
+   "html_title": "Benz C-Class",
+   "html_alt": "Mercedes-Benz C-Class",
+   "html_code": "W206",
+   "html_cap": "C-CLASS",
+   "ai_head1": "Benz C-Class",
+   "ai_head2": "벤츠 C클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 C클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e51fa7be0ba4e.png"
+  },
+  {
+   "key": "e_class",
+   "root": "s9-mb-e-class-page",
+   "name": "E클래스",
+   "alias": [
+    "e"
+   ],
+   "series": "mb_e",
+   "label": "E-Class",
+   "kr": "E클래스",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_e_w214",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/10f001a319b6e.png",
+     "note": "W214 (2024 ~ 현재)"
+    },
+    {
+     "key": "mb_e_w213",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/ffbf28ee1c5e5.png",
+     "note": "W213 (2016 ~ 2023)"
+    },
+    {
+     "key": "mb_e_w212",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a8e89b48d90b6.png",
+     "note": "W212 (2009 ~ 2016)"
+    },
+    {
+     "key": "mb_e_w211",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b545460ac8834.png",
+     "note": "W211 (2002 ~ 2009)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · E-CLASS · KR",
+   "html_title": "Benz E-Class",
+   "html_alt": "Mercedes-Benz E-Class",
+   "html_code": "W214",
+   "html_cap": "E-CLASS",
+   "ai_head1": "Benz E-Class",
+   "ai_head2": "벤츠 E클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 E클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/10f001a319b6e.png"
+  },
+  {
+   "key": "s_class",
+   "root": "s9-mb-s-class-page",
+   "name": "S클래스",
+   "alias": [
+    "s",
+    "maybach",
+    "마이바흐"
+   ],
+   "series": "mb_s",
+   "label": "S-Class",
+   "kr": "S클래스",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_s_w223",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e8146199e758a.png",
+     "note": "W223 (2021 ~ 현재)"
+    },
+    {
+     "key": "mb_s_w222",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/82853d5c92c02.png",
+     "note": "W222 (2013 ~ 2020)"
+    },
+    {
+     "key": "mb_s_w221",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e5f6012237d4c.png",
+     "note": "W221 (2005 ~ 2013)"
+    },
+    {
+     "key": "mb_s_w220",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/5e4bb17f1543e.png",
+     "note": "W220 (1998 ~ 2005)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · S-CLASS · KR",
+   "html_title": "Benz S-Class",
+   "html_alt": "Mercedes-Benz S-Class",
+   "html_code": "W223",
+   "html_cap": "S-CLASS",
+   "ai_head1": "Benz S-Class",
+   "ai_head2": "벤츠 S클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 S클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e8146199e758a.png"
+  },
+  {
+   "key": "cl_class",
+   "root": "s9-mb-cl-class-page",
+   "name": "CL클래스",
+   "alias": [
+    "cl"
+   ],
+   "series": "mb_cl",
+   "label": "CL-Class",
+   "kr": "CL클래스",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_cl_c216",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b89c34e81d1a0.png",
+     "note": "C216 (2006 – 2014)"
+    },
+    {
+     "key": "mb_cl_c215",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/942275562e034.png",
+     "note": "C215 (1999 – 2006)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · CL-CLASS · KR",
+   "html_title": "Benz CL-Class",
+   "html_alt": "Mercedes-Benz CL-Class",
+   "html_code": "C216",
+   "html_cap": "CL-CLASS",
+   "ai_head1": "Benz CL-Class",
+   "ai_head2": "벤츠 CL클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 CL클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b89c34e81d1a0.png"
+  },
+  {
+   "key": "cla",
+   "root": "s9-mb-cla-page",
+   "name": "CLA",
+   "alias": [],
+   "series": "mb_cla",
+   "label": "CLA",
+   "kr": "CLA",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_cla_c118",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/799507480cca0.png",
+     "note": "C118 (2019 – 현재)"
+    },
+    {
+     "key": "mb_cla_c117",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/5af6fcde6c492.png",
+     "note": "C117 (2014 – 2018)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · CLA · KR",
+   "html_title": "Benz CLA",
+   "html_alt": "Mercedes-Benz CLA",
+   "html_code": "C118",
+   "html_cap": "CLA",
+   "ai_head1": "Benz CLA",
+   "ai_head2": "벤츠 CLA",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 CLA 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/799507480cca0.png"
+  },
+  {
+   "key": "cls",
+   "root": "s9-mb-cls-page",
+   "name": "CLS",
+   "alias": [],
+   "series": "mb_cls",
+   "label": "CLS",
+   "kr": "CLS",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_cls_c257",
+     "img": "",
+     "note": "C257 (2018 – 현재)"
+    },
+    {
+     "key": "mb_cls_c218",
+     "img": "",
+     "note": "C218 / X218 (2011 – 2018)"
+    },
+    {
+     "key": "mb_cls_c219",
+     "img": "",
+     "note": "C219 (2004 – 2010)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · CLS · KR",
+   "html_title": "Benz CLS",
+   "html_alt": "Mercedes-Benz CLS",
+   "html_code": "C257",
+   "html_cap": "CLS",
+   "ai_head1": "Benz CLS",
+   "ai_head2": "벤츠 CLS",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 CLS 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "cle",
+   "root": "s9-mb-cle-page",
+   "name": "CLE",
+   "alias": [],
+   "series": "mb_cle",
+   "label": "CLE",
+   "kr": "CLE",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_cle_c236",
+     "img": "",
+     "note": "C236 / A236 (2023 – 현재)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · CLE · KR",
+   "html_title": "Benz CLE",
+   "html_alt": "Mercedes-Benz CLE",
+   "html_code": "C236",
+   "html_cap": "CLE",
+   "ai_head1": "Benz CLE",
+   "ai_head2": "벤츠 CLE",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 CLE 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "gla",
+   "root": "s9-mb-gla-page",
+   "name": "GLA",
+   "alias": [],
+   "series": "mb_gla",
+   "label": "GLA",
+   "kr": "GLA",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_gla_h247",
+     "img": "",
+     "note": "H247 (2020 – 현재)"
+    },
+    {
+     "key": "mb_gla_x156",
+     "img": "",
+     "note": "X156 (2014 – 2020)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLA · KR",
+   "html_title": "Benz GLA",
+   "html_alt": "Mercedes-Benz GLA",
+   "html_code": "H247",
+   "html_cap": "GLA",
+   "ai_head1": "Benz GLA",
+   "ai_head2": "벤츠 GLA",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLA 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "glb",
+   "root": "s9-mb-glb-page",
+   "name": "GLB",
+   "alias": [],
+   "series": "mb_glb",
+   "label": "GLB",
+   "kr": "GLB",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_glb_x247",
+     "img": "",
+     "note": "X247 (2019 – 2025)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLB · KR",
+   "html_title": "Benz GLB",
+   "html_alt": "Mercedes-Benz GLB",
+   "html_code": "X247",
+   "html_cap": "GLB",
+   "ai_head1": "Benz GLB",
+   "ai_head2": "벤츠 GLB",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLB 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "glc",
+   "root": "s9-mb-glc-page",
+   "name": "GLC",
+   "alias": [],
+   "series": "mb_glc",
+   "label": "GLC",
+   "kr": "GLC",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_glc_x254",
+     "img": "",
+     "note": "X254 / C254 (2023 – 현재)"
+    },
+    {
+     "key": "mb_glc_x253",
+     "img": "",
+     "note": "X253 / C253 (2016 – 2023)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLC · KR",
+   "html_title": "Benz GLC",
+   "html_alt": "Mercedes-Benz GLC",
+   "html_code": "X254",
+   "html_cap": "GLC",
+   "ai_head1": "Benz GLC",
+   "ai_head2": "벤츠 GLC",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLC 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "gle",
+   "root": "s9-mb-gle-page",
+   "name": "GLE (M클래스)",
+   "alias": [
+    "mgle",
+    "m",
+    "ml"
+   ],
+   "series": "mb_gle",
+   "label": "GLE",
+   "kr": "GLE (M클래스)",
+   "drive": "사륜구동 (4MATIC)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_gle_w167",
+     "img": "",
+     "note": "W167 / C167 (2019 – 현재)"
+    },
+    {
+     "key": "mb_gle_w166",
+     "img": "",
+     "note": "W166 / C292 (2011 – 2018)"
+    },
+    {
+     "key": "mb_gle_w164",
+     "img": "",
+     "note": "W164 (2005 – 2011)"
+    },
+    {
+     "key": "mb_gle_w163",
+     "img": "",
+     "note": "W163 (1997 – 2005)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLE · KR",
+   "html_title": "Benz GLE",
+   "html_alt": "Mercedes-Benz GLE",
+   "html_code": "W167",
+   "html_cap": "GLE",
+   "ai_head1": "Benz GLE",
+   "ai_head2": "벤츠 GLE (M클래스)",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLE (M클래스) 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "gls",
+   "root": "s9-mb-gls-page",
+   "name": "GLS (GL클래스)",
+   "alias": [
+    "gl"
+   ],
+   "series": "mb_gls",
+   "label": "GLS",
+   "kr": "GLS (GL클래스)",
+   "drive": "사륜구동 (4MATIC)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_gls_x167",
+     "img": "",
+     "note": "X167 (2019 – 현재)"
+    },
+    {
+     "key": "mb_gls_x166",
+     "img": "",
+     "note": "X166 (2012 – 2019)"
+    },
+    {
+     "key": "mb_gls_x164",
+     "img": "",
+     "note": "X164 (2006 – 2012)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLS · KR",
+   "html_title": "Benz GLS",
+   "html_alt": "Mercedes-Benz GLS",
+   "html_code": "X167",
+   "html_cap": "GLS",
+   "ai_head1": "Benz GLS",
+   "ai_head2": "벤츠 GLS (GL클래스)",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLS (GL클래스) 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "glk",
+   "root": "s9-mb-glk-page",
+   "name": "GLK",
+   "alias": [],
+   "series": "mb_glk",
+   "label": "GLK",
+   "kr": "GLK",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_glk_x204",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/29657c92cbbf5.png",
+     "note": "X204 (2008 – 2015)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · GLK · KR",
+   "html_title": "Benz GLK",
+   "html_alt": "Mercedes-Benz GLK",
+   "html_code": "X204",
+   "html_cap": "GLK",
+   "ai_head1": "Benz GLK",
+   "ai_head2": "벤츠 GLK",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 GLK 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/29657c92cbbf5.png"
+  },
+  {
+   "key": "g_class",
+   "root": "s9-mb-g-class-page",
+   "name": "G클래스",
+   "alias": [
+    "g",
+    "gwagen",
+    "gelaende"
+   ],
+   "series": "mb_g",
+   "label": "G-Class",
+   "kr": "G클래스",
+   "drive": "사륜구동 (상시 4WD)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_g_w463a",
+     "img": "",
+     "note": "W463 (2018 – 2023)"
+    },
+    {
+     "key": "mb_g_w463",
+     "img": "",
+     "note": "W463 (1990 – 2018)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · G-CLASS · KR",
+   "html_title": "Benz G-Class",
+   "html_alt": "Mercedes-Benz G-Class",
+   "html_code": "W463",
+   "html_cap": "G-CLASS",
+   "ai_head1": "Benz G-Class",
+   "ai_head2": "벤츠 G클래스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 G클래스 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "sl",
+   "root": "s9-mb-sl-page",
+   "name": "SL",
+   "alias": [],
+   "series": "mb_sl",
+   "label": "SL",
+   "kr": "SL",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_sl_r232",
+     "img": "",
+     "note": "R232 (2022 – 현재)"
+    },
+    {
+     "key": "mb_sl_r231",
+     "img": "",
+     "note": "R231 (2012 – 2020)"
+    },
+    {
+     "key": "mb_sl_r230",
+     "img": "",
+     "note": "R230 (2001 – 2011)"
+    },
+    {
+     "key": "mb_sl_r129",
+     "img": "",
+     "note": "R129 (1993 – 2001)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · SL · KR",
+   "html_title": "Benz SL",
+   "html_alt": "Mercedes-Benz SL",
+   "html_code": "R232",
+   "html_cap": "SL",
+   "ai_head1": "Benz SL",
+   "ai_head2": "벤츠 SL",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 SL 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "slk",
+   "root": "s9-mb-slk-page",
+   "name": "SLK · SLC",
+   "alias": [
+    "slc"
+   ],
+   "series": "mb_slk",
+   "label": "SLK",
+   "kr": "SLK · SLC",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_slk_r172",
+     "img": "",
+     "note": "R172 (2011 – 2020)"
+    },
+    {
+     "key": "mb_slk_r171",
+     "img": "",
+     "note": "R171 (2004 – 2011)"
+    },
+    {
+     "key": "mb_slk_r170",
+     "img": "",
+     "note": "R170 (1996 – 2002)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · SLK · KR",
+   "html_title": "Benz SLK",
+   "html_alt": "Mercedes-Benz SLK",
+   "html_code": "R172",
+   "html_cap": "SLK",
+   "ai_head1": "Benz SLK",
+   "ai_head2": "벤츠 SLK · SLC",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 SLK · SLC 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "amg_gt",
+   "root": "s9-mb-amg-gt-page",
+   "name": "AMG GT",
+   "alias": [
+    "amggt",
+    "gt"
+   ],
+   "series": "mb_amg_gt",
+   "label": "AMG GT",
+   "kr": "AMG GT",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_amg_gt_x290",
+     "img": "",
+     "note": "X290 (2018 – 현재)"
+    },
+    {
+     "key": "mb_amg_gt_c190",
+     "img": "",
+     "note": "C190 / R190 (2015 – 2022)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · AMG GT · KR",
+   "html_title": "Benz AMG GT",
+   "html_alt": "Mercedes-Benz AMG GT",
+   "html_code": "X290",
+   "html_cap": "AMG GT",
+   "ai_head1": "Benz AMG GT",
+   "ai_head2": "벤츠 AMG GT",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 AMG GT 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "sls",
+   "root": "s9-mb-sls-page",
+   "name": "SLS AMG",
+   "alias": [
+    "slsamg"
+   ],
+   "series": "mb_sls",
+   "label": "SLS AMG",
+   "kr": "SLS AMG",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_sls_c197",
+     "img": "",
+     "note": "C197 / R197 (2010 – 2014)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · SLS AMG · KR",
+   "html_title": "Benz SLS AMG",
+   "html_alt": "Mercedes-Benz SLS AMG",
+   "html_code": "C197",
+   "html_cap": "SLS AMG",
+   "ai_head1": "Benz SLS AMG",
+   "ai_head2": "벤츠 SLS AMG",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 SLS AMG 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "eqa",
+   "root": "s9-mb-eqa-page",
+   "name": "EQA",
+   "alias": [],
+   "series": "mb_eqa",
+   "label": "EQA",
+   "kr": "EQA",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_eqa_h243",
+     "img": "",
+     "note": "H243 (2021 – 현재)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · EQA · KR",
+   "html_title": "Benz EQA",
+   "html_alt": "Mercedes-Benz EQA",
+   "html_code": "H243",
+   "html_cap": "EQA",
+   "ai_head1": "Benz EQA",
+   "ai_head2": "벤츠 EQA",
+   "ai_chips_model": "['이 차 브레이크액·냉각수 정보 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 EQA 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "eqb",
+   "root": "s9-mb-eqb-page",
+   "name": "EQB",
+   "alias": [],
+   "series": "mb_eqb",
+   "label": "EQB",
+   "kr": "EQB",
+   "drive": "전륜구동 (FF)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_eqb_x243",
+     "img": "",
+     "note": "X243 (2022 – 현재)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · EQB · KR",
+   "html_title": "Benz EQB",
+   "html_alt": "Mercedes-Benz EQB",
+   "html_code": "X243",
+   "html_cap": "EQB",
+   "ai_head1": "Benz EQB",
+   "ai_head2": "벤츠 EQB",
+   "ai_chips_model": "['이 차 브레이크액·냉각수 정보 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 EQB 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "eqc",
+   "root": "s9-mb-eqc-page",
+   "name": "EQC",
+   "alias": [],
+   "series": "mb_eqc",
+   "label": "EQC",
+   "kr": "EQC",
+   "drive": "사륜구동 (4MATIC)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_eqc_n293",
+     "img": "",
+     "note": "N293 (2019 – 단종)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · EQC · KR",
+   "html_title": "Benz EQC",
+   "html_alt": "Mercedes-Benz EQC",
+   "html_code": "N293",
+   "html_cap": "EQC",
+   "ai_head1": "Benz EQC",
+   "ai_head2": "벤츠 EQC",
+   "ai_chips_model": "['이 차 브레이크액·냉각수 정보 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 EQC 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "eqe",
+   "root": "s9-mb-eqe-page",
+   "name": "EQE",
+   "alias": [
+    "eqesuv"
+   ],
+   "series": "mb_eqe",
+   "label": "EQE",
+   "kr": "EQE",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_eqe_v295",
+     "img": "",
+     "note": "V295 (2022 – 현재)"
+    },
+    {
+     "key": "mb_eqe_x294",
+     "img": "",
+     "note": "X294 (2023 – 현재)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · EQE · KR",
+   "html_title": "Benz EQE",
+   "html_alt": "Mercedes-Benz EQE",
+   "html_code": "V295",
+   "html_cap": "EQE",
+   "ai_head1": "Benz EQE",
+   "ai_head2": "벤츠 EQE",
+   "ai_chips_model": "['이 차 브레이크액·냉각수 정보 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 EQE 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  },
+  {
+   "key": "eqs",
+   "root": "s9-mb-eqs-page",
+   "name": "EQS",
+   "alias": [
+    "eqssuv"
+   ],
+   "series": "mb_eqs",
+   "label": "EQS",
+   "kr": "EQS",
+   "drive": "후륜구동 (FR)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "mb_eqs_v297",
+     "img": "",
+     "note": "V297 (2021 – 현재)"
+    },
+    {
+     "key": "mb_eqs_x296",
+     "img": "",
+     "note": "X296 (2023 – 현재)"
+    }
+   ],
+   "html_eyebrow": "MERCEDES-BENZ · EQS · KR",
+   "html_title": "Benz EQS",
+   "html_alt": "Mercedes-Benz EQS",
+   "html_code": "V297",
+   "html_cap": "EQS",
+   "ai_head1": "Benz EQS",
+   "ai_head2": "벤츠 EQS",
+   "ai_chips_model": "['이 차 브레이크액·냉각수 정보 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['벤츠 EQS 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": ""
+  }
+ ]
+}
