@@ -1,0 +1,653 @@
+{
+ "brand": "vw",
+ "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M40,140%20L40,116%20Q42,100%2068,95%20L156,82%20L210,46%20Q220,40%20240,40%20L326,40%20Q358,42%20378,62%20L412,98%20Q424,108%20424,124%20L424,140%20L396,140%20A40,40%200%200%200%20316,140%20L166,140%20A40,40%200%200%200%2086,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M172,84%20L216,52%20Q223,47%20236,47%20L322,47%20Q346,49%20362,66%20L380,84%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M276,47%20L272,84%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M58,108%20L412,108%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+ "models": [
+  {
+   "key": "polo",
+   "root": "s9-vw-polo-page",
+   "name": "Polo 폴로",
+   "alias": [],
+   "series": "vw_polo",
+   "label": "Polo",
+   "fallback": "Polo",
+   "kr": "폴로",
+   "default_gen": "vw_polo_6r",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_polo_6r",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c80cfe53c757d.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M40,140%20L40,116%20Q42,100%2068,95%20L156,82%20L210,46%20Q220,40%20240,40%20L326,40%20Q358,42%20378,62%20L412,98%20Q424,108%20424,124%20L424,140%20L396,140%20A40,40%200%200%200%20316,140%20L166,140%20A40,40%200%200%200%2086,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M172,84%20L216,52%20Q223,47%20236,47%20L322,47%20Q346,49%20362,66%20L380,84%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M276,47%20L272,84%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M58,108%20L412,108%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · POLO · KR",
+   "html_title": "VW Polo",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c80cfe53c757d.png",
+   "html_alt": "VW Polo",
+   "html_code": "6R",
+   "html_cap": "POLO",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Polo",
+   "ai_head2": "폭스바겐 폴로",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['1.6 TDI 엔진오일 용량은?','1.6 TDI와 1.4 TDI 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c80cfe53c757d.png"
+  },
+  {
+   "key": "golf",
+   "root": "s9-vw-golf-page",
+   "name": "Golf 골프",
+   "alias": [],
+   "series": "vw_golf",
+   "label": "Golf",
+   "fallback": "Golf",
+   "kr": "골프",
+   "default_gen": "vw_golf_mk8",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_golf_mk8",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/661bd60c6e17d.png",
+     "note": ""
+    },
+    {
+     "key": "vw_golf_mk7",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6584dd4aa22cc.png",
+     "note": ""
+    },
+    {
+     "key": "vw_golf_mk6",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/89756903800c2.png",
+     "note": ""
+    },
+    {
+     "key": "vw_golf_mk5",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/8d94ea512ca09.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M40,140%20L40,116%20Q42,100%2068,95%20L156,82%20L210,46%20Q220,40%20240,40%20L326,40%20Q358,42%20378,62%20L412,98%20Q424,108%20424,124%20L424,140%20L396,140%20A40,40%200%200%200%20316,140%20L166,140%20A40,40%200%200%200%2086,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M172,84%20L216,52%20Q223,47%20236,47%20L322,47%20Q346,49%20362,66%20L380,84%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M276,47%20L272,84%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M58,108%20L412,108%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · GOLF · KR",
+   "html_title": "VW Golf",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/661bd60c6e17d.png",
+   "html_alt": "VW Golf",
+   "html_code": "Mk8",
+   "html_cap": "GOLF",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Golf",
+   "ai_head2": "폭스바겐 골프",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['Mk7 2.0 TDI 엔진오일 용량은?','Mk6와 Mk7 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/661bd60c6e17d.png"
+  },
+  {
+   "key": "jetta",
+   "root": "s9-vw-jetta-page",
+   "name": "Jetta 제타",
+   "alias": [],
+   "series": "vw_jetta",
+   "label": "Jetta",
+   "fallback": "Jetta",
+   "kr": "제타",
+   "default_gen": "vw_jetta_a7",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_jetta_a7",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/71889e6b4eaef.png",
+     "note": ""
+    },
+    {
+     "key": "vw_jetta_a6",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/925c87b26b5b1.png",
+     "note": ""
+    },
+    {
+     "key": "vw_jetta_a5",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/9c33456059a85.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M22,140%20L22,118%20Q24,102%2052,97%20L146,84%20L200,48%20Q210,42%20230,42%20L320,42%20Q346,43%20364,58%20L398,86%20L444,92%20Q458,96%20458,112%20L458,140%20L404,140%20A40,40%200%200%200%20324,140%20L156,140%20A40,40%200%200%200%2076,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M162,86%20L206,54%20Q213,49%20226,49%20L316,49%20Q338,50%20354,64%20L380,86%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,49%20L264,86%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M40,110%20L446,110%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · JETTA · KR",
+   "html_title": "VW Jetta",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/71889e6b4eaef.png",
+   "html_alt": "VW Jetta",
+   "html_code": "A7",
+   "html_cap": "JETTA",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Jetta",
+   "ai_head2": "폭스바겐 제타",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['A6 2.0 TDI 엔진오일 용량은?','A5와 A6 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/71889e6b4eaef.png"
+  },
+  {
+   "key": "passat",
+   "root": "s9-vw-passat-page",
+   "name": "Passat 파사트",
+   "alias": [],
+   "series": "vw_passat",
+   "label": "Passat",
+   "fallback": "Passat",
+   "kr": "파사트",
+   "default_gen": "vw_passat_b8",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_passat_b8",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6a5e7763e91d3.png",
+     "note": ""
+    },
+    {
+     "key": "vw_passat_b7",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/3bee3c7503660.png",
+     "note": ""
+    },
+    {
+     "key": "vw_passat_b6",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/4eb97340d68f3.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M22,140%20L22,118%20Q24,102%2052,97%20L146,84%20L200,48%20Q210,42%20230,42%20L320,42%20Q346,43%20364,58%20L398,86%20L444,92%20Q458,96%20458,112%20L458,140%20L404,140%20A40,40%200%200%200%20324,140%20L156,140%20A40,40%200%200%200%2076,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M162,86%20L206,54%20Q213,49%20226,49%20L316,49%20Q338,50%20354,64%20L380,86%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,49%20L264,86%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M40,110%20L446,110%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · PASSAT · KR",
+   "html_title": "VW Passat",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6a5e7763e91d3.png",
+   "html_alt": "VW Passat",
+   "html_code": "B8",
+   "html_cap": "PASSAT",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Passat",
+   "ai_head2": "폭스바겐 파사트",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['B7 2.0 TDI 엔진오일 용량은?','B6와 B7 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/6a5e7763e91d3.png"
+  },
+  {
+   "key": "cc_arteon",
+   "root": "s9-vw-cc-arteon-page",
+   "name": "CC · Arteon 아르테온",
+   "alias": [
+    "arteon",
+    "cc",
+    "ccarteon",
+    "passatcc"
+   ],
+   "series": "vw_cc_arteon",
+   "label": "CC·Arteon",
+   "fallback": "Arteon",
+   "kr": "CC·아테온",
+   "default_gen": "vw_cc_arteon_3h7",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_cc_arteon_3h7",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/35ab92246532f.png",
+     "note": ""
+    },
+    {
+     "key": "vw_cc_arteon_cc",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/d37d2043c0dab.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M22,140%20L22,118%20Q24,102%2052,97%20L146,84%20L204,50%20Q214,44%20234,44%20L300,44%20Q352,47%20404,82%20L446,94%20Q458,98%20458,114%20L458,140%20L404,140%20A40,40%200%200%200%20324,140%20L156,140%20A40,40%200%200%200%2076,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M162,86%20L210,56%20Q217,51%20230,51%20L298,51%20Q340,54%20384,86%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M270,51%20L266,86%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M40,110%20L446,110%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · ARTEON · KR",
+   "html_title": "VW CC·Arteon",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/35ab92246532f.png",
+   "html_alt": "VW CC·Arteon",
+   "html_code": "3H7",
+   "html_cap": "ARTEON",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW CC·Arteon",
+   "ai_head2": "폭스바겐 CC·아테온",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['CC 2.0 TDI 엔진오일 용량은?','CC와 아테온 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/35ab92246532f.png"
+  },
+  {
+   "key": "phaeton",
+   "root": "s9-vw-phaeton-page",
+   "name": "Phaeton 페이톤",
+   "alias": [],
+   "series": "vw_phaeton",
+   "label": "Phaeton",
+   "fallback": "Phaeton",
+   "kr": "페이톤",
+   "default_gen": "vw_phaeton_3d",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_phaeton_3d",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/23207879c35b6.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M22,140%20L22,118%20Q24,102%2052,97%20L146,84%20L200,48%20Q210,42%20230,42%20L320,42%20Q346,43%20364,58%20L398,86%20L444,92%20Q458,96%20458,112%20L458,140%20L404,140%20A40,40%200%200%200%20324,140%20L156,140%20A40,40%200%200%200%2076,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M162,86%20L206,54%20Q213,49%20226,49%20L316,49%20Q338,50%20354,64%20L380,86%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,49%20L264,86%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M40,110%20L446,110%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · PHAETON · KR",
+   "html_title": "VW Phaeton",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/23207879c35b6.png",
+   "html_alt": "VW Phaeton",
+   "html_code": "3D",
+   "html_cap": "PHAETON",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Phaeton",
+   "ai_head2": "폭스바겐 페이톤",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['3.0 V6 TDI 엔진오일 용량은?','W12 정비 시 주의사항은?','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/23207879c35b6.png"
+  },
+  {
+   "key": "troc",
+   "root": "s9-vw-troc-page",
+   "name": "T-Roc 티록",
+   "alias": [
+    "t-roc",
+    "t_roc",
+    "troc"
+   ],
+   "series": "vw_troc",
+   "label": "T-Roc",
+   "fallback": "T-Roc",
+   "kr": "티록",
+   "default_gen": "vw_troc_a1",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_troc_a1",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/04846fbe09083.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · T-ROC · KR",
+   "html_title": "VW T-Roc",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/04846fbe09083.png",
+   "html_alt": "VW T-Roc",
+   "html_code": "A1",
+   "html_cap": "T-ROC",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW T-Roc",
+   "ai_head2": "폭스바겐 티록",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['2.0 TDI 엔진오일 용량은?','7단 DSG 오일 교환주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/04846fbe09083.png"
+  },
+  {
+   "key": "tiguan",
+   "root": "s9-vw-tiguan-page",
+   "name": "Tiguan 티구안",
+   "alias": [],
+   "series": "vw_tiguan",
+   "label": "Tiguan",
+   "fallback": "Tiguan",
+   "kr": "티구안",
+   "default_gen": "vw_tiguan_ad",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_tiguan_ad",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/bf76f8626e64f.png",
+     "note": ""
+    },
+    {
+     "key": "vw_tiguan_5n",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/ba926615ff35c.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · TIGUAN · KR",
+   "html_title": "VW Tiguan",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/bf76f8626e64f.png",
+   "html_alt": "VW Tiguan",
+   "html_code": "AD",
+   "html_cap": "TIGUAN",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Tiguan",
+   "ai_head2": "폭스바겐 티구안",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['5N 2.0 TDI 엔진오일 용량은?','1세대(5N)와 2세대(AD) 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/bf76f8626e64f.png"
+  },
+  {
+   "key": "touareg",
+   "root": "s9-vw-touareg-page",
+   "name": "Touareg 투아렉",
+   "alias": [],
+   "series": "vw_touareg",
+   "label": "Touareg",
+   "fallback": "Touareg",
+   "kr": "투아렉",
+   "default_gen": "vw_touareg_cr",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_touareg_cr",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b06d3416013fa.png",
+     "note": ""
+    },
+    {
+     "key": "vw_touareg_7p",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/29ba3bf45f18e.png",
+     "note": ""
+    },
+    {
+     "key": "vw_touareg_7l",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/277826c25d519.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · TOUAREG · KR",
+   "html_title": "VW Touareg",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b06d3416013fa.png",
+   "html_alt": "VW Touareg",
+   "html_code": "CR",
+   "html_cap": "TOUAREG",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Touareg",
+   "ai_head2": "폭스바겐 투아렉",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['7P 3.0 TDI 엔진오일 용량은?','7L과 7P 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b06d3416013fa.png"
+  },
+  {
+   "key": "atlas",
+   "root": "s9-vw-atlas-page",
+   "name": "Atlas 아틀라스",
+   "alias": [],
+   "series": "vw_atlas",
+   "label": "Atlas",
+   "fallback": "Atlas",
+   "kr": "아틀라스",
+   "default_gen": "vw_atlas_ca1",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_atlas_ca1",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a1787adae1f9b.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · ATLAS · KR",
+   "html_title": "VW Atlas",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a1787adae1f9b.png",
+   "html_alt": "VW Atlas",
+   "html_code": "CA1",
+   "html_cap": "ATLAS",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Atlas",
+   "ai_head2": "폭스바겐 아틀라스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['2.0 TSI 엔진오일 용량은?','8단 자동변속기 오일 교환주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a1787adae1f9b.png"
+  },
+  {
+   "key": "id4",
+   "root": "s9-vw-id4-page",
+   "name": "ID.4",
+   "alias": [
+    "id-4",
+    "id.4",
+    "id_4"
+   ],
+   "series": "vw_id4",
+   "label": "ID.4",
+   "fallback": "ID.4",
+   "kr": "ID.4",
+   "default_gen": "vw_id4_e21",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_id4_e21",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/1311c54c57178.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · ID.4 · KR",
+   "html_title": "VW ID.4",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/1311c54c57178.png",
+   "html_alt": "VW ID.4",
+   "html_code": "E21",
+   "html_cap": "ID.4",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW ID.4",
+   "ai_head2": "폭스바겐 ID.4",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['고전압 배터리 용량은?','전기차 정비 시 주의사항은?','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/1311c54c57178.png"
+  },
+  {
+   "key": "id5",
+   "root": "s9-vw-id5-page",
+   "name": "ID.5",
+   "alias": [
+    "id-5",
+    "id.5",
+    "id_5"
+   ],
+   "series": "vw_id5",
+   "label": "ID.5",
+   "fallback": "ID.5",
+   "kr": "ID.5",
+   "default_gen": "vw_id5_e39",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_id5_e39",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b8e74624b4c2e.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M30,136%20L30,104%20Q32,86%2060,81%20L150,70%20L198,32%20Q206,26%20226,26%20L374,26%20Q400,27%20410,46%20L432,90%20Q442,102%20442,118%20L442,136%20L404,136%20A42,42%200%200%200%20320,136%20L160,136%20A42,42%200%200%200%2076,136%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M164,72%20L204,40%20Q210,34%20224,34%20L370,34%20Q390,35%20398,50%20L408,72%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M268,34%20L264,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M346,34%20L350,72%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M48,98%20L430,98%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22118%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2234%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%2225%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22362%22%20cy=%22138%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · ID.5 · KR",
+   "html_title": "VW ID.5",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b8e74624b4c2e.png",
+   "html_alt": "VW ID.5",
+   "html_code": "E39",
+   "html_cap": "ID.5",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW ID.5",
+   "ai_head2": "폭스바겐 ID.5",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['고전압 배터리 용량은?','전기차 정비 시 주의사항은?','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/b8e74624b4c2e.png"
+  },
+  {
+   "key": "beetle",
+   "root": "s9-vw-beetle-page",
+   "name": "Beetle 비틀",
+   "alias": [],
+   "series": "vw_beetle",
+   "label": "Beetle",
+   "fallback": "The Beetle",
+   "kr": "비틀",
+   "default_gen": "vw_beetle_5c",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_beetle_5c",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/06aaa28a2361e.png",
+     "note": ""
+    },
+    {
+     "key": "vw_beetle_9c",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a463b7deae557.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M40,140%20L40,116%20Q42,100%2068,95%20L156,82%20L210,46%20Q220,40%20240,40%20L326,40%20Q358,42%20378,62%20L412,98%20Q424,108%20424,124%20L424,140%20L396,140%20A40,40%200%200%200%20316,140%20L166,140%20A40,40%200%200%200%2086,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M172,84%20L216,52%20Q223,47%20236,47%20L322,47%20Q346,49%20362,66%20L380,84%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M276,47%20L272,84%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M58,108%20L412,108%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · THE BEETLE · KR",
+   "html_title": "VW Beetle",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/06aaa28a2361e.png",
+   "html_alt": "VW Beetle",
+   "html_code": "5C",
+   "html_cap": "THE BEETLE",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Beetle",
+   "ai_head2": "폭스바겐 비틀",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['더 비틀 2.0 TDI 엔진오일 용량은?','뉴 비틀 2.0 미션오일 교환주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/06aaa28a2361e.png"
+  },
+  {
+   "key": "scirocco",
+   "root": "s9-vw-scirocco-page",
+   "name": "Scirocco 시로코",
+   "alias": [],
+   "series": "vw_scirocco",
+   "label": "Scirocco",
+   "fallback": "Scirocco",
+   "kr": "시로코",
+   "default_gen": "vw_scirocco_13",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_scirocco_13",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e3ea5dd4ff0d8.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M40,140%20L40,116%20Q42,100%2068,95%20L156,82%20L210,46%20Q220,40%20240,40%20L326,40%20Q358,42%20378,62%20L412,98%20Q424,108%20424,124%20L424,140%20L396,140%20A40,40%200%200%200%20316,140%20L166,140%20A40,40%200%200%200%2086,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M172,84%20L216,52%20Q223,47%20236,47%20L322,47%20Q346,49%20362,66%20L380,84%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M276,47%20L272,84%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M58,108%20L412,108%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22126%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22356%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · SCIROCCO · KR",
+   "html_title": "VW Scirocco",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e3ea5dd4ff0d8.png",
+   "html_alt": "VW Scirocco",
+   "html_code": "13",
+   "html_cap": "SCIROCCO",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Scirocco",
+   "ai_head2": "폭스바겐 시로코",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['R-Line 2.0 TDI 엔진오일 용량은?','170마력과 184마력 모델 차이 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/e3ea5dd4ff0d8.png"
+  },
+  {
+   "key": "eos",
+   "root": "s9-vw-eos-page",
+   "name": "Eos 이오스",
+   "alias": [],
+   "series": "vw_eos",
+   "label": "Eos",
+   "fallback": "Eos",
+   "kr": "이오스",
+   "default_gen": "vw_eos_1f",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "vw_eos_1f",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/be5bc1156e930.png",
+     "note": ""
+    }
+   ],
+   "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2212%2014%20456%20176%22%20role=%22img%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22b%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%230b5d3b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23073f2a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx=%22240%22%20cy=%22178%22%20rx=%22214%22%20ry=%227%22%20fill=%22%23073f2a%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M22,140%20L22,118%20Q24,102%2052,97%20L146,84%20L204,50%20Q214,44%20234,44%20L300,44%20Q352,47%20404,82%20L446,94%20Q458,98%20458,114%20L458,140%20L404,140%20A40,40%200%200%200%20324,140%20L156,140%20A40,40%200%200%200%2076,140%20Z%22%20fill=%22url(%23b)%22/%3E%3Cpath%20d=%22M162,86%20L210,56%20Q217,51%20230,51%20L298,51%20Q340,54%20384,86%20Z%22%20fill=%22%23eaf4ee%22/%3E%3Cpath%20d=%22M270,51%20L266,86%22%20stroke=%22%23fff%22%20stroke-width=%225%22%20fill=%22none%22/%3E%3Cpath%20d=%22M40,110%20L446,110%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22116%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2232%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%2223%22%20fill=%22%23fff%22%20stroke=%22%23c7a54b%22%20stroke-width=%222.5%22/%3E%3Ccircle%20cx=%22364%22%20cy=%22140%22%20r=%224.5%22%20fill=%22%23073f2a%22/%3E%3C/svg%3E",
+   "html_eyebrow": "VOLKSWAGEN · EOS · KR",
+   "html_title": "VW Eos",
+   "html_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/be5bc1156e930.png",
+   "html_alt": "VW Eos",
+   "html_code": "1F",
+   "html_cap": "EOS",
+   "fuel_btns": [
+    "all",
+    "Petrol",
+    "Diesel",
+    "Hybrid",
+    "Electric"
+   ],
+   "ai_head1": "VW Eos",
+   "ai_head2": "폭스바겐 이오스",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['2.0 TFSI 엔진오일 용량은?','하드톱 정비 시 주의사항은?','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/be5bc1156e930.png"
+  }
+ ]
+}

@@ -99,7 +99,7 @@ def render(tpl, B, m, data, tag):
     p = Patcher(tpl, f"{B.KEY}:{m['key']}")
     S, KR = js_str(B.SHORT), js_str(B.KR)
     root, series, label, kr = js_str(m["root"]), js_str(m["series"]), js_str(m["label"]), js_str(m["kr"])
-    placeholder = data["placeholder_img"]
+    placeholder = m.get("placeholder_img") or data["placeholder_img"]   # 차종마다 실루엣이 다르면(폭스바겐: 해치백·세단·쿠페·SUV) 차종 값이 먼저
     if re.search(r'["\\\n]', placeholder):
         p.die("placeholder_img 에 큰따옴표/역슬래시가 있음")
 

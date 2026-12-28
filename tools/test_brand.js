@@ -1,4 +1,4 @@
-// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠·랜드로버·포르쉐 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
+// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠·랜드로버·포르쉐·폭스바겐 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
 //   node tools/test_brand.js <brand> <pages 폴더> [차종 키…]      예) node tools/test_brand.js mb ../benz/pages
 // 차종마다 세 가지 방문자로 띄운다.
 //   ① 로그인하지 않은 방문자(무료 등급): 무료 정보는 보이고 회원 전용 탭은 잠김, 트러블노트는 제목·증상만
@@ -35,6 +35,16 @@ const EXPECT = {   // 브랜드별 기대값 · fx = 가짜 응답에 넣는 그
         fx: { v1: ['T Carrera 4S', 'DKK (9A2 Evo)', 'Petrol', 2981, 'PDK (8단)'], v2: ['T Turbo GT', 'MCW.AA', 'Petrol', 3996, 'Tiptronic S (8단 자동)'], r1: /Carrera 4S/, r2: /Turbo GT/,
               oil: ['Porsche A40', '0W-40'], at: 'ATF (FFL-4)', tc: ['트랜스퍼 케이스 오일', 'Shell TF0870'], diff: ['디퍼런셜 오일', '75W-90 GL-5'], coolant: 'G12evo', oem: ['95810722210', '95B698151F'], engine: 'DKK',
               atJob: 'ATF (FFL-4) 교환/점검', diffJob: '디퍼런셜 오일 (75W-90 GL-5) 교환/점검 (뒤)', tcJob: '트랜스퍼 케이스 오일 (Shell TF0870) 교환/점검' } },
+  vw: { short: 'VW', eyebrow: 'VOLKSWAGEN', select: '폭스바겐 차종 선택', selectPath: '/vw_select',
+        atBadge: /DSG 6단 습식 · DQ250/, atBadge2: /자동 8단 · AL1000/, brake: '브레이크액 DOT 4', atPart: 'DSG 오일 (G 052 182) · Wet 6 DSG (DQ250) (6단 습식 듀얼클러치)',
+        diffPart: '리어 디퍼런셜 오일', specRows: ['변속기', '구동방식', '최고출력'], drive4: '사륜구동 (4MOTION)', priceBrand: 'vw',
+        driveOf: () => '사륜구동 (4MOTION)',   // 가짜 응답에는 트랜스퍼·앞 디퍼런셜 줄이 있어 두 차종 모두 사륜으로 나와야 함 (전륜 판별은 실제 데이터 비교에서 확인)
+        eyebrowOf: (m) => 'VOLKSWAGEN · ' + m.label.toUpperCase() + ' · KR',   // 목록 머리말은 세대 제목에서 뽑은 차명(가짜 응답의 세대 제목 = 차종 라벨)
+        titleOf: (m, mt) => 'VW ' + m.label + ' ' + mt,                         // 상세 제목 = 'VW <세대 차명> <모델>'
+        oilRe: /VW 507 00/, leakRe: /교환\/점검|DQ250/, diffBadge: /뒤 디퍼런셜 오일 교환/, tcBadge: /Transfer box gear oil/, recRow: '권장규격 (VW 507 00 5W-30)', transText: 'Wet 6 DSG (DQ250) (6단 습식 듀얼클러치)',
+        fx: { v1: ['T 2.0 TDI 4Motion', 'DFGA', 'Diesel', 1968, 'Wet 6 DSG (DQ250) (6단 습식 듀얼클러치)'], v2: ['T R-Line 2.0 TSI', 'DKZA', 'Petrol', 1984, '8 Auto (AL1000) (8단 자동)'], r1: /2\.0 TDI 4Motion/, r2: /R-Line 2\.0 TSI/,
+              oil: ['VW 507 00', '5W-30'], at: 'DSG 오일 (G 052 182)', tc: ['트랜스퍼 케이스 오일', 'G 052 145'], diff: ['디퍼런셜 오일', 'G 052 145 S2'], coolant: 'G12evo', oem: ['03N115562B', '5Q0698151'], engine: 'DFGA',
+              atJob: '6-speed dual clutch gearbox 교환/점검', diffJob: '리어 디퍼런셜 오일 교환/점검', tcJob: 'Transfer box gear oil 교환/점검' } },
 }[BRAND];
 const FX = EXPECT && EXPECT.fx;
 if (!EXPECT) { console.error('이 브랜드의 기대값이 없음: ' + BRAND); process.exit(2); }
@@ -127,14 +137,14 @@ async function runModel(m, deep) {
     ok(!/BMW|bmw_|xDrive|ISTA/.test(js.split('\n').slice(4).filter(l => !/^\s*(\/\/|\*)/.test(l)).map(l => l.replace(/\s\/\/ .*$/, '')).join('\n')), '번들 코드에 BMW 전용 문구가 남음');
     const gens = root.querySelectorAll('#s9GenList .s9-gen-btn');
     ok(gens.length === 1, '세대 목록 ' + gens.length + '개 (' + txt(root).slice(0, 100) + ')');
-    ok(txt(root.querySelector('#s9Eyebrow')) === m.html_eyebrow, 'eyebrow(목록): ' + txt(root.querySelector('#s9Eyebrow')));
+    ok(txt(root.querySelector('#s9Eyebrow')) === (EXPECT.eyebrowOf ? EXPECT.eyebrowOf(m) : m.html_eyebrow), 'eyebrow(목록): ' + txt(root.querySelector('#s9Eyebrow')));
     ok(txt(root.querySelector('#s9Title')) === EXPECT.short + ' ' + m.label + ' (T000)', '제목(목록): ' + txt(root.querySelector('#s9Title')));
     const sel = root.querySelector('#s9Actions a'); ok(sel && txt(sel) === EXPECT.select && sel.getAttribute('href') === EXPECT.selectPath, '차종 선택 버튼: ' + (sel ? txt(sel) + ' → ' + sel.getAttribute('href') : '없음'));
-    const hero = root.querySelector('#s9HeroImage'); ok(hero && hero.getAttribute('src') === (m.gens[0].img || DATA.placeholder_img), '대표 이미지가 세대 값과 다름');
+    const hero = root.querySelector('#s9HeroImage'); ok(hero && hero.getAttribute('src') === (m.gens[0].img || m.placeholder_img || DATA.placeholder_img), '대표 이미지가 세대 값과 다름');
     ok(!/BMW/.test(txt(d.body)), '화면에 BMW 글자: ' + (txt(d.body).match(/.{0,30}BMW.{0,30}/) || [''])[0]);
     const row = root.querySelector('tr.s9-clickable'); ok(!!row, '차종 행 없음');
     if (row) { row.click(); await tick(200);
-      ok(txt(root.querySelector('#s9Title')) === EXPECT.short + ' ' + FX.v2[0] || txt(root.querySelector('#s9Title')) === EXPECT.short + ' ' + FX.v1[0], '제목(상세): ' + txt(root.querySelector('#s9Title')));
+      { const T = (mt) => (EXPECT.titleOf ? EXPECT.titleOf(m, mt) : EXPECT.short + ' ' + mt); ok(txt(root.querySelector('#s9Title')) === T(FX.v2[0]) || txt(root.querySelector('#s9Title')) === T(FX.v1[0]), '제목(상세): ' + txt(root.querySelector('#s9Title'))); }
       ok(new RegExp('^' + EXPECT.eyebrow + ' · ' + m.label.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' T000 / S000 · KR$').test(txt(root.querySelector('#s9Eyebrow'))), 'eyebrow(상세): ' + txt(root.querySelector('#s9Eyebrow')));
       for (const k of ['labor', 'cleaning']) ok(tabOf(root, k) && tabOf(root, k).querySelector('.s9-lockc'), k + ' 탭에 자물쇠 없음');
       ok(tabOf(root, 'issues') && !tabOf(root, 'issues').querySelector('.s9-lockc'), '트러블노트 탭이 잠겨 있음');
