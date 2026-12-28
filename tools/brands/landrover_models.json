@@ -1,0 +1,347 @@
+{
+ "brand": "landrover",
+ "note": "랜드로버 차종별 값 — 2026-12-17 분리본(s9aauto/landrover, v6)에서 1회 추출. 이후에는 이 파일이 원본(차종 추가·세대 이미지 교체는 여기서). hyd = 유압식 파워스티어링 세대.",
+ "placeholder_img": "data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2250%2034%20366%20152%22%20role=%22img%22%20aria-label=%22Hatchback%20silhouette%22%3E%3Cellipse%20cx=%22232%22%20cy=%22174%22%20rx=%22180%22%20ry=%227%22%20fill=%22%230b5d3b%22%20opacity=%22.10%22/%3E%3Cpath%20d=%22M62%20146%20L60%20128%20C60%20116%2068%20110%2082%20106%20L146%2092%20C166%2066%20192%2048%20224%2046%20L308%2044%20C338%2046%20360%2056%20378%2082%20L394%20100%20C402%20106%20406%20114%20406%20126%20L404%20146%20L376%20146%20A33%2033%200%200%200%20310%20146%20L160%20146%20A33%2033%200%200%200%2094%20146%20Z%22%20fill=%22%23f3faf6%22%20stroke=%22%23073f2a%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M160%2094%20C176%2072%20198%2056%20226%2054%20L258%2053%20L258%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M266%2053%20L306%2052%20C332%2054%20350%2064%20364%2090%20L266%2094%20Z%22%20fill=%22%23dfeee6%22%20stroke=%22%23073f2a%22%20stroke-width=%222%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M262%2096%20L262%20142%20M168%2098%20L164%20110%20M90%20118%20L398%20110%22%20fill=%22none%22%20stroke=%22%23073f2a%22%20stroke-width=%221.5%22%20opacity=%22.4%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M64%20116%20L90%20108%20L86%20118%20L64%20122%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cpath%20d=%22M392%20102%20L404%20110%20L405%20122%20L394%20116%20Z%22%20fill=%22%23c7a54b%22/%3E%3Cg%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3Cg%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2227%22%20fill=%22%23073f2a%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%2215%22%20fill=%22%23f3faf6%22%20stroke=%22%23c7a54b%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%22343%22%20cy=%22146%22%20r=%224%22%20fill=%22%23073f2a%22/%3E%3C/g%3E%3C/svg%3E",
+ "models": [
+  {
+   "key": "rangerover",
+   "root": "s9-landrover-rr-page",
+   "name": "레인지로버",
+   "alias": [
+    "rr",
+    "rangerover",
+    "range_rover",
+    "landrover_rr"
+   ],
+   "series": "landrover_rr",
+   "label": "Range Rover",
+   "kr": "레인지로버",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{landrover_rr_l322:1}",
+   "gens": [
+    {
+     "key": "landrover_rr_l460",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/62fc75ac4c7a0.png",
+     "note": "L460 (2022 ~ 현재)"
+    },
+    {
+     "key": "landrover_rr_l405",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/bfaacd7e83e5c.png",
+     "note": "L405 (2013 ~ 2022)"
+    },
+    {
+     "key": "landrover_rr_l322",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/49372c5f3ce9c.png",
+     "note": "L322 (2002 ~ 2012)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · RANGE ROVER · KR",
+   "html_title": "Land Rover Range Rover",
+   "html_alt": "Land Rover Range Rover",
+   "html_code": "L460",
+   "html_cap": "RANGE ROVER",
+   "ai_head1": "Land Rover Range Rover",
+   "ai_head2": "랜드로버 레인지로버",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 레인지로버 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/62fc75ac4c7a0.png"
+  },
+  {
+   "key": "rangerover_sport",
+   "root": "s9-landrover-rangerover-sport-page",
+   "name": "레인지로버 스포츠",
+   "alias": [
+    "rrs",
+    "rr_sport",
+    "rangerover_sport",
+    "range_rover_sport",
+    "sport",
+    "landrover_rr_sport"
+   ],
+   "series": "landrover_rr_sport",
+   "label": "Range Rover Sport",
+   "kr": "레인지로버 스포츠",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{landrover_rr_sport_l320:1}",
+   "gens": [
+    {
+     "key": "landrover_rr_sport_l461",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/9c0796e6be78c.png",
+     "note": "L461 (2023 ~ 현재)"
+    },
+    {
+     "key": "landrover_rr_sport_l494",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/670d4179d8983.png",
+     "note": "L494 (2014 ~ 2022)"
+    },
+    {
+     "key": "landrover_rr_sport_l320",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/3e97f379aebe7.png",
+     "note": "L320 (2005 ~ 2013)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · RANGE ROVER SPORT · KR",
+   "html_title": "Land Rover Range Rover Sport",
+   "html_alt": "Land Rover Range Rover Sport",
+   "html_code": "L461",
+   "html_cap": "RANGE ROVER SPORT",
+   "ai_head1": "Land Rover Range Rover Sport",
+   "ai_head2": "랜드로버 레인지로버 스포츠",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 레인지로버 스포츠 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/9c0796e6be78c.png"
+  },
+  {
+   "key": "velar",
+   "root": "s9-landrover-velar-page",
+   "name": "레인지로버 벨라",
+   "alias": [
+    "velar",
+    "rr_velar",
+    "rangerover_velar",
+    "landrover_velar"
+   ],
+   "series": "landrover_velar",
+   "label": "Range Rover Velar",
+   "kr": "레인지로버 벨라",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "landrover_velar_l560",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c25f79b6baaa7.png",
+     "note": "L560 (2017 ~ 현재)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · RANGE ROVER VELAR · KR",
+   "html_title": "Land Rover Range Rover Velar",
+   "html_alt": "Land Rover Range Rover Velar",
+   "html_code": "L560",
+   "html_cap": "RANGE ROVER VELAR",
+   "ai_head1": "Land Rover Range Rover Velar",
+   "ai_head2": "랜드로버 레인지로버 벨라",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 레인지로버 벨라 모델별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/c25f79b6baaa7.png"
+  },
+  {
+   "key": "evoque",
+   "root": "s9-landrover-evoque-page",
+   "name": "레인지로버 이보크",
+   "alias": [
+    "evoque",
+    "rr_evoque",
+    "rangerover_evoque",
+    "landrover_evoque"
+   ],
+   "series": "landrover_evoque",
+   "label": "Range Rover Evoque",
+   "kr": "레인지로버 이보크",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{landrover_evoque_l538:1}",
+   "gens": [
+    {
+     "key": "landrover_evoque_l551",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/19210bcdb5ff0.png",
+     "note": "L551 (2019 ~ 현재)"
+    },
+    {
+     "key": "landrover_evoque_l538",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/bb768202096fb.png",
+     "note": "L538 (2011 ~ 2018)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · RANGE ROVER EVOQUE · KR",
+   "html_title": "Land Rover Range Rover Evoque",
+   "html_alt": "Land Rover Range Rover Evoque",
+   "html_code": "L551",
+   "html_cap": "RANGE ROVER EVOQUE",
+   "ai_head1": "Land Rover Range Rover Evoque",
+   "ai_head2": "랜드로버 레인지로버 이보크",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 레인지로버 이보크 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/19210bcdb5ff0.png"
+  },
+  {
+   "key": "discovery",
+   "root": "s9-landrover-discovery-page",
+   "name": "디스커버리",
+   "alias": [
+    "discovery",
+    "disco",
+    "landrover_discovery"
+   ],
+   "series": "landrover_discovery",
+   "label": "Discovery",
+   "kr": "디스커버리",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{landrover_discovery_l319_d4:1, landrover_discovery_l319_d3:1}",
+   "gens": [
+    {
+     "key": "landrover_discovery_l462",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/cae1d17658a45.png",
+     "note": "L462 · 디스커버리 5 (2017 ~ 현재)"
+    },
+    {
+     "key": "landrover_discovery_l319_d4",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/971776652d227.png",
+     "note": "L319 · 디스커버리 4 (2009 ~ 2016)"
+    },
+    {
+     "key": "landrover_discovery_l319_d3",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/399b9ac68a6a6.png",
+     "note": "L319 · 디스커버리 3 (2005 ~ 2009)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · DISCOVERY · KR",
+   "html_title": "Land Rover Discovery",
+   "html_alt": "Land Rover Discovery",
+   "html_code": "L462",
+   "html_cap": "DISCOVERY",
+   "ai_head1": "Land Rover Discovery",
+   "ai_head2": "랜드로버 디스커버리",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 디스커버리 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/cae1d17658a45.png"
+  },
+  {
+   "key": "discovery_sport",
+   "root": "s9-landrover-discovery-sport-page",
+   "name": "디스커버리 스포츠",
+   "alias": [
+    "discovery_sport",
+    "disco_sport",
+    "ds",
+    "landrover_discovery_sport"
+   ],
+   "series": "landrover_discovery_sport",
+   "label": "Discovery Sport",
+   "kr": "디스커버리 스포츠",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "landrover_discovery_sport_l550_fl",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/27b306c619136.png",
+     "note": "L550 2세대 (2020 ~ 현재)"
+    },
+    {
+     "key": "landrover_discovery_sport_l550",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a476636222ced.png",
+     "note": "L550 1세대 (2015 ~ 2019)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · DISCOVERY SPORT · KR",
+   "html_title": "Land Rover Discovery Sport",
+   "html_alt": "Land Rover Discovery Sport",
+   "html_code": "L550",
+   "html_cap": "DISCOVERY SPORT",
+   "ai_head1": "Land Rover Discovery Sport",
+   "ai_head2": "랜드로버 디스커버리 스포츠",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 디스커버리 스포츠 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/27b306c619136.png"
+  },
+  {
+   "key": "freelander",
+   "root": "s9-landrover-freelander-page",
+   "name": "프리랜더",
+   "alias": [
+    "freelander",
+    "landrover_freelander"
+   ],
+   "series": "landrover_freelander",
+   "label": "Freelander",
+   "kr": "프리랜더",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{landrover_freelander_l359:1, landrover_freelander_l314:1}",
+   "gens": [
+    {
+     "key": "landrover_freelander_l359",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/3ee87a07e4d2c.png",
+     "note": "L359 · 프리랜더 2 (2006 ~ 2014)"
+    },
+    {
+     "key": "landrover_freelander_l314",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/a3f25c1360505.png",
+     "note": "L314 · 프리랜더 (1997 ~ 2006)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · FREELANDER · KR",
+   "html_title": "Land Rover Freelander",
+   "html_alt": "Land Rover Freelander",
+   "html_code": "L359",
+   "html_cap": "FREELANDER",
+   "ai_head1": "Land Rover Freelander",
+   "ai_head2": "랜드로버 프리랜더",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 프리랜더 세대별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/3ee87a07e4d2c.png"
+  },
+  {
+   "key": "defender",
+   "root": "s9-landrover-defender-page",
+   "name": "디펜더",
+   "alias": [
+    "defender",
+    "landrover_defender"
+   ],
+   "series": "landrover_defender",
+   "label": "Defender",
+   "kr": "디펜더",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "landrover_defender_l663",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/44b08a0d3801f.png",
+     "note": "L663 (2020 ~ 현재)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · DEFENDER · KR",
+   "html_title": "Land Rover Defender",
+   "html_alt": "Land Rover Defender",
+   "html_code": "L663",
+   "html_cap": "DEFENDER",
+   "ai_head1": "Land Rover Defender",
+   "ai_head2": "랜드로버 디펜더",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 디펜더 모델별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/44b08a0d3801f.png"
+  },
+  {
+   "key": "electric",
+   "root": "s9-landrover-electric-page",
+   "name": "레인지로버 일렉트릭",
+   "alias": [
+    "electric",
+    "ev",
+    "rr_electric",
+    "rangerover_electric",
+    "landrover_electric"
+   ],
+   "series": "landrover_electric",
+   "label": "Range Rover Electric",
+   "kr": "레인지로버 일렉트릭",
+   "drive": "사륜구동 (4WD)",
+   "hyd": "{}",
+   "gens": [
+    {
+     "key": "landrover_electric_l460ev",
+     "img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/900fb12795281.png",
+     "note": "L460 EV (2026 ~ · 출시 사양 확인 필요)"
+    }
+   ],
+   "html_eyebrow": "LAND ROVER · RANGE ROVER ELECTRIC · KR",
+   "html_title": "Land Rover Range Rover Electric",
+   "html_alt": "Land Rover Range Rover Electric",
+   "html_code": "L460",
+   "html_cap": "RANGE ROVER ELECTRIC",
+   "ai_head1": "Land Rover Range Rover Electric",
+   "ai_head2": "랜드로버 레인지로버 일렉트릭",
+   "ai_chips_model": "['이 차 엔진오일 규격과 용량 알려줘','브레이크 관련 작업시간은?','이 차량 정비 시 주의사항은?']",
+   "ai_chips_none": "['랜드로버 레인지로버 일렉트릭 모델별 차이 알려줘','소모품 교환 주기 알려줘','차량을 선택하면 무엇이 달라져?']",
+   "page_img": "https://cdn.imweb.me/upload/S2021110253d18bba1286f/900fb12795281.png"
+  }
+ ]
+}

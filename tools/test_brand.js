@@ -1,4 +1,4 @@
-// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
+// jsdom 시험: tools/build_brand.py 가 만든 브랜드 번들(벤츠·랜드로버 등)이 가짜 서버 응답으로 제대로 뜨는지 확인한다.
 //   node tools/test_brand.js <brand> <pages 폴더> [차종 키…]      예) node tools/test_brand.js mb ../benz/pages
 // 차종마다 세 가지 방문자로 띄운다.
 //   ① 로그인하지 않은 방문자(무료 등급): 무료 정보는 보이고 회원 전용 탭은 잠김, 트러블노트는 제목·증상만
@@ -12,44 +12,56 @@ const DEEP_ALL = process.argv.includes('--deep');
 const BRAND = args[0], PAGES = path.resolve(args[1] || '.'), want = args.slice(2);
 if (!BRAND || !args[1]) { console.error('사용: node tools/test_brand.js <brand> <pages 폴더> [키…]'); process.exit(2); }
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'brands', BRAND + '_models.json'), 'utf8'));
-const EXPECT = {   // 브랜드별 기대값
+const EXPECT = {   // 브랜드별 기대값 · fx = 가짜 응답에 넣는 그 브랜드의 표기(모델명·규격·작업명)
   mb: { short: 'Benz', eyebrow: 'MERCEDES-BENZ', select: '벤츠 차종 선택', selectPath: '/benz_select',
         atBadge: /9G-TRONIC · MB 236\.17/, atBadge2: /AMG SPEEDSHIFT 9G/, brake: '브레이크액 DOT 4+ (MB 331.0)', atPart: 'ATF (MB 236.17) · 9 G-TRONIC',
-        diffPart: '리어 디퍼런셜 오일 (MB 239.71)', specRows: ['변속기', '구동방식', '최고출력'], drive4: '사륜구동 (4MATIC)', priceBrand: 'mb' },
+        diffPart: '리어 디퍼런셜 오일 (MB 239.71)', specRows: ['변속기', '구동방식', '최고출력'], drive4: '사륜구동 (4MATIC)', priceBrand: 'mb',
+        oilRe: /MB 229\.52/, leakRe: /교환\/점검|MB 236/, diffBadge: /MB 239\.71/, tcBadge: /MB 236\.15 \/ 236\.17/, recRow: '권장규격 (MB 229.52 5W-30)', transText: '9 G-TRONIC',
+        fx: { v1: ['T 220 d 4MATIC', 'OM654 (654.920)', 'Diesel', 1950, '9 G-TRONIC'], v2: ['AMG T 63 S', 'M177 (177.980)', 'Petrol', 3982, 'AMG SPEEDSHIFT MCT 9'], r1: /220 d/, r2: /63 S/,
+              oil: ['MB 229.52', '5W-30'], at: 'ATF (MB 236.17)', tc: ['ATF (트랜스퍼 케이스)', 'MB 236.15'], diff: ['75W-85', 'MB 239.71'], coolant: 'MB 325.5', oem: ['A6541801100', 'A0004208700'], engine: 'OM654',
+              atJob: '(ATF, 9-Speed Automatic) (MB 236.17) 교환/점검', diffJob: '75W-85 (MB 239.71) 교환/점검 (뒤)', tcJob: '(ATF, Transfer/Automatic) (MB 236.15 / 236.17) 교환/점검' } },
+  landrover: { short: 'Land Rover', eyebrow: 'LAND ROVER', select: '랜드로버 차종 선택', selectPath: '/landrover_select',
+        atBadge: /ZF 8HP76 · Shell L12108/, atBadge2: /Aisin AWF21/, brake: '브레이크액 DOT 4 (저점도 DOT 4 · JLR 규격)', atPart: 'ATF (Shell L12108) · ZF 8HP76 (8단 자동)',
+        diffPart: '리어 디퍼런셜 오일 (STJLR.50.5505)', specRows: ['변속기', '구동방식', '최고출력'], drive4: '사륜구동 (4WD)', priceBrand: 'landrover',
+        oilRe: /STJLR\.03\.5006/, leakRe: /교환\/점검|Shell L12108/, diffBadge: /STJLR\.50\.5505/, tcBadge: /WSS-M2C938-A/, recRow: '권장규격 (STJLR.03.5006 0W-20)', transText: 'ZF 8HP76 (8단 자동)',
+        fx: { v1: ['T D300 AWD', '306DT (Ingenium)', 'Diesel', 2997, 'ZF 8HP76 (8단 자동)'], v2: ['T P250 SE', 'PT204 (Ingenium)', 'Petrol', 1997, 'Aisin AWF21 (6단 자동)'], r1: /D300/, r2: /P250/,
+              oil: ['STJLR.03.5006', '0W-20'], at: 'ATF (Shell L12108)', tc: ['트랜스퍼 케이스 오일', 'WSS-M2C938-A'], diff: ['디퍼런셜 오일', 'STJLR.50.5505'], coolant: 'STJLR.03.5005', oem: ['LR011279', 'LR160437'], engine: '306DT',
+              atJob: 'ATF (Shell L12108) 교환/점검', diffJob: '디퍼런셜 오일 (STJLR.50.5505) 교환/점검 (뒤)', tcJob: '트랜스퍼 케이스 오일 (WSS-M2C938-A) 교환/점검' } },
 }[BRAND];
+const FX = EXPECT && EXPECT.fx;
 if (!EXPECT) { console.error('이 브랜드의 기대값이 없음: ' + BRAND); process.exit(2); }
 const tick = (ms) => new Promise(r => setTimeout(r, ms));
 
 function payload(m, mode, opened) {
-  const gk = m.gens[0].key, vk1 = gk + '_t220d', vk2 = gk + '_t63s', series = m.series;
+  const gk = m.gens[0].key, vk1 = gk + '_t1', vk2 = gk + '_t2', series = m.series;
   const mk = (vk, mt, ec, fuel, cc, at) => {
     const open = mode === 'full' || (mode === 'credit' && opened.has(vk));
     return {
       variant_key: vk, generation_key: gk, model_type: mt, engine_code: ec, fuel, capacity_cc: cc, power: '194HP / 143kW', model_year: '2020 - 현재', engine_type: fuel === 'Electric' ? '88.9kWh · 후륜 모터' : 'I4 Turbo', cylinders: fuel === 'Electric' ? null : 4,
-      consumables: [{ part_category: '엔진오일', part_name: '오일필터', oem_part_no: 'A6541801100', aftermarket_part_no: 'OX 1217D', buy_url: '' }, { part_category: '프론트 브레이크', part_name: '브레이크 패드', oem_part_no: 'A0004208700', aftermarket_part_no: '', buy_url: '' }],
+      consumables: [{ part_category: '엔진오일', part_name: '오일필터', oem_part_no: FX.oem[0], aftermarket_part_no: 'OX 1217D', buy_url: '' }, { part_category: '프론트 브레이크', part_name: '브레이크 패드', oem_part_no: FX.oem[1], aftermarket_part_no: '', buy_url: '' }],
       fluids: [
-        { system: '엔진오일', fluid_name: '엔진오일', spec: 'MB 229.52', viscosity: '5W-30', capacity: 6.5, unit: 'L', service_note: '교환 주기 10,000km' },
-        { system: '자동변속기 오일', fluid_name: 'ATF (MB 236.17)', spec: at, viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
-        { system: '트랜스퍼 케이스', fluid_name: 'ATF (트랜스퍼 케이스)', spec: 'MB 236.15', viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
-        { system: '디퍼런셜 오일 (뒤)', fluid_name: '75W-85', spec: 'MB 239.71', viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
+        { system: '엔진오일', fluid_name: '엔진오일', spec: FX.oil[0], viscosity: FX.oil[1], capacity: 6.5, unit: 'L', service_note: '교환 주기 10,000km' },
+        { system: '자동변속기 오일', fluid_name: FX.at, spec: at, viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
+        { system: '트랜스퍼 케이스', fluid_name: FX.tc[0], spec: FX.tc[1], viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
+        { system: '디퍼런셜 오일 (뒤)', fluid_name: FX.diff[0], spec: FX.diff[1], viscosity: '', capacity: null, unit: 'L', service_note: '용량 미기재' },
         { system: '디퍼런셜 오일 (앞)', fluid_name: '', spec: '', viscosity: '', capacity: null, unit: 'L', service_note: '자료 없음 (입력 필요)' },
-        { system: '냉각수', fluid_name: '냉각수', spec: 'MB 325.5', viscosity: '', capacity: 9, unit: 'L', service_note: '' },
+        { system: '냉각수', fluid_name: '냉각수', spec: FX.coolant, viscosity: '', capacity: 9, unit: 'L', service_note: '' },
         { system: '에어컨 냉매', fluid_name: 'R1234yf', spec: '', viscosity: '', capacity: 600, unit: 'g', service_note: '' },
         { system: '배터리 용량', fluid_name: 'AGM', spec: '', viscosity: '', capacity: 80, unit: 'Ah', service_note: '' }],
       ...(open ? {} : { locked: { labor: 6, cleaning: 1 } }),
       labor: open ? [
         { job_category: '엔진오일', job_name: '오일필터 교환/점검', related_part_category: '엔진오일', related_part_no: '', labor_time_h: 0.3, method_url: '' },
         { job_category: '엔진오일', job_name: '에어크리너 교환/점검', related_part_category: '엔진오일', related_part_no: '', labor_time_h: 0.2, method_url: '' },
-        { job_category: '자동변속기', job_name: '(ATF, 9-Speed Automatic) (MB 236.17) 교환/점검', related_part_category: '자동변속기', related_part_no: '', labor_time_h: 1.5, method_url: '' },
-        { job_category: '리어 디퍼런셜', job_name: '75W-85 (MB 239.71) 교환/점검 (뒤)', related_part_category: '리어 디퍼런셜', related_part_no: '', labor_time_h: 0.5, method_url: '' },
-        { job_category: '트랜스퍼 케이스', job_name: '(ATF, Transfer/Automatic) (MB 236.15 / 236.17) 교환/점검', related_part_category: '트랜스퍼 케이스', related_part_no: '', labor_time_h: 0.6, method_url: '' },
+        { job_category: '자동변속기', job_name: FX.atJob, related_part_category: '자동변속기', related_part_no: '', labor_time_h: 1.5, method_url: '' },
+        { job_category: '리어 디퍼런셜', job_name: FX.diffJob, related_part_category: '리어 디퍼런셜', related_part_no: '', labor_time_h: 0.5, method_url: '' },
+        { job_category: '트랜스퍼 케이스', job_name: FX.tcJob, related_part_category: '트랜스퍼 케이스', related_part_no: '', labor_time_h: 0.6, method_url: '' },
         { job_category: '프론트 브레이크', job_name: '브레이크 패드 교환/점검', related_part_category: '프론트 브레이크', related_part_no: '', labor_time_h: 0.8, method_url: '' }] : [],
       cleaning: open ? [{ content: '흡기 클리닝', labor_time_h: 2, cost: '', method_url: '' }] : [],
     };
   };
-  const variants = { [vk1]: mk(vk1, 'T 220 d 4MATIC', 'OM654 (654.920)', 'Diesel', 1950, '9 G-TRONIC'), [vk2]: mk(vk2, 'AMG T 63 S', 'M177 (177.980)', 'Petrol', 3982, 'AMG SPEEDSHIFT MCT 9') };
+  const variants = { [vk1]: mk(vk1, ...FX.v1), [vk2]: mk(vk2, ...FX.v2) };
   const gens = [{ series, generation_key: gk, title: m.label + ' (T000)', year_label: '2020 – 현재', codes: 'T000 / S000', body_type: 'Sedan', sort_order: 1 }];
-  const repair = mode === 'full' ? [{ generation_key: gk, common: [{ category: '엔진', code: '', name: '엔진 마운트 양쪽 교환', wt: 26, minutes: 156, hours: 2.6 }], engines: [{ engine: 'OM654', model: '', special: '', items: [{ category: '엔진', code: '', name: '타이밍 체인 교환', wt: 82, minutes: 492, hours: 8.2 }] }] }] : [];
+  const repair = mode === 'full' ? [{ generation_key: gk, common: [{ category: '엔진', code: '', name: '엔진 마운트 양쪽 교환', wt: 26, minutes: 156, hours: 2.6 }], engines: [{ engine: FX.engine, model: '', special: '', items: [{ category: '엔진', code: '', name: '타이밍 체인 교환', wt: 82, minutes: 492, hours: 8.2 }] }] }] : [];
   return { gens, variants, repair, vk1, vk2, gk };
 }
 const KI = (gk, open) => [1, 2].map(n => ({ id: 'k' + n, item_key: 'k' + n, generation_key: gk, engine_codes: null, fuel: null, title: n === 1 ? '요소수 경고등 점등' : '에어 서스펜션 내려앉음', fault_codes: n === 1 ? ['P20E800'] : ['C156D00'], symptoms: n === 1 ? '주행 가능 거리 경고가 뜹니다' : '주차 후 차고가 낮아집니다',
@@ -114,17 +126,17 @@ async function runModel(m, deep) {
     ok(!/BMW/.test(txt(d.body)), '화면에 BMW 글자: ' + (txt(d.body).match(/.{0,30}BMW.{0,30}/) || [''])[0]);
     const row = root.querySelector('tr.s9-clickable'); ok(!!row, '차종 행 없음');
     if (row) { row.click(); await tick(200);
-      ok(txt(root.querySelector('#s9Title')) === EXPECT.short + ' AMG T 63 S' || txt(root.querySelector('#s9Title')) === EXPECT.short + ' T 220 d 4MATIC', '제목(상세): ' + txt(root.querySelector('#s9Title')));
+      ok(txt(root.querySelector('#s9Title')) === EXPECT.short + ' ' + FX.v2[0] || txt(root.querySelector('#s9Title')) === EXPECT.short + ' ' + FX.v1[0], '제목(상세): ' + txt(root.querySelector('#s9Title')));
       ok(new RegExp('^' + EXPECT.eyebrow + ' · ' + m.label.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' T000 / S000 · KR$').test(txt(root.querySelector('#s9Eyebrow'))), 'eyebrow(상세): ' + txt(root.querySelector('#s9Eyebrow')));
       for (const k of ['labor', 'cleaning']) ok(tabOf(root, k) && tabOf(root, k).querySelector('.s9-lockc'), k + ' 탭에 자물쇠 없음');
       ok(tabOf(root, 'issues') && !tabOf(root, 'issues').querySelector('.s9-lockc'), '트러블노트 탭이 잠겨 있음');
       tabOf(root, 'labor').click(); await tick(60);
-      const lp = panel(root, 'labor'); ok(lp && lp.querySelector('button.s9-sub-lock') && !/교환\/점검|MB 236/.test(txt(lp)), '작업시간 탭: 잠금 안내가 없거나 내용이 보임');
+      const lp = panel(root, 'labor'); ok(lp && lp.querySelector('button.s9-sub-lock') && !EXPECT.leakRe.test(txt(lp)), '작업시간 탭: 잠금 안내가 없거나 내용이 보임');
       if (lp && lp.querySelector('button.s9-sub-lock')) { lp.querySelector('button.s9-sub-lock').click(); await tick(80); const ov = d.querySelector('.s9-sub-ov'); ok(ov && ov.classList.contains('on') && /회원 전용/.test(txt(ov)) && !!ov.querySelector('a[href*="idx=440"]'), '구독 안내 창이 안 열리거나 결제 주소 없음'); d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape' })); await tick(60); }
       tabOf(root, 'issues').click(); await tick(60);
       const ip = panel(root, 'issues'); ok(ip && ip.querySelectorAll('.s9-ki-card').length === 2 && /요소수 경고등 점등/.test(txt(ip)) && !/원인본문|해결본문/.test(txt(ip)) && ip.querySelectorAll('.s9-ki-lockrow').length === 2, '트러블노트: 제목·증상 2건 + 안내 줄이 아님 (' + txt(ip).slice(0, 90) + ')');
       tabOf(root, 'fluids').click(); await tick(60);
-      ok(/MB 229\.52/.test(txt(panel(root, 'fluids'))), '오일·용량(무료 정보)이 안 보임');
+      ok(EXPECT.oilRe.test(txt(panel(root, 'fluids'))), '오일·용량(무료 정보)이 안 보임');
       tabOf(root, 'spec').click(); await tick(60);
       const sp = txt(panel(root, 'spec')); for (const r of EXPECT.specRows) ok(sp.includes(r), '제원표에 ' + r + ' 줄 없음');
     }
@@ -134,27 +146,27 @@ async function runModel(m, deep) {
   }
   // ② 정기구독 회원
   { const { d, root, errors, warns, calls, P } = await boot(m, 'full');
-    const rows = [...root.querySelectorAll('tr.s9-clickable')]; const r1 = rows.find(r => /220 d/.test(txt(r))) || rows[0];
+    const rows = [...root.querySelectorAll('tr.s9-clickable')]; const r1 = rows.find(r => FX.r1.test(txt(r))) || rows[0];
     ok(rows.length === 2, '차종 행 ' + rows.length + '개');
     if (r1) { r1.click(); await tick(220);
-      const sp = txt(panel(root, 'spec')); ok(sp.includes('9 G-TRONIC') && sp.includes(EXPECT.drive4) && sp.includes('194HP'), '제원표 값(변속기·구동방식·출력): ' + sp.slice(0, 160));
+      const sp = txt(panel(root, 'spec')); ok(sp.includes(EXPECT.transText) && sp.includes(EXPECT.drive4) && sp.includes('194HP'), '제원표 값(변속기·구동방식·출력): ' + sp.slice(0, 160));
       tabOf(root, 'labor').click(); await tick(120);
       const lp = panel(root, 'labor'), lt = txt(lp);
       ok(!lp.querySelector('button.s9-sub-lock'), '구독 회원인데 작업시간 탭이 잠김');
       ok(/자동변속기 오일 교환/.test(lt) && EXPECT.atBadge.test(lt), '변속기 작업명·배지: ' + (lt.match(/.{0,40}자동변속기.{0,60}/) || [lt.slice(0, 120)])[0]);
-      ok(/뒤 디퍼런셜 오일 교환/.test(lt) && /MB 239\.71/.test(lt) && /트랜스퍼 케이스 오일 교환/.test(lt) && /MB 236\.15 \/ 236\.17/.test(lt), '디퍼런셜·트랜스퍼 작업명 줄임/규격 배지');
+      ok(/뒤 디퍼런셜 오일 교환/.test(lt) && EXPECT.diffBadge.test(lt) && /트랜스퍼 케이스 오일 교환/.test(lt) && EXPECT.tcBadge.test(lt), '디퍼런셜·트랜스퍼 작업명 줄임/규격 배지');
       ok(/엔진오일 교환/.test(lt) && !/에어크리너 교환\/점검/.test(lt), '엔진오일 작업 묶기');
       ok(lp.querySelectorAll('button.s9-price').length >= 1, '가격표 버튼 없음(엔진오일)');
       const pb = lp.querySelector('button.s9-price'); if (pb) { pb.click(); await tick(80); const pm = d.querySelector('.s9-pm-card'); ok(pm && /엔진오일/.test(txt(pm)) && /7L 기준가/.test(txt(pm)), '가격표 창(엔진오일 6.5L→7L): ' + txt(pm).slice(0, 80)); const x = d.querySelector('.s9-pm.on [data-s9-close], .s9-pm.on .s9-pm-x'); if (x) x.click(); d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape' })); await tick(40); }
       tabOf(root, 'consumables').click(); await tick(80);
       const ct = txt(panel(root, 'consumables'));
-      ok(ct.includes(EXPECT.brake) && ct.includes(EXPECT.atPart) && ct.includes(EXPECT.diffPart) && ct.includes('권장규격 (MB 229.52 5W-30)') && !ct.includes('프론트 디퍼런셜 오일'), '소모품 보강: ' + ct.slice(0, 200));
+      ok(ct.includes(EXPECT.brake) && ct.includes(EXPECT.atPart) && ct.includes(EXPECT.diffPart) && ct.includes(EXPECT.recRow) && !ct.includes('프론트 디퍼런셜 오일'), '소모품 보강: ' + ct.slice(0, 200));
       tabOf(root, 'cleaning').click(); await tick(60); ok(/흡기 클리닝/.test(txt(panel(root, 'cleaning'))), '클리닝 탭 내용 없음');
       tabOf(root, 'issues').click(); await tick(60); ok(/원인본문1/.test(txt(panel(root, 'issues'))) && !root.querySelector('.s9-ki-lockrow'), '트러블노트 원인·해결이 안 보임');
       const st = tabOf(root, 'status'); if (st) { st.click(); await tick(200); ok(calls.some(c => /my-status/.test(c.u) && c.b.series === m.series), '현황 탭이 서버를 부르지 않음'); } else fail('데이터 현황 탭 없음');
       ok(!/BMW/.test(txt(d.body)), '화면에 BMW 글자(구독): ' + (txt(d.body).match(/.{0,30}BMW.{0,30}/) || [''])[0]);
       root.querySelector('#s9BackBtn').click(); await tick(80);
-      const r2 = [...root.querySelectorAll('tr.s9-clickable')].find(r => /63 S/.test(txt(r))); if (r2) { r2.click(); await tick(200); tabOf(root, 'labor').click(); await tick(100); ok(EXPECT.atBadge2.test(txt(panel(root, 'labor'))), 'AMG 변속기 배지: ' + (txt(panel(root, 'labor')).match(/.{0,30}자동변속기.{0,60}/) || [''])[0]); tabOf(root, 'spec').click(); await tick(40); ok(txt(panel(root, 'spec')).includes(m.drive), '구동방식 기본값(' + m.drive + ') 없음'); }
+      const r2 = [...root.querySelectorAll('tr.s9-clickable')].find(r => FX.r2.test(txt(r))); if (r2) { r2.click(); await tick(200); tabOf(root, 'labor').click(); await tick(100); ok(EXPECT.atBadge2.test(txt(panel(root, 'labor'))), '둘째 차종 변속기 배지: ' + (txt(panel(root, 'labor')).match(/.{0,30}자동변속기.{0,60}/) || [''])[0]); tabOf(root, 'spec').click(); await tick(40); ok(txt(panel(root, 'spec')).includes(m.drive), '구동방식 기본값(' + m.drive + ') 없음'); }
     }
     ok(calls.some(c => /catalog-prices/.test(c.u) && c.b.brand === EXPECT.priceBrand), '가격표를 브랜드 ' + EXPECT.priceBrand + ' 로 부르지 않음');
     ok(calls.filter(c => /\/catalog$/.test(c.u)).every(c => c.b.series === m.series), '카탈로그 시리즈 키가 다름');
@@ -181,7 +193,7 @@ async function runModel(m, deep) {
     const m = models[i]; let r;
     try { r = await runModel(m, DEEP_ALL || i === 0); } catch (e) { r = { key: m.key, ok: false, notes: ['시험 중단: ' + (e && e.stack || e).toString().slice(0, 300)], checks: 0 }; }
     total += r.checks;
-    console.log((r.ok ? 'PASS ' : 'FAIL ') + m.key.padEnd(9) + ' ' + String(r.checks).padStart(2) + '항목' + (r.notes.length ? '\n     - ' + r.notes.join('\n     - ') : ''));
+    console.log((r.ok ? 'PASS ' : 'FAIL ') + m.key.padEnd(17) + ' ' + String(r.checks).padStart(2) + '항목' + (r.notes.length ? '\n     - ' + r.notes.join('\n     - ') : ''));
     if (!r.ok) bad++;
   }
   console.log('\n' + models.length + '개 차종 · ' + total + '항목 · ' + (bad ? bad + '개 차종 FAIL' : 'ALL PASS')); process.exit(bad ? 1 : 0);

@@ -214,6 +214,15 @@ def render(tpl, B, m, data, tag):
     p.sub(r"^(\s*): \['.*'\];$", "        : " + m["ai_chips_none"] + ";", 1, re.M, "AI 예시(미선택)")
     p.rep("placeholder=\"\\uc608: 6.5L \\ub610\\ub294 LL-04 5W-30\"", f"placeholder=\"{js_str(B.FIX_PLACEHOLDER)}\"", 1, "수정요청 예시")
 
+    # ── 오일·용량 탭 줄 이름: 다른 브랜드 데이터는 고전압 배터리(kWh)도 '배터리 용량' 줄에 들어 있다 → 틀의 '배터리 (12V)' 표준 이름을 붙이면 틀린 표기가 되므로 '고전압 배터리'로 (BMW 데이터는 처음부터 '고전압 배터리' 줄이 따로 있음) ──
+    p.rep("(v.fluids||[]).forEach(function(f){ var s=(f.system||'').trim(); if(FMAP[s]){ f._system_raw=s; f.system=FMAP[s]; } });",
+          "(v.fluids||[]).forEach(function(f){ var s=(f.system||'').trim(); if(s==='배터리 용량' && (/kwh/i.test(f.unit||'')||/고전압/.test(f.fluid_name||''))){ f._system_raw=s; f.system='고전압 배터리'; return; } if(FMAP[s]){ f._system_raw=s; f.system=FMAP[s]; } });",
+          1, "오일·용량 줄 이름(고전압 배터리)")
+
+    # ── 브랜드 전용 보정 (있을 때만): tools/brands/<brand>.py 의 extra(p, m) — 틀에 없는 그 브랜드만의 동작을 옮길 때 ──
+    if hasattr(B, "extra"):
+        B.extra(p, m)
+
     # ── 남은 BMW 흔적 점검: 코드에 BMW/bmw 가 남아 있으면 멈춤 (주석은 // 뒤에 있는 것만 허용) ──
     left = []
     body = p.s.split("\n")
@@ -242,6 +251,8 @@ def render_css(tpl_css, B, m, tag):
     s = s.replace("#s9-bmw-4-series-page", "#" + m["root"])
     if "s9-bmw" in s:
         raise SystemExit(f"[{m['key']}] css 에 BMW 흔적")
+    if hasattr(B, "extra_css"):      # 브랜드 전용 css (있을 때만)
+        s += B.extra_css(m)
     return s
 
 
@@ -266,7 +277,7 @@ def main():
         css = render_css(tpl_css, B, m, tag)
         (out_dir / f"{m['key']}.js").write_text(js, encoding="utf-8")
         (out_dir / f"{m['key']}.css").write_text(css, encoding="utf-8")
-        print(f"  {m['key']:9s} root={m['root']:22s} series={m['series']:10s} gens={len(m['gens'])} img={sum(1 for g in m['gens'] if g.get('img'))} js={len(js.encode()):,}b")
+        print(f"  {m['key']:17s} root={m['root']:36s} series={m['series']:27s} gens={len(m['gens'])} img={sum(1 for g in m['gens'] if g.get('img'))} js={len(js.encode()):,}b")
     print(f"done: {brand_key} {len(models)}개 → {out_dir}")
 
 
