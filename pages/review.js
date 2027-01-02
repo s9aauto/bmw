@@ -1,11 +1,16 @@
-/* S9 데이터 검수함 — /s9team 페이지용 (2026-12-28 · 20261228b)
+/* S9 데이터 검수함 — /s9team 페이지용 (2027-01-02 · 20270102a)
    아임웹 코드 위젯: <section id="s9-review"></section> + review-loader.js (버전표 key=review → 이 파일과 review.css 를 커밋 고정 주소로 받음)
    · 회원이 제안한 작업시간·AI 어시스턴트 질문 중 등록값이 없던 것을 카드로 보여 주고, 검수 직원이 [등록]/[불필요]/[보류]로 처리
    · 로그인: S9 회원 로그인(4series 페이지와 같은 계정·같은 저장 키) → 서버(review 함수)가 직원(role staff/admin)인지 확인
    · 등록을 누르면 그 자리에서 고장수리 작업시간 표에 들어가고, 회원 제안이면 제안자에게 열람권 1건이 지급됨(체크 해제 시 지급 안 함)
    · 바로가기: /s9review?review=<질문번호> (또는 #review-<번호>) → 그 카드로 이동·강조 · ?tab=changes → 변경요청 탭 · ?change=<번호> → 그 변경요청 카드
    · [20261228a] 작업시간 변경요청 승인(/worklog_admin, labor-request 함수)을 '변경요청' 탭으로 흡수 — 승인 즉시 적용 로직은 서버 그대로, 인증만 직원 로그인으로
-   · [20261228b] 브라우저 탭 제목에 대기 건수 (n) 표시 · 알림 메일(review notify, 10분 묶음)의 [검수 →] 링크 = ?review=<번호> 로 카드 바로 열기 */
+   · [20261228b] 브라우저 탭 제목에 대기 건수 (n) 표시 · 알림 메일(review notify, 10분 묶음)의 [검수 →] 링크 = ?review=<번호> 로 카드 바로 열기
+   · [20270102a] 로그인 유지 — 직원이 이 브라우저에서 한 번 로그인하면 서버(review v3 device_issue)가 기기 토큰을 주고(s9_staff_device_v1),
+                 회원 세션(s9_member_session_v1 · 정비제원 페이지 로그인 카드와 같은 저장소)이 끊겨도 device_login 으로 서버가 새 세션을 만들어 같은 저장소에 다시 넣음.
+                 아임웹 로그인 회원(MEMBER_UID)이 발급 때와 같을 때만 복원. [로그아웃]을 누를 때만 기기 토큰 폐기.
+                 세션 갱신 실패가 네트워크·서버 오류면 세션을 지우지 않음(다른 탭이 먼저 갱신했으면 그 값을 씀).
+                 차종 앞 브랜드 표기(BMW 고정 → 세대키 브랜드) · 작업시간 질문이 아닌 것(용량·규격·종류 등) 표시 */
 (function(){
   'use strict';
   var ID='s9-review';
@@ -32,11 +37,21 @@
     async function token(){
       var x=load(); if(!x||!x.a) return '';
       if(x.e-60 > Date.now()/1000) return x.a;
-      if(!busy) busy=(async function(){ var r=await auth('token?grant_type=refresh_token',{refresh_token:x.r}); busy=null; if(r.ok){ var y=keep(r.j); if(y&&!y.m){ y.m=x.m; save(y); } return y?y.a:''; } save(null); return ''; })();
+      if(!busy) busy=(async function(){
+        try{
+          var x2=load(); if(x2&&x2.a&&x2.e-60 > Date.now()/1000) return x2.a;   // 다른 탭이 먼저 갱신했으면 그 값을 씀
+          var r=await auth('token?grant_type=refresh_token',{refresh_token:(x2||x).r});
+          if(r.ok){ var y=keep(r.j); if(y&&!y.m){ y.m=x.m; save(y); } return y?y.a:''; }
+          var x3=load(); if(x3&&x3.a&&x3.r!==(x2||x).r&&x3.e-60 > Date.now()/1000) return x3.a;   // 갱신 경쟁에서 진 쪽: 이긴 탭의 토큰 사용
+          if(r.st>=400&&r.st<500) save(null);   // 토큰이 정말 무효(400/401/403)일 때만 지움. 네트워크·서버 오류면 보존
+          return '';
+        }catch(e){ return ''; } finally{ busy=null; }
+      })();
       return busy;
     }
     window.S9Member={
       token: token,
+      adopt: function(j){ return !!keep(j); },   // 서버가 만들어 준 세션(device_login)을 같은 저장소에 넣음
       email: function(){ var x=load(); return x&&x.m||''; },
       signedIn: function(){ var x=load(); return !!(x&&x.a); },
       mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
@@ -83,18 +98,60 @@
     }catch(e){ return {ok:false, status:0, data:{error:'network', message:'서버에 연결하지 못했어요.'}}; }
   }
 
-  // ── 시작: 로그인 상태 → 직원 확인 → 목록 ──
+  // ── 기기 기억(로그인 유지) ──
+  // 한 번 로그인한 브라우저에 서버가 준 기기 토큰을 두고, 회원 세션이 끊기면 서버에서 새 세션을 받아 같은 저장소(s9_member_session_v1)에 넣는다
+  var DEV='s9_staff_device_v1';
+  function imwebUid(){ try{ return String(window.MEMBER_UID||'').slice(0,64); }catch(e){ return ''; } }
+  function devLoad(){ try{ return JSON.parse(localStorage.getItem(DEV)||'null'); }catch(e){ return null; } }
+  function devSave(x){ try{ if(x) localStorage.setItem(DEV, JSON.stringify(x)); else localStorage.removeItem(DEV); }catch(e){} }
+  function adopt(sess){   // 서버가 준 세션을 회원 로그인 저장소에 넣음 (정비제원 페이지 로그인 카드와 공유)
+    if(!sess||!sess.access_token) return false;
+    if(M.adopt) return M.adopt(sess);
+    try{ localStorage.setItem('s9_member_session_v1', JSON.stringify({a:sess.access_token, r:sess.refresh_token, e:Math.floor(Date.now()/1000)+(sess.expires_in||3600), m:sess.email||''})); return true; }catch(e){ return false; }
+  }
+  async function postRaw(body){
+    try{ var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); var d=null; try{ d=await res.json(); }catch(e){} return {ok:res.ok, status:res.status, data:d||{}}; }
+    catch(e){ return {ok:false, status:0, data:{error:'network'}}; }
+  }
+  var restoring=null;
+  async function deviceRestore(){   // 기기 토큰으로 새 세션 받기. 성공하면 true
+    if(restoring) return restoring;
+    restoring=(async function(){
+      var d=devLoad(); if(!d||!d.t) return false;
+      var uid=imwebUid(); if(d.uid&&uid&&d.uid!==uid){ devSave(null); return false; }   // 아임웹에 다른 계정으로 로그인한 브라우저
+      var r=await postRaw({action:'device_login', device:d.t, imweb_uid:uid});
+      if(r.ok&&r.data&&r.data.session&&adopt(r.data.session)){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return true; }
+      if(r.status===401||r.status===403) devSave(null);   // 폐기·만료·직원 아님 → 다음부터는 로그인 화면
+      return false;
+    })();
+    try{ return await restoring; } finally{ restoring=null; }
+  }
+  async function deviceIssue(){   // 로그인·직원 확인이 끝난 뒤, 이 브라우저에 기기 토큰이 없으면 발급
+    var d=devLoad(); var uid=imwebUid();
+    if(d&&d.t&&(!uid||!d.uid||d.uid===uid)) return;
+    var r=await api('device_issue',{imweb_uid:uid});
+    if(r.ok&&r.data&&r.data.device) devSave({t:r.data.device, uid:uid, m:M.email()||'', at:Date.now()});
+  }
+  async function deviceRevoke(){
+    var d=devLoad(); devSave(null);
+    try{ var t=await M.token(); await postRaw({action:'device_revoke', session:t||'', device:d&&d.t||''}); }catch(e){}
+  }
+
+  // ── 시작: 로그인 상태(없으면 기기 토큰으로 복원) → 직원 확인 → 목록 ──
   async function boot(fresh){
-    if(!M.signedIn()){ S.view='login'; render(); return; }
+    if(!M.signedIn()){ S.view='loading'; render(); if(!(await deviceRestore())){ S.view='login'; render(); return; } }
     S.view='loading'; render();
     var r=await api('me', fresh?{fresh:true}:{});
+    if((r.status===401||r.data.error==='no_session')&&await deviceRestore()) r=await api('me',{fresh:true});   // 세션이 끊겼으면 기기 토큰으로 되살린 뒤 한 번 더
     if(r.status===401||r.data.error==='no_session'){ S.view='login'; render(); return; }
     if(r.status===403&&r.data.error==='staff_only'){ S.view='notstaff'; render(); return; }
     if(!r.ok){ S.view='error'; S.msg=(r.data&&(r.data.message||r.data.error))||'확인하지 못했어요.'; render(); return; }
     S.staff=r.data.staff||null;
     if(S.staff&&S.staff.must_change_pw){ S.view='mustpw'; render(); return; }
+    deviceIssue();
     await loadList();
   }
+
   async function loadList(){
     S.view='main'; S.loading=true; render();
     var r=await api('list');
@@ -200,10 +257,18 @@
     return chips+'<div class="s9-rv-list">'+shown.map(cardHTML).join('')+'</div>';
   }
 
+  var BRANDS={bmw:'BMW',mini:'MINI',mb:'벤츠',benz:'벤츠',audi:'아우디',vw:'폭스바겐',porsche:'포르쉐',landrover:'랜드로버',hyundai:'현대',kia:'기아',ford:'포드',gm:'GM'};
+  function brandOf(k){ var p=String(k||'').toLowerCase().split('_')[0]; return BRANDS[p]||''; }
+  // 작업시간이 아닌 제원 질문(오일 용량·규격·종류 등) 표시용 — 작업시간 표에 넣을 값이 아니므로 [불필요] 처리 권장
+  var NOT_LABOR=/(용량|규격|종류|점도|토크|간격|주기|사양|부품\s*번호|품번|가격|비용|몇\s*리터|리터|스펙)/;
+  var IS_LABOR=/(시간|공임|탈부착|탈거|장착|교환|교체|분해|조립|수리)/;
+  function notLaborQ(c){ var t=String(c.work_name||'')+' '+((c.questions||[]).map(function(q){ return q.question||''; }).join(' ')); return NOT_LABOR.test(t)&&!IS_LABOR.test(String(c.work_name||'')); }
   function vehicleLine(c){
     var v=c.vehicle||{}; var parts=[];
     var model=(c.model_label||'').replace(/\s*\(.*\)\s*$/,'');   // 'BMW 4 420d (G22 · B47D20B)' → 'BMW 4 420d'
-    if(!/^BMW/i.test(model)) model='BMW '+model;
+    var brand=brandOf(c.generation_key||c.series||'');
+    if(!model) model=String(v.model_type||c.generation_key||'');
+    if(brand&&!/^(BMW|MINI|벤츠|Mercedes|아우디|Audi|폭스바겐|VW|Volkswagen|포르쉐|Porsche|랜드로버|Land ?Rover|현대|Hyundai|기아|Kia)/i.test(model)) model=brand+' '+model;
     var gen=v.gen_codes||c.gen_codes||''; var yrs=v.model_year||v.gen_years||c.gen_years||'';
     var eng=[v.engine_code||c.engine_code||'', v.capacity_cc?(Math.round(v.capacity_cc/100)/10)+'L':'', v.fuel?({Diesel:'디젤',Petrol:'가솔린',Gasoline:'가솔린',Hybrid:'하이브리드',Electric:'전기','PHEV':'PHEV'}[v.fuel]||v.fuel):'', v.power?String(v.power).split('/')[0].trim():''].filter(Boolean).join(' ');
     return {model:model, gen:gen, yrs:yrs, eng:eng, trans:v.transmission||'', body:v.body_type||''};
@@ -223,6 +288,8 @@
     var fam=(c.engine_family||'').toUpperCase();
     var badge=isMem?'<span class="s9-rv-b mem">회원 제안 '+nm+'건</span>':'<span class="s9-rv-b ai">AI 질문 '+(c.n|0)+'건</span>';
     if(held) badge+='<span class="s9-rv-b hold">보류</span>';
+    var notLabor=!isMem&&notLaborQ(c);
+    if(notLabor) badge+='<span class="s9-rv-b skip" title="오일 용량·규격 같은 제원 질문은 작업시간 표에 넣을 값이 아니에요. [불필요]로 정리하세요">작업시간 질문 아님</span>';
     var h='<article class="s9-rv-card'+(isMem?' is-mem':'')+(held?' is-held':'')+'" data-key="'+esc(key)+'" data-ids="'+esc(ids.join(' '))+'" id="review-'+esc(ids[0]||key)+'">'
       +'<div class="s9-rv-ch">'+badge+'<span class="s9-rv-ids">#'+esc(ids.join(', #'))+'</span><span class="s9-rv-when">'+esc(c.last_at||'')+'</span></div>'
       +'<div class="s9-rv-car"><b>'+esc(V.model)+'</b>'+(V.gen?' <span class="s9-rv-gen">'+esc(V.gen)+'</span>':'')+(V.yrs?' <span class="s9-rv-yrs">'+esc(V.yrs)+'</span>':'')+'</div>'
@@ -346,7 +413,7 @@
   root.addEventListener('click', async function(e){
     var t=e.target.closest('[data-act]'); if(!t||!root.contains(t)) return;
     var act=t.getAttribute('data-act');
-    if(act==='logout'){ e.preventDefault(); await M.logout(); S.staff=null; S.data=null; S.results={}; S.view='login'; render(); return; }
+    if(act==='logout'){ e.preventDefault(); await deviceRevoke(); await M.logout(); S.staff=null; S.data=null; S.results={}; S.view='login'; render(); return; }
     if(act==='retry'){ boot(true); return; }
     if(act==='reload'){ S.results={}; S.cresults={}; S.changes=null; loadList(); return; }
     if(act==='tab'){ S.tab=t.getAttribute('data-tab'); render(); if(S.tab==='done') loadDone(); if(S.tab==='changes'&&S.changes==null) loadChanges(); return; }
